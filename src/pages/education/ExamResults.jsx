@@ -360,7 +360,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
 
   return <div className="rs-page">
     <header className="rs-band">
-      <div className="rs-brand"><span className="rs-mark"><img src="/wifaq-logo.png" alt="" /></span><div><b>شبکه تعلیمی وفاق</b><small>پیوند · علم · روح · زندگی</small></div></div>
+      <div className="rs-brand"><span className="rs-mark"><img src="/wifaq-logo.png" alt="" /></span><div><b>شبکه تعلیمی و اکادمیک وفاق</b><small>پیوند · علم · روح · زندگی</small></div></div>
       <div className="rs-title"><h1>اطلاعنامهٔ پیشرفت تحصیلی</h1><small>سال تعلیمی {report.academic_term?.name} · {isSalana ? "سالانه" : "نیمسال اول"}</small></div>
       <span className="rs-badge"><small>{isSalana ? "امتحان" : "نیمسال"}</small>{isSalana ? "سالانه" : "اول"}</span>
     </header>
@@ -429,7 +429,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
     <section className="rs-row rs-thirds">
       {["نظر استاد راهنما", "نظر مدیر تربیتی", "نظر و امضای والدین"].map((title) => <div key={title} className="rs-card rs-comment"><b>{title}</b><small>امضا</small></div>)}
     </section>
-    <footer className="rs-foot"><span>WEN · {report.academic_term?.name} · اطلاعنامهٔ پیشرفت تحصیلی</span><span dir="ltr">Wifaq Education Network</span></footer>
+    <footer className="rs-foot"><span>WEN · {report.academic_term?.name} · اطلاعنامهٔ پیشرفت تحصیلی</span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
   </div>;
 }
 
@@ -453,7 +453,7 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
     <img className="sh-watermark" src="/wifaq-logo.png" alt="" />
     <header className="sh-top">
       <img src="/wifaq-logo.png" alt="Wifaq School" />
-      <div><b>شبکه تعلیمی وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهارنیمه"} · سال تعلیمی {report.academic_term?.name}</p></div>
+      <div><b>شبکه تعلیمی و اکادمیک وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهارنیمه"} · سال تعلیمی {report.academic_term?.name}</p></div>
       {student.photo_url ? <img className="sh-photo" src={student.photo_url} alt="" /> : <span className="sh-photo">عکس<br />متعلم</span>}
     </header>
     <table className="sh-identity"><tbody>

@@ -112,7 +112,7 @@ export function exportSheetsToExcel(sheets, fileBase = "report") {
 }
 
 // School name shown as the header on every printed page.
-export const SCHOOL_NAME = "Wifaq Educational Network";
+export const SCHOOL_NAME = "Wifaq Educational and Academic Network";
 
 export function printRows(rows, columns, title = "List") {
   const { headers, data } = buildMatrix(rows, columns, { keepEmpty: true });

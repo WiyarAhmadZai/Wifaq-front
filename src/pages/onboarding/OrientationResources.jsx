@@ -39,7 +39,7 @@ const GROUPS = [
         kind: "use",
         items: [
           { title: "صفحه عمومی مکتب وفاق", href: "https://wifaqschool.com" },
-          { title: "صفحه شبکه تعلیمی وفاق", href: "https://www.wifaq.edu.af" },
+          { title: "صفحه شبکه تعلیمی و اکادمیک وفاق", href: "https://www.wifaq.edu.af" },
           { title: "سیستم آنلاین وفاق", to: "/", cta: "ورود" },
         ],
         note: { icon: "📶", label: "وای‌فای دفتر (Wifaq Office):", value: "رمز — Wifaq!@2026" },
@@ -153,7 +153,7 @@ export default function OrientationResources() {
         <div className="mb-0.5 text-base text-[#0D5C63]" style={AMIRI}>
           به خانوادۀ وفاق خوش آمدید
         </div>
-        مدیریت شبکه تعلیمی وفاق
+        مدیریت شبکه تعلیمی و اکادمیک وفاق
       </footer>
     </div>
   );

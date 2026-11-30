@@ -174,11 +174,11 @@ function Shell({ children }) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z" />
             </svg>
           </div>
-          <h2 className="text-xl font-extrabold tracking-tight" style={{ fontFamily: "Poppins, sans-serif", color: "#0f766e" }}>Wifaq Educational Network</h2>
+          <h2 className="text-xl font-extrabold tracking-tight" style={{ fontFamily: "Poppins, sans-serif", color: "#0f766e" }}>Wifaq Educational and Academic Network</h2>
           <p className="text-xs text-gray-500">پرسشنامه هفتگی والدین</p>
         </div>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-7">{children}</div>
-        <p className="text-center text-[10px] text-gray-400 mt-4" style={{ fontFamily: "Poppins, sans-serif" }}>© Wifaq Educational Network</p>
+        <p className="text-center text-[10px] text-gray-400 mt-4" style={{ fontFamily: "Poppins, sans-serif" }}>© Wifaq Educational and Academic Network</p>
       </div>
     </div>
   );

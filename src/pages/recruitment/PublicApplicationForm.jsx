@@ -43,7 +43,7 @@ const L = {
     key_skills: "Your key talents and skills", ph_key_skills: "Practical, artistic, drawing, storytelling, communication, management, IT, languages, or anything else useful in education",
     how_heard: "How did you hear about Wifaq?", hh_social: "Social media", hh_friend: "Friend or acquaintance",
     hh_ad: "Job advertisement", hh_site: "Wifaq website", hh_other: "Other", select_one: "Select one...",
-    about_wifaq: "What do you know about the Wifaq Education Network?", ph_about_wifaq: "Anything you know about Wifaq, its activities or its approach",
+    about_wifaq: "What do you know about the Wifaq Educational and Academic Network?", ph_about_wifaq: "Anything you know about Wifaq, its activities or its approach",
     known_person: "Do you know anyone at Wifaq?", ph_known_person: "If yes, give the name and the relationship. If not, write \u201cNo\u201d.",
     scenario_q: "A student is persistently disruptive in class and shows little interest in learning. What do you do?",
     sc_a: "Take firm disciplinary action to keep order in the class",
@@ -154,7 +154,7 @@ const L = {
     key_skills: "خپل کلیدي استعدادونه او مهارتونه ولیکئ", ph_key_skills: "عملي، هنري، رسامي، کیسه ویل، اړیکې، مدیریت، آی‌ټي، ژبې، یا هر څه چې په تعلیم او تربیه کې ګټور وي",
     how_heard: "د وفاق په اړه مو څنګه خبر شو؟", hh_social: "ټولنیزې رسنۍ", hh_friend: "ملګری یا آشنا",
     hh_ad: "د دندې اعلان", hh_site: "د وفاق ویب‌پاڼه", hh_other: "بل", select_one: "یو یې وټاکئ...",
-    about_wifaq: "د وفاق تعلیمي شبکې په اړه څه پوهیږئ؟", ph_about_wifaq: "هر څه چې د وفاق، فعالیتونو یا کړنلارې په اړه پوهیږئ",
+    about_wifaq: "د وفاق تعلیمي او اکادمیک شبکې په اړه څه پوهیږئ؟", ph_about_wifaq: "هر څه چې د وفاق، فعالیتونو یا کړنلارې په اړه پوهیږئ",
     known_person: "آیا په وفاق کې څوک پیژنئ؟", ph_known_person: "که هو، نوم او اړیکه ولیکئ. که نه، «نه» ولیکئ.",
     scenario_q: "یو زده‌کوونکی په دوامداره توګه په ټولګي کې ګډوډي کوي او زده‌کړې ته لږ لیوالتیا ښیي. تاسو څه کوئ؟",
     sc_a: "د ټولګي د نظم ساتلو لپاره کلک انضباطي اقدامات",
@@ -265,7 +265,7 @@ const L = {
     key_skills: "استعدادها و مهارت‌های کلیدی خود را بنویسید", ph_key_skills: "مهارت‌های عملی، هنری، رسامی، قصه‌گویی، ارتباطات، مدیریت، آی‌تی، زبان‌ها، یا هر چیز دیگری که در بخش تعلیم و تربیه مفید باشد",
     how_heard: "از وفاق چگونه خبر شدید؟", hh_social: "رسانه‌های اجتماعی", hh_friend: "دوست یا آشنا",
     hh_ad: "اعلان وظیفه", hh_site: "ویبسایت وفاق", hh_other: "دیگر", select_one: "یکی را انتخاب کنید...",
-    about_wifaq: "در مورد شبکه تعلیمی وفاق چه می‌دانید؟", ph_about_wifaq: "هر چیزی که در مورد وفاق، فعالیت‌ها، یا رویکرد آن می‌دانید بنویسید",
+    about_wifaq: "در مورد شبکه تعلیمی و اکادمیک وفاق چه می‌دانید؟", ph_about_wifaq: "هر چیزی که در مورد وفاق، فعالیت‌ها، یا رویکرد آن می‌دانید بنویسید",
     known_person: "آیا کسی را در وفاق می‌شناسید؟", ph_known_person: "اگر بلی، نام و نوع رابطه را بنویسید. اگر نه، «نخیر» بنویسید",
     scenario_q: "یک شاگرد به طور مداوم در صنف اخلال ایجاد می‌کند و علاقه کمی به یادگیری نشان می‌دهد. شما چه می‌کنید؟",
     sc_a: "اقدامات انضباطی سختگیرانه برای حفظ نظم صنف",
@@ -1843,7 +1843,7 @@ function PublicHeader({ t, lang, changeLang }) {
       <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-teal-600 to-cyan-600 rounded-xl flex items-center justify-center shadow-sm"><svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg></div>
-          <div><p className="text-sm font-bold text-gray-900">Wifaq Educational Network</p><p className="text-[11px] text-gray-500">{t("portal")}</p></div>
+          <div><p className="text-sm font-bold text-gray-900">Wifaq Educational and Academic Network</p><p className="text-[11px] text-gray-500">{t("portal")}</p></div>
         </div>
         <LangSwitch lang={lang} changeLang={changeLang} />
       </div>

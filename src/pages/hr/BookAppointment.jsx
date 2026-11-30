@@ -315,7 +315,7 @@ export default function BookAppointment({ isPublic = false }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-teal-700 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-3 text-sm font-bold">Wifaq Education Network</div>
+        <div className="max-w-6xl mx-auto px-4 py-3 text-sm font-bold">Wifaq Educational and Academic Network</div>
       </div>
       {inner}
     </div>

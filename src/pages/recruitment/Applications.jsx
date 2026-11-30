@@ -44,7 +44,7 @@ const EMAIL_TEMPLATES = [
   {
     key: "written_test", label: "Written test invitation", confirm: true,
     subject: "Invitation to the written test — {position}",
-    message: "Thank you for applying for the {position} position at Wifaq Education Network.\n\nWe are pleased to invite you to a written test:\n\nDate: {date}\nTime: {time}\nLocation: {location}\n\nPlease arrive 15 minutes early and bring your ID card (Tazkira) and a pen.",
+    message: "Thank you for applying for the {position} position at Wifaq Educational and Academic Network.\n\nWe are pleased to invite you to a written test:\n\nDate: {date}\nTime: {time}\nLocation: {location}\n\nPlease arrive 15 minutes early and bring your ID card (Tazkira) and a pen.",
   },
   {
     key: "interview", label: "Interview invitation", confirm: true,
@@ -54,7 +54,7 @@ const EMAIL_TEMPLATES = [
   {
     key: "under_review", label: "Application received / under review", confirm: false,
     subject: "Your application for {position}",
-    message: "Thank you for applying for the {position} position at Wifaq Education Network.\n\nWe have received your application and it is under review. We will contact you about the next step.",
+    message: "Thank you for applying for the {position} position at Wifaq Educational and Academic Network.\n\nWe have received your application and it is under review. We will contact you about the next step.",
   },
   {
     key: "not_selected", label: "Not selected", confirm: false,

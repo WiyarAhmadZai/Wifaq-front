@@ -244,7 +244,7 @@ function SubmittedApplication({ data, formatDate }) {
           {data.how_heard ? <p className="text-sm text-gray-800">{howHeardText(data.how_heard)}</p> : <p className="text-sm text-gray-400 italic">Not answered</p>}
         </div>
         <AnswerRow label="Do you know anyone at Wifaq?" value={data.known_person} />
-        <AnswerRow label="What do you know about the Wifaq Education Network?" value={data.about_wifaq} wide />
+        <AnswerRow label="What do you know about the Wifaq Educational and Academic Network?" value={data.about_wifaq} wide />
       </AnswerBlock>
 
       <AnswerBlock n={++n} title="Values & attitude">
@@ -3115,7 +3115,7 @@ export default function ApplicationShow() {
             </div>
             <div className="p-6 space-y-6">
               {[
-                  { title: "About Wifaq", items: [{ q: "Your key talents and skills", v: data.key_skills }, { q: "How did you hear about Wifaq?", v: howHeardText(data.how_heard) }, { q: "What do you know about the Wifaq Education Network?", v: data.about_wifaq }, { q: "Do you know anyone at Wifaq?", v: data.known_person }] },
+                  { title: "About Wifaq", items: [{ q: "Your key talents and skills", v: data.key_skills }, { q: "How did you hear about Wifaq?", v: howHeardText(data.how_heard) }, { q: "What do you know about the Wifaq Educational and Academic Network?", v: data.about_wifaq }, { q: "Do you know anyone at Wifaq?", v: data.known_person }] },
                   { title: "Values & attitude", items: [{ q: "A student is persistently disruptive in class and shows little interest in learning. What do you do?", v: scenarioText(data.scenario_answer) }, { q: "How do you define responsibility?", v: data.responsibility_definition }, { q: "Describe a time you went beyond your basic duty", v: data.beyond_duty_example }] },
                   { title: "Life principles & self-discipline", items: [{ q: "Who or what inspires you most in life?", v: data.inspiration }, { q: "What are your core principles and values?", v: data.life_principles }, { q: "How do you manage your time and daily work?", v: data.time_management }] },
                   { title: "Vision & awareness", items: [{ q: "What are the two major problems in the world today that you think need to be solved?", v: data.world_problems }, { q: "What is one major problem in Afghanistan that must be solved?", v: data.afghanistan_problem }, { q: "What are the two things you think you can do to bring positive change to the world?", v: data.positive_change }] },

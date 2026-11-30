@@ -158,7 +158,7 @@ export function PrintHeader({ subtitle }) {
   return (
     <div className="text-center border-b-2 pb-4 mb-6" style={{ borderColor: "#0D5C63" }}>
       <div className="text-lg font-bold tracking-wide" style={{ color: "#0D5C63" }}>
-        Wifaq Education Network
+        Wifaq Educational and Academic Network
       </div>
       {subtitle && <div className="text-[11px] uppercase tracking-[2px] text-gray-500 mt-1">{subtitle}</div>}
     </div>

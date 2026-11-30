@@ -236,7 +236,7 @@ function RunSheetPaper({ a }) {
       </table>
 
       <div className="mt-8 text-[10px] text-[#8AA4A7] text-center">
-        Wifaq Education Network · Morning Assembly Programme
+        Wifaq Educational and Academic Network · Morning Assembly Programme
       </div>
     </div>
   );

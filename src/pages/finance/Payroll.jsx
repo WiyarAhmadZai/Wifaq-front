@@ -119,6 +119,7 @@ export default function Payroll() {
   const [view, setView] = useState("builder");      // builder | run
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
+  const [attendanceEnabled, setAttendanceEnabled] = useState(true);
 
   const [preview, setPreview] = useState(null);
   // Preview filters — "blocked" is the one people reach for: it lists exactly
@@ -192,7 +193,11 @@ export default function Payroll() {
   const runPreview = async () => {
     setLoading(true);
     try {
-      const r = await previewPayroll({ period_year: year, period_month: month });
+      const r = await previewPayroll({
+        period_year: year,
+        period_month: month,
+        attendance_enabled: attendanceEnabled,
+      });
       setPreview(r.data?.data || null);
       setEdits({});
     } catch (e) {
@@ -241,6 +246,7 @@ export default function Payroll() {
       });
       const payload = {
         period_year: year, period_month: month, per_staff,
+        attendance_enabled: attendanceEnabled,
         ...(overrideReason ? { budget_override_reason: overrideReason } : {}),
       };
       const r = await commitPayroll(payload);
@@ -689,7 +695,10 @@ export default function Payroll() {
         <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-gray-800">Payroll — {MONTHS[activeRun.period_month-1]} {activeRun.period_year}</h2>
-            <p className="text-xs text-gray-500">{activeRun.branch?.name || "All branches"} · {activeRun.payslips_created} payslip(s) · committed {activeRun.committed_at?.slice(0,10)}</p>
+            <p className="text-xs text-gray-500">
+              {activeRun.branch?.name || "All branches"} · {activeRun.payslips_created} payslip(s) ·
+              attendance deductions {activeRun.attendance_enabled === false ? "off" : "on"} · committed {activeRun.committed_at?.slice(0,10)}
+            </p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-4 text-right">
             <Stat label="Gross" v={activeRun.total_gross} />
@@ -956,6 +965,22 @@ export default function Payroll() {
               {MONTHS.map((m, i) => <option key={m} value={i+1}>{m}</option>)}
             </select>
           </div>
+          {canManage && (
+            <label className="flex items-center gap-2 pb-2 text-xs text-gray-700">
+              <input
+                type="checkbox"
+                checked={attendanceEnabled}
+                onChange={(e) => {
+                  setAttendanceEnabled(e.target.checked);
+                  setPreview(null);
+                  setEdits({});
+                }}
+                className="accent-teal-600"
+              />
+              Deduct absences from attendance
+              <span className="text-[10px] text-gray-500">Explicit unpaid leave remains deducted.</span>
+            </label>
+          )}
           <button onClick={runPreview} disabled={loading}
             className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-semibold disabled:opacity-50">
             {loading ? "Loading…" : "Preview"}

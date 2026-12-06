@@ -339,9 +339,12 @@ function Ring({ value, color }) {
   </svg>;
 }
 
-function Stars({ score }) {
-  const filled = score === null || score === undefined ? 0 : Math.round(score / 2);
-  return <span className="rs-stars" aria-label={`${filled}/5`}>{[0, 1, 2, 3, 4].map((index) => <span key={index} className={index < filled ? "on" : ""}>★</span>)}</span>;
+function Stars({ score, positive }) {
+  const filled = score === null || score === undefined ? 0 : Math.round(Number(score) / 2);
+  return <span className="rs-stars" aria-label={`${filled}/5`}>
+    {positive !== null && positive !== undefined && <small className="rs-pos">{formatResultNumber(positive)}٪</small>}
+    {[0, 1, 2, 3, 4].map((index) => <span key={index} className={index < filled ? "on" : ""}>★</span>)}
+  </span>;
 }
 
 const LEVEL_TONE = { "عالی": "lvl-4", "خیلی خوب": "lvl-3", "خوب": "lvl-2", "فعال": "lvl-1" };
@@ -400,7 +403,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
 
     <section className="rs-row rs-thirds">
       <div className="rs-card"><h2 className="green">ارزیابی چهاربعدی</h2><dl className="rs-list">
-        {[["intellectual", "ذهنی"], ["character", "اخلاقی‌معنوی"], ["practical", "عملی"], ["social", "اجتماعی"]].map(([key, label]) => <div key={key}><dt className="green-text">{label}</dt><dd><Stars score={student.four_d?.[key]} /></dd></div>)}
+        {[["intellectual", "ذهنی"], ["character", "اخلاقی‌معنوی"], ["practical", "عملی"], ["social", "اجتماعی"]].map(([key, label]) => <div key={key}><dt className="green-text">{label}</dt><dd><Stars score={student.four_d?.[key]} positive={student.four_d_positive?.[key]} /></dd></div>)}
       </dl></div>
       <div className="rs-card"><h2 className="gold">فعالیت‌های ویژهٔ مکتب</h2><dl className="rs-list">
         {(student.activities || []).map((a) => <div key={a.key}>
@@ -445,6 +448,11 @@ function CertificateDoc({ student, report, activeClass, examType }) {
   </div>;
 }
 
+const EN_NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+const toEnglishDigits = (value) => String(value ?? "").replace(/[۰-۹]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g, (digit) => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
+const enNum = (value) => (value === null || value === undefined || value === "" ? "—" : EN_NUMBER.format(Number(value)));
+const enInt = (value) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value) || 0);
+
 function ShahadatnamaDoc({ student, report, activeClass, examType }) {
   const isSalana = examType === "salana";
   const components = Object.fromEntries((report.components || []).map((item) => [item.component_key, Number(item.max_marks)]));
@@ -453,7 +461,7 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
     <img className="sh-watermark" src="/wifaq-logo.png" alt="" />
     <header className="sh-top">
       <img src="/wifaq-logo.png" alt="Wifaq School" />
-      <div><b>شبکه تعلیمی و اکادمیک وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهارنیمه"} · سال تعلیمی {report.academic_term?.name}</p></div>
+      <div><b>شبکه تعلیمی و اکادمیک وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهارنیمه"} · سال تعلیمی {toEnglishDigits(report.academic_term?.name)}</p></div>
       {student.photo_url ? <img className="sh-photo" src={student.photo_url} alt="" /> : <span className="sh-photo">عکس<br />متعلم</span>}
     </header>
     <table className="sh-identity"><tbody>
@@ -462,19 +470,19 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
     </tbody></table>
     <table className="sh-marks">
       <thead><tr><th style={{ width: "8%" }}>شماره</th><th style={{ width: "26%" }}>مضامین</th>
-        {isSalana ? <><th>چهارنیمه (۴۰)</th><th>سالانه (۶۰)</th></> : <><th>کارخانگی ({formatResultNumber(components.homework || 0)})</th><th>فعالیت صنفی ({formatResultNumber(components.performance || 0)})</th><th>تحریری ({formatResultNumber(components.paper || 0)})</th></>}
-        <th>مجموعه ({formatResultNumber(student.subjects[0]?.max_score ?? 0)})</th><th>درجه</th><th>نتیجه</th></tr></thead>
-      <tbody>{student.subjects.map((subject, index) => <tr key={subject.subject_id}><td>{formatResultNumber(index + 1)}</td><td>{subject.subject_name}</td>
-        {isSalana ? <><td>{num(subject.chaharnima_score)}</td><td>{num(subject.salana_score)}</td></> : <><td>{num(subject.homework_score)}</td><td>{num(subject.performance_score)}</td><td>{num(subject.paper_score)}</td></>}
-        <td><b>{num(subject.total_score)}</b></td><td>{subject.grade || "—"}</td><td>{passLabel(subject.passed)}</td></tr>)}</tbody>
+        {isSalana ? <><th>چهارنیمه (40)</th><th>سالانه (60)</th></> : <><th>کارخانگی ({enInt(components.homework || 0)})</th><th>فعالیت صنفی ({enInt(components.performance || 0)})</th><th>تحریری ({enInt(components.paper || 0)})</th></>}
+        <th>مجموعه ({enInt(student.subjects[0]?.max_score ?? 0)})</th><th>درجه</th><th>نتیجه</th></tr></thead>
+      <tbody>{student.subjects.map((subject, index) => <tr key={subject.subject_id}><td>{enInt(index + 1)}</td><td>{subject.subject_name}</td>
+        {isSalana ? <><td>{enNum(subject.chaharnima_score)}</td><td>{enNum(subject.salana_score)}</td></> : <><td>{enNum(subject.homework_score)}</td><td>{enNum(subject.performance_score)}</td><td>{enNum(subject.paper_score)}</td></>}
+        <td><b>{enNum(subject.total_score)}</b></td><td>{subject.grade || "—"}</td><td>{passLabel(subject.passed)}</td></tr>)}</tbody>
     </table>
     <div className="sh-summary">
-      <div><small>مجموعه نمرات</small><b>{num(student.total_score)} / {formatResultNumber(student.maximum_score)}</b></div>
-      <div><small>فیصدی</small><b>{num(student.percentage)}٪</b></div>
+      <div><small>مجموعه نمرات</small><b>{enNum(student.total_score)} / {enInt(student.maximum_score)}</b></div>
+      <div><small>فیصدی</small><b>{enNum(student.percentage)}%</b></div>
       <div><small>درجه</small><b>{student.grade || "—"}</b></div>
-      <div><small>رتبه در صنف</small><b>{student.rank ? formatResultNumber(student.rank) : "—"}</b></div>
-      <div><small>حاضری</small><b>{formatResultNumber(student.attendance.present_days)}</b></div>
-      <div><small>غیرحاضری</small><b>{formatResultNumber(student.attendance.absent_days)}</b></div>
+      <div><small>رتبه در صنف</small><b>{student.rank ? enInt(student.rank) : "—"}</b></div>
+      <div><small>حاضری</small><b>{enInt(student.attendance.present_days)}</b></div>
+      <div><small>غیرحاضری</small><b>{enInt(student.attendance.absent_days)}</b></div>
     </div>
     <div className="sh-verdict">نتیجه نهایی: {verdict}</div>
     <footer className="sh-signs"><span>امضای نگران صنف</span><span>امضای مدیر تدریسی</span><span>امضای مدیر مکتب</span><span className="sh-seal">مهر مکتب</span></footer>
@@ -670,6 +678,7 @@ const REPORT_STYLES = `
   .rs-list dd { margin:0; font-weight:700; color:#0f5f5b; }
   .rs-list .ok, .green-text { color:#2e8b57; font-weight:700; } .rs-list .bad, .rs-card .bad { color:#c9685e; }
   .rs-stars { color:#e2dccb; font-size:9pt; letter-spacing:.3mm; } .rs-stars .on { color:#d4a62d; }
+  .rs-stars .rs-pos { margin-left:1.2mm; color:#a07a14; font-size:6.5pt; font-weight:700; letter-spacing:0; }
   .rs-circles { color:#c9c0aa!important; font-weight:400!important; letter-spacing:.8mm; }
   .rs-thirds { grid-template-columns:repeat(3,1fr); }
   .rs-blanks { padding:1mm 2mm 2mm; } .rs-blanks span { display:block; height:5.4mm; padding-top:1mm; border-bottom:.25mm dotted #b9b09b; }

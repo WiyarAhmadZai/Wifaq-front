@@ -1702,8 +1702,8 @@ export default function Layout() {
     { label: "Analytics", path: "/education/gradebook/analytics", permission: "gradebook.analyze" },
   ];
   const reportCardMenus = [
-    { label: "Chaharnima Report Card", path: "/education/report-cards/chaharnima", permission: "chaharnima-report-cards.view" },
-    { label: "Salana (Annual) Report Card", path: "/education/report-cards/salana", permission: "salana-report-cards.view" },
+    { label: "Chaharnima Report Card", path: "/education/report-cards/chaharnima", permission: "chaharnima-report-cards.view", alt: ["chaharnima-report-cards.print", "report-cards.manage"] },
+    { label: "Salana (Annual) Report Card", path: "/education/report-cards/salana", permission: "salana-report-cards.view", alt: ["salana-report-cards.print", "report-cards.manage"] },
   ];
   const subjectMarksMenus = [
     {

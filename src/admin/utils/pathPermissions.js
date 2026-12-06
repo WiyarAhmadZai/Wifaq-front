@@ -476,6 +476,19 @@ export function permissionForPath(pathname) {
         );
         return { type: "protected", permissions: [...new Set(candidates)] };
       }
+      // Report cards have view and print only. There is no
+      // chaharnima-report-cards.notifications permission, so the generic
+      // section-notification requirement would hide the menu and send every
+      // granted user to 403. report-cards.manage is the umbrella grant.
+      if (rule.prefix === "/education/report-cards/chaharnima" || rule.prefix === "/education/report-cards/salana") {
+        const exam = rule.prefix.endsWith("/salana") ? "salana" : "chaharnima";
+        candidates.push(
+          `${exam}-report-cards.view`,
+          `${exam}-report-cards.print`,
+          "report-cards.manage",
+        );
+        return { type: "protected", permissions: [...new Set(candidates)] };
+      }
       const permissionGroups = [rule.permission, ...(rule.alt || [])].map((permission) => {
         const section = permission.split(".", 1)[0];
         return {

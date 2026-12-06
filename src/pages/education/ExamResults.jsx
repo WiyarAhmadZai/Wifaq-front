@@ -429,8 +429,8 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
       </ul></div>
     </section>
 
-    <section className="rs-row rs-thirds">
-      {["نظر استاد راهنما", "نظر مدیر تربیتی", "نظر و امضای والدین"].map((title) => <div key={title} className="rs-card rs-comment"><b>{title}</b><small>امضا</small></div>)}
+    <section className="rs-row rs-signs">
+      {["نظر استاد راهنما", "امضای سرمعلم", "امضای مدیر مکتب", "نظر و امضای والدین"].map((title) => <div key={title} className="rs-card rs-comment"><b>{title}</b><small>امضا</small></div>)}
     </section>
     <footer className="rs-foot"><span>WEN · {report.academic_term?.name} · اطلاعنامهٔ پیشرفت تحصیلی</span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
   </div>;
@@ -485,7 +485,7 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
       <div><small>غیرحاضری</small><b>{enInt(student.attendance.absent_days)}</b></div>
     </div>
     <div className="sh-verdict">نتیجه نهایی: {verdict}</div>
-    <footer className="sh-signs"><span>امضای نگران صنف</span><span>امضای مدیر تدریسی</span><span>امضای مدیر مکتب</span><span className="sh-seal">مهر مکتب</span></footer>
+    <footer className="sh-signs"><span>امضای نگران صنف</span><span>امضای سرمعلم</span><span>امضای مدیر مکتب</span><span className="sh-seal">مهر مکتب</span></footer>
   </div></div>;
 }
 
@@ -526,9 +526,23 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       }).finally(() => setLoading(false));
   }, [classId, termId, examType]);
 
+  useEffect(() => {
+    if (!classesForYear.length) return;
+    if (!classesForYear.some((schoolClass) => String(schoolClass.id) === String(classId))) {
+      setClassId(String(classesForYear[0].id));
+    }
+  }, [classesForYear, classId]);
+
   if (!meta && loading) return <Loading />;
   const students = report?.students || [];
-  const activeClass = (meta?.classes || []).find((schoolClass) => String(schoolClass.id) === String(classId));
+  const classesForYear = useMemo(() => {
+    const all = meta?.classes || [];
+    if (!termId) return all;
+    const matched = all.filter((schoolClass) => String(schoolClass.academic_term_id || "") === String(termId));
+    return matched.length ? matched : all;
+  }, [meta, termId]);
+  const activeClass = classesForYear.find((schoolClass) => String(schoolClass.id) === String(classId))
+    || (meta?.classes || []).find((schoolClass) => String(schoolClass.id) === String(classId));
   const reportReady = report?.request_key === `${classId}:${termId}:${examType}`;
   const activeDocument = DOCUMENTS.find((item) => item.key === documentType) || DOCUMENTS[0];
   const DocumentView = DOCUMENT_VIEWS[activeDocument.key];
@@ -560,7 +574,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
     </div>} />
     {error && <Banner kind="error" onClose={() => setError("")}>{error}</Banner>}
     <Card className="no-print mb-4 grid gap-3 sm:grid-cols-2">
-      <ClassAndSection classes={meta?.classes || []} classId={classId} onChange={setClassId} />
+      <ClassAndSection classes={classesForYear} classId={classId} onChange={setClassId} />
       {termSelect(meta?.terms || [], termId, setTermId)}
       <div className="sm:col-span-2">
         <span className="text-xs font-semibold text-gray-600">Document</span>
@@ -681,6 +695,7 @@ const REPORT_STYLES = `
   .rs-stars .rs-pos { margin-left:1.2mm; color:#a07a14; font-size:6.5pt; font-weight:700; letter-spacing:0; }
   .rs-circles { color:#c9c0aa!important; font-weight:400!important; letter-spacing:.8mm; }
   .rs-thirds { grid-template-columns:repeat(3,1fr); }
+  .rs-signs { grid-template-columns:repeat(4,1fr); }
   .rs-blanks { padding:1mm 2mm 2mm; } .rs-blanks span { display:block; height:5.4mm; padding-top:1mm; border-bottom:.25mm dotted #b9b09b; }
   .rs-awards { margin:0; padding:2mm 6mm 2mm 2mm; }
   .rs-comment { display:flex; flex-direction:column; justify-content:space-between; min-height:22mm; padding:2mm; }

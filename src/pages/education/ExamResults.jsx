@@ -516,14 +516,28 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   }, []);
 
   useEffect(() => {
-    if (!classId || !termId) return;
+    if (!classId || !termId) return undefined;
+    const controller = new AbortController();
+    let active = true;
     const requestKey = `${classId}:${termId}:${examType}`;
-    examReportCards({ class_id: classId, academic_term_id: termId, exam_type: examType })
-      .then((response) => setReport({ ...response.data, request_key: requestKey }))
-      .catch((requestError) => {
-        setReport(null);
-        setError(requestError.response?.data?.message || "Could not load report cards.");
-      }).finally(() => setLoading(false));
+    setLoading(true);
+    setError("");
+    examReportCards(
+      { class_id: classId, academic_term_id: termId, exam_type: examType },
+      { signal: controller.signal },
+    ).then((response) => {
+      if (active) setReport({ ...response.data, request_key: requestKey });
+    }).catch((requestError) => {
+      if (!active || requestError.code === "ERR_CANCELED" || requestError.name === "CanceledError") return;
+      setReport(null);
+      setError(requestError.response?.data?.message || "Could not load report cards.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [classId, termId, examType]);
 
   const classesForYear = useMemo(() => {

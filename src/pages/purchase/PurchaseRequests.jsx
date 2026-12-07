@@ -199,8 +199,12 @@ export default function PurchaseRequests() {
                   <td className="px-3 py-2 text-gray-500">{fmtDate(pr.request_date)}</td>
                   <td className="px-3 py-2 text-center" onClick={(e) => e.stopPropagation()}>
                     {pr.status === "draft" && (
-                      <button onClick={() => handleDelete(pr.id)}
-                        className="text-[10px] text-red-600 hover:text-red-700">Delete</button>
+                      <span className="inline-flex items-center gap-2">
+                        <button onClick={() => navigate(`/purchase/purchase-requests/edit/${pr.id}`)}
+                          className="text-[10px] font-semibold text-teal-700 hover:text-teal-800">Edit</button>
+                        <button onClick={() => handleDelete(pr.id)}
+                          className="text-[10px] text-red-600 hover:text-red-700">Delete</button>
+                      </span>
                     )}
                   </td>
                 </tr>

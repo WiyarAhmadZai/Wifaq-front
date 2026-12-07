@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { createPurchaseRequest } from "../../api/purchaseRequests";
+import { useNavigate, useParams } from "react-router-dom";
+import { createPurchaseRequest, getPurchaseRequest, updatePurchaseRequest } from "../../api/purchaseRequests";
 import { getChartOfAccounts } from "../../api/financial";
 import { get } from "../../api/axios";
 import Swal from "sweetalert2";
@@ -32,6 +32,9 @@ const blankItem = () => ({
 
 export default function PurchaseRequestForm() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
 
   const [requestDate, setRequestDate] = useState(today());
@@ -57,6 +60,38 @@ export default function PurchaseRequestForm() {
       })
       .catch(() => setStockRows([]));
   }, []);
+
+  useEffect(() => {
+    if (!id) return;
+    getPurchaseRequest(id)
+      .then((r) => {
+        const pr = r.data?.data || r.data;
+        if (!pr || pr.status !== "draft") {
+          Swal.fire("Cannot edit", "Only a draft purchase request can be edited.", "info");
+          navigate(pr?.id ? `/purchase/purchase-requests/show/${pr.id}` : "/purchase/purchase-requests");
+          return;
+        }
+        setRequestDate(String(pr.request_date || today()).slice(0, 10));
+        setPriority(pr.priority || "medium");
+        setPurpose(pr.purpose || "");
+        setNotes(pr.notes || "");
+        const lines = (pr.items || []).map((it) => ({
+          item_name: it.item_name || "",
+          description: it.description || "",
+          quantity: it.quantity ?? 1,
+          unit: it.unit || "piece",
+          estimated_unit_price: it.estimated_unit_price ?? 0,
+          chart_account_id: it.chart_account_id || null,
+          stock_id: it.stock_id || null,
+        }));
+        setItems(lines.length ? lines : [blankItem()]);
+      })
+      .catch(() => {
+        Swal.fire("Failed", "Could not open this purchase request.", "error");
+        navigate("/purchase/purchase-requests");
+      })
+      .finally(() => setLoading(false));
+  }, [id, navigate]);
 
   const expenseAccounts = useMemo(
     () => (chart || []).filter(isExpenseLeaf).sort((a, b) => String(a.code).localeCompare(String(b.code))),
@@ -94,25 +129,29 @@ export default function PurchaseRequestForm() {
 
     setSubmitting(true);
     try {
-      await createPurchaseRequest({
+      const payload = {
         request_date: requestDate,
         priority,
         purpose,
         notes: notes || null,
         attachment: attachment || null,
         items: cleanItems,
-      });
+      };
+      if (isEdit) await updatePurchaseRequest(id, payload);
+      else await createPurchaseRequest(payload);
       Swal.fire({
         toast: true, position: "top-end", icon: "success",
-        title: "Draft created", timer: 1500, showConfirmButton: false,
+        title: isEdit ? "Draft updated" : "Draft created", timer: 1500, showConfirmButton: false,
       });
       navigate("/purchase/purchase-requests");
     } catch (err) {
-      Swal.fire("Failed", err.response?.data?.message || "Could not create request.", "error");
+      Swal.fire("Failed", err.response?.data?.message || (isEdit ? "Could not update request." : "Could not create request."), "error");
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (loading) return <p className="px-4 py-8 text-center text-xs text-gray-400">Loading…</p>;
 
   return (
     <div className="px-4 py-4 max-w-5xl mx-auto">
@@ -124,8 +163,8 @@ export default function PurchaseRequestForm() {
           </svg>
         </button>
         <div>
-          <h2 className="text-base font-bold text-gray-800">New Purchase Request</h2>
-          <p className="text-[11px] text-gray-500">Save as draft, then submit when ready.</p>
+          <h2 className="text-base font-bold text-gray-800">{isEdit ? "Edit Purchase Request" : "New Purchase Request"}</h2>
+          <p className="text-[11px] text-gray-500">{isEdit ? "Update this draft, then submit when ready." : "Save as draft, then submit when ready."}</p>
         </div>
       </div>
 
@@ -316,7 +355,7 @@ export default function PurchaseRequestForm() {
         <div className="flex gap-2 pt-2">
           <button type="submit" disabled={submitting}
             className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-xs font-semibold disabled:opacity-50">
-            {submitting ? "Saving…" : "Save as draft"}
+            {submitting ? "Saving…" : isEdit ? "Save changes" : "Save as draft"}
           </button>
           <button type="button" onClick={() => navigate("/purchase/purchase-requests")}
             className="px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 text-xs font-medium">

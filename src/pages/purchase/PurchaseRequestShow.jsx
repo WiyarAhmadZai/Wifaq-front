@@ -328,6 +328,7 @@ export default function PurchaseRequestShow() {
       <div className="bg-white border border-gray-200 rounded-xl p-3 mb-4 flex flex-wrap gap-2">
         {pr.status === "draft" && (
           <>
+            {canEdit && <ActionBtn onClick={() => navigate(`/purchase/purchase-requests/edit/${pr.id}`)} color="teal" busy={busy}>Edit</ActionBtn>}
             {canEdit && <ActionBtn onClick={onSubmit} color="teal" busy={busy}>Submit for approval</ActionBtn>}
             {canEdit && <ActionBtn onClick={onCancel} color="red" busy={busy}>Cancel</ActionBtn>}
           </>

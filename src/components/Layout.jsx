@@ -1192,7 +1192,7 @@ function NotificationBell() {
             </div>
           )}
 
-          <div className={showPrefs ? "hidden" : "max-h-80 overflow-y-auto"}>
+          <div className={showPrefs ? "hidden" : "max-h-80 overflow-y-auto overflow-x-hidden"}>
             {(() => {
               if (notifications.length === 0) {
                 return (
@@ -1209,17 +1209,17 @@ function NotificationBell() {
                 const isUnread = !n.read_at;
                 return (
                   <div key={n.id} onClick={() => handleClick(n)}
-                    className={`px-4 py-3 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 transition-colors flex items-start gap-3 ${isUnread ? "bg-teal-50/40" : ""}`}>
+                    className={`w-full min-w-0 px-4 py-3 border-b border-gray-50 last:border-0 cursor-pointer hover:bg-gray-50 transition-colors flex items-start gap-3 ${isUnread ? "bg-teal-50/40" : ""}`}>
                     <div className={`w-8 h-8 rounded-lg ${icon.bg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
                       <svg className={`w-4 h-4 ${icon.color}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon.path} />
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`text-[11px] leading-relaxed ${isUnread ? "text-gray-800 font-semibold" : "text-gray-600"}`}>
+                      <p className={`text-[11px] leading-relaxed break-words ${isUnread ? "text-gray-800 font-semibold" : "text-gray-600"}`}>
                         {renderMessage(n.data)}
                       </p>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2 mt-1">
                         <span className="text-[9px] text-gray-400">{timeAgo(n.created_at)}</span>
                         {n.data?.location && (
                           <span className="text-[9px] text-gray-400 flex items-center gap-0.5">

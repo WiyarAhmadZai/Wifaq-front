@@ -526,6 +526,13 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       }).finally(() => setLoading(false));
   }, [classId, termId, examType]);
 
+  const classesForYear = useMemo(() => {
+    const all = meta?.classes || [];
+    if (!termId) return all;
+    const matched = all.filter((schoolClass) => String(schoolClass.academic_term_id || "") === String(termId));
+    return matched.length ? matched : all;
+  }, [meta, termId]);
+
   useEffect(() => {
     if (!classesForYear.length) return;
     if (!classesForYear.some((schoolClass) => String(schoolClass.id) === String(classId))) {
@@ -535,12 +542,6 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
 
   if (!meta && loading) return <Loading />;
   const students = report?.students || [];
-  const classesForYear = useMemo(() => {
-    const all = meta?.classes || [];
-    if (!termId) return all;
-    const matched = all.filter((schoolClass) => String(schoolClass.academic_term_id || "") === String(termId));
-    return matched.length ? matched : all;
-  }, [meta, termId]);
   const activeClass = classesForYear.find((schoolClass) => String(schoolClass.id) === String(classId))
     || (meta?.classes || []).find((schoolClass) => String(schoolClass.id) === String(classId));
   const reportReady = report?.request_key === `${classId}:${termId}:${examType}`;

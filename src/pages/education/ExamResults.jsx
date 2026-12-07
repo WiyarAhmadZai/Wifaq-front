@@ -502,6 +502,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   const [downloading, setDownloading] = useState(false);
   const [documentType, setDocumentType] = useState("result-sheet");
   const [printStudentId, setPrintStudentId] = useState(null);
+  const [printingAll, setPrintingAll] = useState(false);
   const [viewStudentId, setViewStudentId] = useState(null);
 
   useEffect(() => {
@@ -522,6 +523,9 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
     const requestKey = `${classId}:${termId}:${examType}`;
     setLoading(true);
     setError("");
+    setViewStudentId(null);
+    setPrintStudentId(null);
+    setPrintingAll(false);
     examReportCards(
       { class_id: classId, academic_term_id: termId, exam_type: examType },
       { signal: controller.signal },
@@ -539,6 +543,32 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       controller.abort();
     };
   }, [classId, termId, examType]);
+
+  useEffect(() => {
+    if (!viewStudentId || report?.request_key !== `${classId}:${termId}:${examType}`) return undefined;
+    const current = (report?.students || []).find((student) => String(student.student_id) === String(viewStudentId));
+    if (!current || current.detail) return undefined;
+    const controller = new AbortController();
+    examReportCards(
+      { class_id: classId, academic_term_id: termId, exam_type: examType, student_id: viewStudentId, detail: 1 },
+      { signal: controller.signal },
+    ).then((response) => {
+      const detailed = response.data?.students?.[0];
+      if (!detailed) return;
+      setReport((previous) => {
+        if (!previous || previous.request_key !== `${classId}:${termId}:${examType}`) return previous;
+        return {
+          ...previous,
+          students: previous.students.map((student) => (
+            String(student.student_id) === String(detailed.student_id) ? { ...detailed, detail: true } : student
+          )),
+        };
+      });
+    }).catch((requestError) => {
+      if (requestError.code === "ERR_CANCELED" || requestError.name === "CanceledError") return;
+    });
+    return () => controller.abort();
+  }, [viewStudentId, classId, termId, examType, report]);
 
   const classesForYear = useMemo(() => {
     const all = meta?.classes || [];
@@ -562,11 +592,20 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   const activeDocument = DOCUMENTS.find((item) => item.key === documentType) || DOCUMENTS[0];
   const DocumentView = DOCUMENT_VIEWS[activeDocument.key];
   const shownStudentId = printStudentId || viewStudentId;
+  const documents = printingAll
+    ? students
+    : shownStudentId
+      ? students.filter((student) => student.student_id === shownStudentId)
+      : [];
 
   function printDocument(studentId = null) {
     setViewStudentId(null);
     setPrintStudentId(studentId);
-    window.addEventListener("afterprint", () => setPrintStudentId(null), { once: true });
+    setPrintingAll(studentId == null);
+    window.addEventListener("afterprint", () => {
+      setPrintStudentId(null);
+      setPrintingAll(false);
+    }, { once: true });
     window.setTimeout(() => window.print(), 300);
   }
 
@@ -624,7 +663,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
           </tr>)}</tbody>
         </table>
       </div>
-      {createPortal(<section className={`report-print-area doc-${activeDocument.key} ${viewStudentId ? "screen-preview" : ""}`}>
+      {documents.length > 0 && createPortal(<section className={`report-print-area doc-${activeDocument.key} ${viewStudentId ? "screen-preview" : ""}`}>
         {viewStudentId && <div className="screen-preview-toolbar no-print">
           <strong>{students.find((student) => student.student_id === viewStudentId)?.name}</strong>
           <span className="doc-switch">{DOCUMENTS.map((item) => <button key={item.key} type="button" className={documentType === item.key ? "active" : ""} onClick={() => setDocumentType(item.key)}>{item.label}</button>)}</span>
@@ -632,7 +671,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
           <button type="button" disabled={downloading} onClick={() => downloadPdf(viewStudentId)}><FiDownload aria-hidden /> Download PDF</button>
           <button type="button" onClick={() => setViewStudentId(null)}>Close</button>
         </div>}
-        {(shownStudentId ? students.filter((student) => student.student_id === shownStudentId) : students).map((student) => <article className="report-card" key={student.student_id} dir="rtl" lang="fa-AF">
+        {documents.map((student) => <article className="report-card" key={student.student_id} dir="rtl" lang="fa-AF">
           <DocumentView student={student} report={report} activeClass={activeClass} examType={examType} />
         </article>)}
       </section>, document.body)}

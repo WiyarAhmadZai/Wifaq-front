@@ -67,6 +67,22 @@ const PHASE_2_PARAMS = { registration_status: "phase_2" };
 
 const FILTER_OPTIONS_URL = "/student-management/students/filter-options";
 
+const hasLocalScript = (value) => /[\u0600-\u06FF]/.test(String(value || ""));
+
+/** Grades are stored in English. A class whose own name was typed in Pashto
+ *  or Dari still shows as that English grade plus its section. */
+const classLabel = (cls) => {
+  if (!cls) return "—";
+  const stored = String(cls.class_name || "").trim();
+  const grade = String(cls.grade?.name || cls.grade_name || "").trim();
+  const section = String(cls.section || "").trim();
+  if (stored && !hasLocalScript(stored)) return stored;
+  if (grade && !hasLocalScript(grade)) {
+    return section && !hasLocalScript(section) ? `${grade} - ${section}` : grade;
+  }
+  return stored || grade || "—";
+};
+
 /** Rows → [{ value, label }], tolerating both bare arrays and { data: [...] }. */
 const toOptions = (rows, label) => {
   const list = Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
@@ -122,11 +138,7 @@ export default function EnrolledStudents() {
       if (!payload) return;
       setGrades(toOptions(payload.grades, (g) => g.name));
       setClasses(
-        toOptions(payload.classes, (c) =>
-          [c.class_name, c.grade_name && c.grade_name !== c.class_name ? `· ${c.grade_name}` : null]
-            .filter(Boolean)
-            .join(" "),
-        ),
+        toOptions(payload.classes, classLabel),
       );
       setTerms(toOptions(payload.academic_terms, (t) => t.name));
     };
@@ -226,7 +238,7 @@ export default function EnrolledStudents() {
           // the father's name, but "Family" read as though it were a household
           // or a family record, so nobody could tell what the value was.
           { key: "family", label: "Father Name", exportValue: (item) => item.family?.father_name || "", render: (_, item) => item.family?.father_name || "—" },
-          { key: "school_class", label: "Class", render: (_, item) => item.school_class?.class_name || "—" },
+          { key: "school_class", label: "Class", exportValue: (item) => classLabel(item.school_class), render: (_, item) => classLabel(item.school_class) },
           { key: "date_of_birth", label: "DOB", render: (v) => v ? fmtDate(v) : "—" },
           { key: "final_fee", label: "Monthly Fee", render: (v) => v ? `${Number(v).toLocaleString()} AFN` : "—" },
           {

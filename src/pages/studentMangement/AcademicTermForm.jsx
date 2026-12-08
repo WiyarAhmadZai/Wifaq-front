@@ -11,7 +11,7 @@ export default function AcademicTermForm() {
   const isEdit = Boolean(id);
   const formRef = useRef(null);
 
-  const [formData, setFormData] = useState({
+  const emptyForm = {
     name: "",
     start_date: "",
     end_date: "",
@@ -20,7 +20,8 @@ export default function AcademicTermForm() {
     semester1_end: "",
     semester2_start: "",
     semester2_end: "",
-  });
+  };
+  const [formData, setFormData] = useState(emptyForm);
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -32,13 +33,33 @@ export default function AcademicTermForm() {
     }
   }, [id]);
 
+  const asDate = (value) => {
+    const match = String(value || "").match(/^(\d{4}-\d{2}-\d{2})/);
+    return match ? match[1] : "";
+  };
+
+  const toForm = (payload) => {
+    const term = payload?.data?.name || payload?.data?.id ? payload.data : payload;
+    if (!term || typeof term !== "object") return emptyForm;
+    return {
+      name: term.name || "",
+      start_date: asDate(term.start_date),
+      end_date: asDate(term.end_date),
+      is_current: Boolean(term.is_current),
+      semester1_start: asDate(term.semester1_start),
+      semester1_end: asDate(term.semester1_end),
+      semester2_start: asDate(term.semester2_start),
+      semester2_end: asDate(term.semester2_end),
+    };
+  };
+
   const fetchTerm = async () => {
     setLoading(true);
     const __cached = peekCache(`/academic-terms/show/${id}`);
-    if (__cached) { setFormData(__cached); setLoading(false); }
+    if (__cached) { setFormData(toForm(__cached)); setLoading(false); }
     try {
       const response = await get(`/academic-terms/show/${id}`);
-      setFormData(response.data);
+      setFormData(toForm(response.data));
     } catch (error) {
       Swal.fire("Error", "Failed to load academic term", "error");
       navigate("/student-management/academic-terms");
@@ -64,11 +85,20 @@ export default function AcademicTermForm() {
     setErrors({});
 
     try {
+      const payload = {
+        ...formData,
+        start_date: formData.start_date || null,
+        end_date: formData.end_date || null,
+        semester1_start: formData.semester1_start || null,
+        semester1_end: formData.semester1_end || null,
+        semester2_start: formData.semester2_start || null,
+        semester2_end: formData.semester2_end || null,
+      };
       if (isEdit) {
-        await put(`/academic-terms/update/${id}`, formData);
+        await put(`/academic-terms/update/${id}`, payload);
         Swal.fire("Success", "Academic term updated successfully", "success");
       } else {
-        await post("/academic-terms/store", formData);
+        await post("/academic-terms/store", payload);
         Swal.fire("Success", "Academic term created successfully", "success");
       }
       navigate("/student-management/academic-terms");

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import { FiX, FiUser, FiBookOpen, FiTruck, FiUsers, FiDollarSign, FiAlertTriangle } from "react-icons/fi";
-import { get, put, post } from "../../api/axios";
+import { get, put, post, peekCache } from "../../api/axios";
 import { uploadFiles } from "../../api/drive";
 
 /**
@@ -135,69 +135,56 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
   useEffect(() => { onCloseRef.current = onClose; onSavedRef.current = onSaved; });
   const close = useCallback(() => onCloseRef.current?.(), []);
 
-  // Load the full student record (+ family) and reference lists. Classes and
-  // employee parents come from the students form-data endpoint (gated by the
-  // student permission the caller already holds) — NOT the class-management
-  // endpoint, which needs a separate classes.view permission.
-  //
-  // `cache: false` on the student read: after a save we must never paint the
-  // pre-save copy from the local API cache, so this one always hits the server.
+  // Open on this one student. Class and grade lists are the same short
+  // catalogue the roster already loaded, so they are read from cache and
+  // refreshed in the background. Staff and routes wait until those tabs open.
   useEffect(() => {
     let alive = true;
     setLoading(true);
     setLoadError(null);
+    setEmployeeParents([]);
+    setRoutes([]);
     (async () => {
       try {
-        const [sRes, fRes, rRes, gRes] = await Promise.all([
-          get(`/student-management/students/show/${studentId}`, { cache: false, params: { for: "edit" }, timeout: 60000 }),
-          get("/student-management/students/form-data").catch(() => ({ data: {} })),
-          get("/transportation/routes/active/list").catch(() => ({ data: [] })),
-          get("/student-management/students/filter-options").catch(() => ({ data: {} })),
-        ]);
+        const sRes = await get(`/student-management/students/show/${studentId}`, { cache: false, params: { for: "edit" } });
         if (!alive) return;
         const data = sRes.data?.data || sRes.data || {};
-        // Fall back to the grade behind the assigned class when the student has
-        // no direct grade yet, so the dropdown shows the real placement.
         if (!data.grade_id && data.school_class?.grade_id) {
           data.grade_id = data.school_class.grade_id;
         }
         setStudent(data);
         setFamily(data.family || null);
         setFamilyId(data.family?.id || data.family_id || null);
-        // Baseline for the "what changed?" diff done at save time.
         initialStudent.current = data;
         initialFamily.current = data.family || {};
-        
-        // Set profile image preview if exists
         if (data.profile_image) {
           setProfileImagePreview(data.profile_image.url || data.profile_image.external_url || null);
         }
-        setGrades(
-          (gRes.data?.grades || []).map((g) => ({
-            value: g.id,
-            label: g.name,
-            base_fee: Number(g.base_fee) || 0,
-          })),
-        );
-
-        // Build the class options from every class that exists (filter-options
-        // is not limited to the current term or to classes with free seats) and
-        // ALWAYS seed the student's own class, so the saved value renders even
-        // if that class is full or belongs to a past term.
-        const listClasses = [
-          ...(fRes.data?.classes || []),
-          ...(gRes.data?.classes || []),
-        ].reduce((acc, c) => {
-          if (!acc.some((x) => x.value === c.id)) acc.push({ value: c.id, label: c.class_name });
-          return acc;
-        }, []);
-        const current = data.school_class;
-        if (current?.id && !listClasses.some((c) => c.value === current.id)) {
-          listClasses.unshift({ value: current.id, label: current.class_name });
+        const ownClass = data.school_class;
+        if (ownClass?.id) setClasses([{ value: ownClass.id, label: ownClass.class_name }]);
+        const ownGrade = data.grade || ownClass?.grade;
+        if (ownGrade?.id) {
+          setGrades([{ value: ownGrade.id, label: ownGrade.name, base_fee: Number(ownGrade.base_fee) || 0 }]);
         }
-        setClasses(listClasses);
-        setEmployeeParents((fRes.data?.employee_parents || []).map((s) => ({ value: s.id, label: s.name })));
-        setRoutes((rRes.data?.data || rRes.data || []).map((r) => ({ value: r.id, label: r.name || r.route_name || `Route #${r.id}` })));
+        setLoading(false);
+
+        try {
+          const cached = peekCache("/student-management/students/filter-options");
+          const options = cached || (await get("/student-management/students/filter-options")).data;
+          if (!alive || !options) return;
+          if (options.grades?.length) {
+            setGrades(options.grades.map((g) => ({
+              value: g.id,
+              label: g.name,
+              base_fee: Number(g.base_fee) || 0,
+            })));
+          }
+          const listClasses = (options.classes || []).map((c) => ({ value: c.id, label: c.class_name }));
+          if (ownClass?.id && !listClasses.some((c) => c.value === ownClass.id)) {
+            listClasses.unshift({ value: ownClass.id, label: ownClass.class_name });
+          }
+          if (listClasses.length) setClasses(listClasses);
+        } catch { /* the student's own class and grade are already shown */ }
       } catch (e) {
         if (!alive) return;
         // Keep the modal open and offer a retry — silently closing on a hiccup
@@ -210,14 +197,41 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
     return () => { alive = false; };
   }, [studentId, reloadKey]);
 
-  // Vehicles depend on the chosen route.
+  // Staff names are only used on the fees tab.
   useEffect(() => {
+    if (tab !== "fees") return undefined;
+    let alive = true;
+    get("/student-management/students/form-data", { params: { lists: 1 } })
+      .then((res) => {
+        if (!alive) return;
+        setEmployeeParents((res.data?.employee_parents || []).map((s) => ({ value: s.id, label: s.name })));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [tab]);
+
+  // Routes are only used on the transport tab.
+  useEffect(() => {
+    if (tab !== "transport") return undefined;
+    let alive = true;
+    get("/transportation/routes/active/list")
+      .then((res) => {
+        if (!alive) return;
+        setRoutes((res.data?.data || res.data || []).map((r) => ({ value: r.id, label: r.name || r.route_name || `Route #${r.id}` })));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [tab]);
+
+  // Vehicles depend on the chosen route, and only while that tab is open.
+  useEffect(() => {
+    if (tab !== "transport") return undefined;
     const rid = student.transport_route_id;
     if (!rid) { setVehicles([]); return; }
     get(`/transportation/vehicles/by-route/${rid}`)
       .then((res) => setVehicles((res.data?.data || res.data || []).map((v) => ({ value: v.id, label: v.name || v.plate_number || v.vehicle_number || `Vehicle #${v.id}` }))))
       .catch(() => setVehicles([]));
-  }, [student.transport_route_id]);
+  }, [tab, student.transport_route_id]);
 
   const setS = (key, value) => setStudent((prev) => ({ ...prev, [key]: value }));
 

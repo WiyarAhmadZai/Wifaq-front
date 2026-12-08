@@ -23,7 +23,7 @@ const COMPONENT_FIELDS = [
   { key: "performance", field: "performance_score", label: "Performance" },
   { key: "paper", field: "paper_score", label: "Paper" },
 ];
-const RESULT_NUMBER = new Intl.NumberFormat("fa-AF", { maximumFractionDigits: 2 });
+const RESULT_NUMBER = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const formatResultNumber = (value) => RESULT_NUMBER.format(Number(value) || 0);
 
 function classGroupKey(schoolClass) {
@@ -335,14 +335,14 @@ function Ring({ value, color }) {
   return <svg viewBox="0 0 80 80" className="rs-ring" aria-hidden>
     <circle cx="40" cy="40" r="31" fill="none" stroke="#e7e1d2" strokeWidth="9" />
     {percent > 0 && <path d={arcPath(40, 40, 31, 0, percent * 3.6)} fill="none" stroke={color} strokeWidth="9" />}
-    <text x="40" y="46" fontSize="17" fontWeight="700" textAnchor="middle" fill="#0b3d3a">{formatResultNumber(Math.round(percent))}٪</text>
+    <text x="40" y="46" fontSize="17" fontWeight="700" textAnchor="middle" fill="#0b3d3a">{formatResultNumber(Math.round(percent))}%</text>
   </svg>;
 }
 
 function Stars({ score, positive }) {
   const filled = score === null || score === undefined ? 0 : Math.round(Number(score) / 2);
   return <span className="rs-stars" aria-label={`${filled}/5`}>
-    {positive !== null && positive !== undefined && <small className="rs-pos">{formatResultNumber(positive)}٪</small>}
+    {positive !== null && positive !== undefined && <small className="rs-pos">{formatResultNumber(positive)}%</small>}
     {[0, 1, 2, 3, 4].map((index) => <span key={index} className={index < filled ? "on" : ""}>★</span>)}
   </span>;
 }
@@ -359,12 +359,12 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
   const subjectMax = subjects[0]?.max_score ?? 0;
   const attendance = student.attendance;
   const honours = student.honours || {};
-  const ahead = (value) => (value === null || value === undefined ? null : `بهتر از ${formatResultNumber(value)}٪ همصنفان`);
+  const ahead = (value) => (value === null || value === undefined ? null : `بهتر از ${formatResultNumber(value)}% همصنفان`);
 
   return <div className="rs-page">
     <header className="rs-band">
       <div className="rs-brand"><span className="rs-mark"><img src="/wifaq-logo.png" alt="" /></span><div><b>شبکه تعلیمی و اکادمیک وفاق</b><small>پیوند · علم · روح · زندگی</small></div></div>
-      <div className="rs-title"><h1>اطلاعنامهٔ پیشرفت تحصیلی</h1><small>سال تعلیمی {report.academic_term?.name} · {isSalana ? "سالانه" : "نیمسال اول"}</small></div>
+      <div className="rs-title"><h1>اطلاعنامهٔ پیشرفت تحصیلی</h1><small>سال تعلیمی {toEnglishDigits(report.academic_term?.name)} · {isSalana ? "سالانه" : "نیمسال اول"}</small></div>
       <span className="rs-badge"><small>{isSalana ? "امتحان" : "نیمسال"}</small>{isSalana ? "سالانه" : "اول"}</span>
     </header>
 
@@ -383,10 +383,10 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
       <div className="rs-card"><h2 className="dark">نمرات مضامین</h2>
         <table className="rs-marks">
           <thead><tr><th>مضمون</th><th>کارخانگی ({formatResultNumber(components.homework || 0)})</th><th>فعالیت صنفی ({formatResultNumber(components.performance || 0)})</th><th>تحریری ({formatResultNumber(components.paper || 0)})</th>
-            {isSalana && <><th>سالانه (۶۰)</th><th>چهارنیمه (۴۰)</th></>}<th>مجموع ({formatResultNumber(subjectMax)})</th></tr></thead>
+            {isSalana && <><th>سالانه (60)</th><th>چهارنیمه (40)</th></>}<th>مجموع ({formatResultNumber(subjectMax)})</th></tr></thead>
           <tbody>{subjects.map((subject) => <tr key={subject.subject_id}><td>{subject.subject_name}</td><td>{num(subject.homework_score)}</td><td>{num(subject.performance_score)}</td><td>{num(subject.paper_score)}</td>
             {isSalana && <><td>{num(subject.salana_score)}</td><td>{num(subject.chaharnima_score)}</td></>}<td><b>{num(subject.total_score)}</b></td></tr>)}</tbody>
-          <tfoot><tr><td>معدل</td><td colSpan={isSalana ? 5 : 3}>{num(student.total_score)} از {formatResultNumber(student.maximum_score)} · {num(student.percentage)}٪</td><td>{num(student.average_score)}</td></tr></tfoot>
+          <tfoot><tr><td>معدل</td><td colSpan={isSalana ? 5 : 3}>{num(student.total_score)} از {formatResultNumber(student.maximum_score)} · {num(student.percentage)}%</td><td>{num(student.average_score)}</td></tr></tfoot>
         </table>
       </div>
       <div className="rs-card"><h2 className="dark">حضور و غیاب</h2>
@@ -395,7 +395,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
           <div><dt>روزهای حاضر</dt><dd className="ok">{formatResultNumber(attendance.present_days)}</dd></div>
           <div><dt>روزهای غایب</dt><dd className="bad">{formatResultNumber(attendance.absent_days)}</dd></div>
           <div><dt>نیم‌روز</dt><dd>{formatResultNumber(attendance.half_days)}</dd></div>
-          <div><dt><b>فیصدی حضور</b></dt><dd className="ok">{attendance.rate === null ? "—" : `${num(attendance.rate)}٪`}</dd></div>
+          <div><dt><b>فیصدی حضور</b></dt><dd className="ok">{attendance.rate === null ? "—" : `${num(attendance.rate)}%`}</dd></div>
           <div><dt><b>نتیجه</b></dt><dd className={student.passed ? "ok" : "bad"}>{student.complete ? passLabel(student.passed) : "نا مکمل"}</dd></div>
         </dl>
       </div>
@@ -410,20 +410,20 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
           <dt>{a.label}</dt>
           <dd className={a.level ? `rs-level ${LEVEL_TONE[a.level]}` : "muted"}>
             {a.key === "memorization"
-              ? a.score === null || a.score === undefined ? "—" : `${num(a.score)} / ${formatResultNumber(a.max_score)} · ${num(a.percentage)}٪`
+              ? a.score === null || a.score === undefined ? "—" : `${num(a.score)} / ${formatResultNumber(a.max_score)} · ${num(a.percentage)}%`
               : a.level || "—"}
             {a.key === "memorization" && a.assigned > 0 && (
               <small className="block">{formatResultNumber(a.completed)} / {formatResultNumber(a.assigned)} حفظ‌شده</small>
             )}
             {a.key === "weekly" && a.winner_percentage !== null && a.winner_percentage !== undefined && (
-              <small className="block">{num(a.winner_percentage)}٪ نسبت نامزدی برنده</small>
+              <small className="block">{num(a.winner_percentage)}% نسبت نامزدی برنده</small>
             )}
           </dd>
         </div>)}
       </dl></div>
       <div className="rs-card"><h2 className="green">افتخارات</h2><ul className="rs-awards">
-        <li>حاضری: <b>{honours.attendance_rate === null || honours.attendance_rate === undefined ? "—" : `${num(honours.attendance_rate)}٪`}</b>{ahead(honours.attendance_ahead_of) && <small> · {ahead(honours.attendance_ahead_of)}</small>}</li>
-        <li>نظم و دسپلین: <b>{honours.discipline_rate === null || honours.discipline_rate === undefined ? "—" : `${num(honours.discipline_rate)}٪`}</b>{ahead(honours.discipline_ahead_of) && <small> · {ahead(honours.discipline_ahead_of)}</small>}</li>
+        <li>حاضری: <b>{honours.attendance_rate === null || honours.attendance_rate === undefined ? "—" : `${num(honours.attendance_rate)}%`}</b>{ahead(honours.attendance_ahead_of) && <small> · {ahead(honours.attendance_ahead_of)}</small>}</li>
+        <li>نظم و دسپلین: <b>{honours.discipline_rate === null || honours.discipline_rate === undefined ? "—" : `${num(honours.discipline_rate)}%`}</b>{ahead(honours.discipline_ahead_of) && <small> · {ahead(honours.discipline_ahead_of)}</small>}</li>
         <li>برندهٔ موضوع هفته: <b>{formatResultNumber(honours.weekly_wins || 0)} بار</b>{ahead(honours.wins_ahead_of) && <small> · {ahead(honours.wins_ahead_of)}</small>}</li>
         {(student.awards || []).slice(0, 2).map((award) => <li key={award}>⭐ {award}</li>)}
       </ul></div>
@@ -432,7 +432,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
     <section className="rs-row rs-signs">
       {["نظر استاد راهنما", "امضای سرمعلم", "امضای مدیر مکتب", "نظر و امضای والدین"].map((title) => <div key={title} className="rs-card rs-comment"><b>{title}</b><small>امضا</small></div>)}
     </section>
-    <footer className="rs-foot"><span>WEN · {report.academic_term?.name} · اطلاعنامهٔ پیشرفت تحصیلی</span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
+    <footer className="rs-foot"><span>WEN · {toEnglishDigits(report.academic_term?.name)} · اطلاعنامهٔ پیشرفت تحصیلی</span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
   </div>;
 }
 
@@ -650,7 +650,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
           <tbody>{students.map((student) => <tr key={student.student_id} className="border-b border-gray-100">
             <td className={tdCls}>{student.name}</td>
             <td className={`${tdCls} text-right tabular-nums`}>{formatResultNumber(student.total_score)} / {formatResultNumber(student.maximum_score)}</td>
-            <td className={`${tdCls} text-right tabular-nums`}>{formatResultNumber(student.percentage)}٪</td>
+            <td className={`${tdCls} text-right tabular-nums`}>{formatResultNumber(student.percentage)}%</td>
             <td className={`${tdCls} text-right`}>{student.rank ? formatResultNumber(student.rank) : "—"}</td>
             <td className={`${tdCls} text-right`}>{formatResultNumber(student.attendance.present_days)}</td>
             <td className={`${tdCls} text-right`}>{formatResultNumber(student.attendance.absent_days)}</td>
@@ -683,7 +683,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
 }
 
 const REPORT_STYLES = `
-  .report-card { color:#17302e; font-family:Vazirmatn,"Noto Naskh Arabic",Tahoma,serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .report-card { color:#17302e; font-family:Vazirmatn,"Noto Naskh Arabic",Tahoma,serif; font-variant-numeric:lining-nums; font-feature-settings:"locl" 0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .report-card * { box-sizing:border-box; }
   .report-print-area { display:none; }
   .report-print-area.screen-preview { display:block; position:fixed; z-index:70; inset:0; overflow:auto; padding:24px; background:rgba(19,47,45,.82); }

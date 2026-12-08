@@ -73,7 +73,21 @@ export const saveExamResults = (data) => post(`${BASE}/exam-results/save`, data)
 export const saveExamResultSettings = (data) => put(`${BASE}/exam-results/settings`, data);
 export const examReportCards = (params, config = {}) => get(`${BASE}/exam-results/report-cards`, { params, timeout: 60000, ...config });
 export const downloadExamReportPdf = async (params, documentType = "result-sheet") => {
-  const response = await get(`${BASE}/exam-results/report-cards/pdf`, { params: { ...params, document_type: documentType }, responseType: "blob" });
+  const response = await get(`${BASE}/exam-results/report-cards/pdf`, {
+    params: { ...params, document_type: documentType },
+    responseType: "blob",
+    timeout: 120000,
+    cache: false,
+  });
+  const type = response.data?.type || response.headers?.["content-type"] || "";
+  if (String(type).includes("json")) {
+    const text = await response.data.text();
+    let message = "PDF could not be downloaded.";
+    try { message = JSON.parse(text).message || message; } catch { /* keep the fallback */ }
+    const error = new Error(message);
+    error.response = { data: { message } };
+    throw error;
+  }
   const url = URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;

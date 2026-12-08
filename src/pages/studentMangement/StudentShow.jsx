@@ -136,11 +136,11 @@ export default function StudentShow() {
       const __cached = peekCache(`/student-management/students/show/${id}`);
       if (__cached) { setS(__cached?.data ?? __cached); setLoading(false); }
       try {
-        const res = await get(`/student-management/students/show/${id}`);
+        const res = await get(`/student-management/students/show/${id}`, { timeout: 60000 });
         setS(res.data?.data || res.data);
-      } catch {
-        Swal.fire("Error", "Failed to load student", "error");
-        navigate("/student-management/students");
+      } catch (error) {
+        Swal.fire("Error", error.response?.data?.message || "Failed to load student", "error");
+        navigate(-1);
       } finally {
         setLoading(false);
       }

@@ -8,6 +8,7 @@ import {
   saveExamResultSettings,
   examReportCards,
   downloadExamReportPdf,
+  saveReportSubjectOrder,
 } from "../../api/gradebook";
 import { useAuth } from "../../admin/context/AuthContext";
 import { Page, Header, Card, TableCard, thCls, tdCls, Btn, Banner, Loading, LoadingRow } from "./gradebookUi";
@@ -320,6 +321,10 @@ const DOCUMENTS = [
   { key: "shahadatnama", label: "Shahadatnama", orientation: "portrait" },
 ];
 const num = (value) => (value === null || value === undefined ? "—" : formatResultNumber(Math.round(Number(value) * 10) / 10));
+const columnSum = (rows, key) => {
+  const values = rows.map((row) => row[key]).filter((value) => value !== null && value !== undefined && value !== "");
+  return values.length ? values.reduce((total, value) => total + Number(value), 0) : null;
+};
 const passLabel = (passed) => (passed === null ? "ناتکمیل" : passed ? "کامیاب" : "ناکام");
 function DocName({ children }) {
   const text = String(children ?? "");
@@ -368,13 +373,13 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
   const markClass = subjects.length > 11 ? "rs-marks rs-fit" : "rs-marks";
   return <div className="rs-page">
     <header className="rs-band">
-      <img className="rs-logo" src="/moe-logo.png" alt="" />
+      <img className="rs-logo rs-logo-moe" src="/moe-logo.png" alt="" />
       <div className="rs-title">
         <b>شبکه تعلیمی و علمی وفاق</b>
         <h1>اطلاعنامه پیشرفت تحصیلی</h1>
         <small>سال تعلیمی <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi> · {isSalana ? "سالانه" : "نیمسال اول"}</small>
       </div>
-      <img className="rs-logo" src="/wifaq-logo.png" alt="" />
+      <img className="rs-logo" src="/wifaq-logo-clear.png" alt="" />
     </header>
     <div className="rs-main">
 
@@ -413,11 +418,24 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
               <td>{num(subject.salana_score)}</td>
               <td><b>{num(subject.total_score)}</b></td>
             </tr>)}</tbody>
-            <tfoot><tr><td>معدل</td><td colSpan={4}><bdi dir="ltr" className="rs-ltr">{num(student.total_score)} / {formatResultNumber(student.maximum_score)} · {num(student.percentage)}%</bdi></td><td>{num(student.average_score)}</td></tr></tfoot>
+            <tfoot><tr>
+              <td>مجموعه</td>
+              <td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(subjects.length * 40)}</bdi></td>
+              <td>{num(columnSum(subjects, "chaharnima_score"))}</td>
+              <td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(subjects.length * 60)}</bdi></td>
+              <td>{num(columnSum(subjects, "salana_score"))}</td>
+              <td><b>{num(columnSum(subjects, "total_score"))}</b></td>
+            </tr></tfoot>
           </> : <>
             <thead><tr><th>مضمون</th><th>کار خانگی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.homework || 0)})</bdi></th><th>فعالیت صنفی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.performance || 0)})</bdi></th><th>تحریری <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.paper || 0)})</bdi></th><th>مجموع <bdi dir="ltr" className="rs-ltr">({formatResultNumber(subjectMax)})</bdi></th></tr></thead>
             <tbody>{subjects.map((subject) => <tr key={subject.subject_id}><td><DocName>{subject.subject_name}</DocName></td><td>{num(subject.homework_score)}</td><td>{num(subject.performance_score)}</td><td>{num(subject.paper_score)}</td><td><b>{num(subject.total_score)}</b></td></tr>)}</tbody>
-            <tfoot><tr><td>معدل</td><td colSpan={3}><bdi dir="ltr" className="rs-ltr">{num(student.total_score)} / {formatResultNumber(student.maximum_score)} · {num(student.percentage)}%</bdi></td><td>{num(student.average_score)}</td></tr></tfoot>
+            <tfoot><tr>
+              <td>مجموعه</td>
+              <td>{num(columnSum(subjects, "homework_score"))}</td>
+              <td>{num(columnSum(subjects, "performance_score"))}</td>
+              <td>{num(columnSum(subjects, "paper_score"))}</td>
+              <td><b>{num(columnSum(subjects, "total_score"))}</b></td>
+            </tr></tfoot>
           </>}
         </table>
       </div>
@@ -478,6 +496,7 @@ function CertificateDoc({ student, report, activeClass, examType }) {
   const period = isSalana ? "سال تعلیمی" : "نیمسال اول";
   const className = `${activeClass?.class_name || ""} ${activeClass?.section || ""}`.trim();
   return <div className="cert-page">
+    <img className="cert-bg" src="/certificate-bg.jpg" alt="" />
     <div className="cert-medal">{isSalana ? "پایان" : "نیمه اول"}<br />سال تعلیمی</div>
     <div className="cert-text">
       <b>{student.name}</b> فرزند <b>{student.father_name || "...................."}</b>، متعلم صنف <b dir="ltr" className="rs-ltr">{className}</b><br />
@@ -496,9 +515,9 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
   const components = Object.fromEntries((report.components || []).map((item) => [item.component_key, Number(item.max_marks)]));
   const verdict = !student.complete ? "ناتکمیل" : student.passed ? (isSalana ? "کامیاب — ارتقا به صنف بالاتر" : "کامیاب") : "ناکام";
   return <div className="sh-page"><div className="sh-inner">
-    <img className="sh-watermark" src="/wifaq-logo.png" alt="" />
+    <img className="sh-watermark" src="/wifaq-logo-clear.png" alt="" />
     <header className="sh-top">
-      <img src="/wifaq-logo.png" alt="Wifaq School" />
+      <img src="/wifaq-logo-clear.png" alt="Wifaq School" />
       <div><b>شبکه تعلیمی و اکادمیک وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهارنیمه"} · سال تعلیمی {toEnglishDigits(report.academic_term?.name)}</p></div>
       {student.photo_url ? <img className="sh-photo" src={student.photo_url} alt="" /> : <span className="sh-photo">عکس<br />متعلم</span>}
     </header>
@@ -512,7 +531,11 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
         <th>مجموع <bdi dir="ltr" className="rs-ltr">({enInt(student.subjects[0]?.max_score ?? 0)})</bdi></th><th>درجه</th><th>نتیجه</th></tr></thead>
       <tbody>{student.subjects.map((subject, index) => <tr key={subject.subject_id}><td>{enInt(index + 1)}</td><td><DocName>{subject.subject_name}</DocName></td>
         {isSalana ? <><td>{enNum(subject.chaharnima_score)}</td><td>{enNum(subject.salana_score)}</td></> : <><td>{enNum(subject.homework_score)}</td><td>{enNum(subject.performance_score)}</td><td>{enNum(subject.paper_score)}</td></>}
-        <td><b>{enNum(subject.total_score)}</b></td><td>{subject.grade || "—"}</td><td>{passLabel(subject.passed)}</td></tr>)}</tbody>
+        <td><b>{enNum(subject.total_score)}</b></td><td>{subject.grade || "—"}</td><td>{passLabel(subject.passed)}</td></tr>)}
+        <tr className="sh-total"><td /><td>مجموعه</td>
+          {isSalana ? <><td>{enNum(columnSum(student.subjects, "chaharnima_score"))}</td><td>{enNum(columnSum(student.subjects, "salana_score"))}</td></> : <><td>{enNum(columnSum(student.subjects, "homework_score"))}</td><td>{enNum(columnSum(student.subjects, "performance_score"))}</td><td>{enNum(columnSum(student.subjects, "paper_score"))}</td></>}
+          <td><b>{enNum(columnSum(student.subjects, "total_score"))}</b></td><td /><td />
+        </tr></tbody>
     </table>
     <div className="sh-summary">
       <div><small>مجموع نمرات</small><b className="rs-ltr" dir="ltr">{enNum(student.total_score)} / {enInt(student.maximum_score)}</b></div>
@@ -538,6 +561,8 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
+  const [orderOpen, setOrderOpen] = useState(false);
+  const [orderBusy, setOrderBusy] = useState(false);
   const [documentType, setDocumentType] = useState("result-sheet");
   const [printStudentId, setPrintStudentId] = useState(null);
   const [printingAll, setPrintingAll] = useState(false);
@@ -636,6 +661,35 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       ? students.filter((student) => student.student_id === shownStudentId)
       : [];
 
+  function placeSubject(subjectId, position) {
+    const current = students[0]?.subjects || [];
+    const from = current.findIndex((row) => row.subject_id === subjectId);
+    const to = Math.max(0, Math.min(current.length - 1, position - 1));
+    if (from < 0 || from === to || orderBusy) return;
+    const next = current.slice();
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    const previousStudents = students;
+    setReport((previous) => previous ? {
+      ...previous,
+      students: previous.students.map((student) => ({
+        ...student,
+        subjects: next
+          .map((row) => student.subjects.find((item) => item.subject_id === row.subject_id))
+          .filter(Boolean)
+          .concat(student.subjects.filter((item) => !next.some((row) => row.subject_id === item.subject_id))),
+      })),
+    } : previous);
+    setOrderBusy(true);
+    setError("");
+    saveReportSubjectOrder({ class_id: classId, subject_ids: next.map((row) => row.subject_id) })
+      .catch((requestError) => {
+        setReport((previous) => previous ? { ...previous, students: previousStudents } : previous);
+        setError(requestError.response?.data?.message || "Subject order could not be saved.");
+      })
+      .finally(() => setOrderBusy(false));
+  }
+
   function printDocument(studentId = null) {
     setViewStudentId(null);
     setPrintStudentId(studentId);
@@ -661,8 +715,8 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
 
   return <Page>
     <Header title={exam.label.replace("Marks", "Report Card")} subtitle="Result sheets, certificates and shahadatnama · print or download as PDF" actions={<div className="no-print flex flex-wrap gap-2">
-      <Btn tone="outline" onClick={() => printDocument()} disabled={!students.length}><FiPrinter aria-hidden /> Print all</Btn>
-      <Btn onClick={() => downloadPdf()} disabled={!students.length || downloading}><FiDownload aria-hidden /> {downloading ? "Downloading…" : "Download PDF"}</Btn>
+      <Btn tone="outline" onClick={() => printDocument()} disabled={!students.length || orderBusy}><FiPrinter aria-hidden /> Print all</Btn>
+      <Btn onClick={() => downloadPdf()} disabled={!students.length || downloading || orderBusy}><FiDownload aria-hidden /> {downloading ? "Downloading…" : "Download PDF"}</Btn>
     </div>} />
     {error && <Banner kind="error" onClose={() => setError("")}>{error}</Banner>}
     <Card className="no-print mb-4 grid gap-3 sm:grid-cols-2">
@@ -682,6 +736,31 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
         <div className="text-sm font-bold text-gray-800">{activeClass?.grade?.name} · {activeClass?.class_name} {activeClass?.section || ""}</div>
         <div className="text-xs text-gray-500">{students.length} students · {report?.academic_term?.name}</div>
       </Card>
+      {(students[0]?.subjects || []).length > 0 && <Card className="no-print mb-3">
+        <button type="button" onClick={() => setOrderOpen((open) => !open)} className="flex w-full items-center justify-between text-left">
+          <span className="text-sm font-bold text-gray-800">Subject order</span>
+          <span className="text-xs font-semibold text-teal-700">{orderOpen ? "Hide" : "Set order"}</span>
+        </button>
+        {orderOpen && <>
+          <p className="mt-1 text-xs text-gray-500">Pick a number for each subject. That order is used for every student in this class on print and download, and it stays until you change it. Each class keeps its own order.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {students[0].subjects.map((subject, index) => (
+              <label key={subject.subject_id} className="flex items-center gap-2 rounded-lg border border-gray-100 px-2 py-1.5">
+                <select
+                  aria-label={`Order for ${subject.subject_name}`}
+                  value={index + 1}
+                  disabled={orderBusy}
+                  onChange={(event) => placeSubject(subject.subject_id, Number(event.target.value))}
+                  className="w-14 rounded border border-gray-200 bg-white px-1 py-1 text-sm"
+                >
+                  {students[0].subjects.map((_, optionIndex) => <option key={optionIndex + 1} value={optionIndex + 1}>{optionIndex + 1}</option>)}
+                </select>
+                <span className="text-sm text-gray-800">{subject.subject_name}</span>
+              </label>
+            ))}
+          </div>
+        </>}
+      </Card>}
       <div className="no-print overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table className="w-full min-w-[720px]">
           <thead><tr><th className={thCls}>Student</th><th className={`${thCls} text-right`}>Total</th><th className={`${thCls} text-right`}>Percent</th><th className={`${thCls} text-right`}>Rank</th><th className={`${thCls} text-right`}>Present</th><th className={`${thCls} text-right`}>Absent</th><th className={thCls}>Result</th><th className={thCls}>Actions</th></tr></thead>
@@ -695,8 +774,8 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
             <td className={tdCls}>{student.complete ? student.passed ? "Pass" : "Fail" : "Incomplete"}</td>
             <td className={`${tdCls} whitespace-nowrap`}>
               <button type="button" className="font-semibold text-teal-700 hover:underline" onClick={() => setViewStudentId(student.student_id)}>View</button>
-              <button type="button" className="ml-3 text-gray-500 hover:text-teal-700" title="Print" aria-label="Print" onClick={() => printDocument(student.student_id)}><FiPrinter aria-hidden /></button>
-              <button type="button" className="ml-2 text-gray-500 hover:text-teal-700" title="Download PDF" aria-label="Download PDF" disabled={downloading} onClick={() => downloadPdf(student.student_id)}><FiDownload aria-hidden /></button>
+              <button type="button" className="ml-3 text-gray-500 hover:text-teal-700" title="Print" aria-label="Print" disabled={orderBusy} onClick={() => printDocument(student.student_id)}><FiPrinter aria-hidden /></button>
+              <button type="button" className="ml-2 text-gray-500 hover:text-teal-700" title="Download PDF" aria-label="Download PDF" disabled={downloading || orderBusy} onClick={() => downloadPdf(student.student_id)}><FiDownload aria-hidden /></button>
             </td>
           </tr>)}</tbody>
         </table>
@@ -744,8 +823,9 @@ const REPORT_STYLES = `
   .lvl-2 { background:#e6f3f1; color:#0f5f5b !important; } .lvl-1 { background:#fbf3dc; color:#a07a14 !important; }
   .rs-list .muted { color:#b8b0a0; font-weight:400; }
   .rs-awards small { color:#7c7465; font-weight:400; }
-  .rs-band { display:grid; grid-template-columns:18mm 1fr 18mm; align-items:center; gap:2mm; padding:2mm 3mm; background:#0b4f4c; color:#fff; flex:none; }
-  .rs-logo { width:16mm; height:16mm; object-fit:contain; justify-self:center; }
+  .rs-band { display:grid; grid-template-columns:32mm 1fr 32mm; align-items:center; gap:2mm; padding:2mm 3mm; background:#0b4f4c; color:#fff; flex:none; }
+  .rs-logo { width:30mm; height:12mm; object-fit:contain; justify-self:center; }
+  .rs-logo-moe { width:14mm; height:14mm; }
   .rs-title { text-align:center; min-width:0; } .rs-title b { display:block; color:#fff; font-size:13.5pt; line-height:1.25; white-space:nowrap; }
   .rs-title h1 { margin:.4mm 0 0; color:#e5c76b; font-size:13pt; white-space:nowrap; } .rs-title small { color:#d6e6e3; font-size:7.5pt; }
   .rs-card { background:#fff; border:.25mm solid #e3dccb; overflow:hidden; }
@@ -810,9 +890,10 @@ const REPORT_STYLES = `
   .rs-foot { display:flex; justify-content:space-between; margin-top:1.5mm; color:#9b927d; font-size:6pt; }
 
   /* تقدیرنامه — the approved artwork, A4 landscape, edge to edge */
-  .cert-page { position:relative; width:297mm; height:210mm; background:#fff url("/certificate-bg.jpg") center/100% 100% no-repeat; color:#111; }
-  .cert-medal { position:absolute; left:212.5mm; top:32.5mm; width:30mm; text-align:center; font-size:10.5pt; font-weight:800; color:#3d2c06; line-height:1.35; }
-  .cert-text { position:absolute; left:37mm; top:88.5mm; width:219mm; text-align:justify; font-size:14.5pt; line-height:10.1mm; }
+  .cert-page { position:relative; width:297mm; height:210mm; overflow:hidden; background:#fff; color:#111; }
+  .cert-bg { position:absolute; left:0; top:0; width:297mm; height:210mm; z-index:0; }
+  .cert-medal { position:absolute; z-index:1; left:212.5mm; top:32.5mm; width:30mm; text-align:center; font-size:10.5pt; font-weight:800; color:#3d2c06; line-height:1.35; }
+  .cert-text { position:absolute; z-index:1; left:37mm; top:88.5mm; width:219mm; text-align:justify; font-size:14.5pt; line-height:10.1mm; }
   .cert-text b { color:#0b4f4c; }
 
   /* شهادتنامه — framed A4 portrait */
@@ -831,6 +912,7 @@ const REPORT_STYLES = `
   .sh-marks th { padding:2mm 1mm; background:#0f5f5b; color:#fff; font-size:8.5pt; border:.2mm solid #0f5f5b; }
   .sh-marks td { padding:1.8mm 1mm; border:.2mm solid #b6c9c4; text-align:center; }
   .sh-marks td:nth-child(2) { text-align:right; font-weight:700; } .sh-marks tbody tr:nth-child(even) td { background:rgba(15,95,91,.05); }
+  .sh-marks tr.sh-total td { background:#f4e9bf; font-weight:700; border-top:.4mm solid #d4a62d; }
   .sh-summary { position:relative; display:grid; grid-template-columns:repeat(6,1fr); margin-top:4mm; border:.3mm solid #d4a62d; }
   .sh-summary div { padding:2mm 1mm; background:#fbf6e6; text-align:center; border-left:.3mm solid #d4a62d; } .sh-summary div:last-child { border-left:0; }
   .sh-summary small { display:block; color:#7a6a3a; font-size:7.5pt; } .sh-summary b { color:#0b4f4c; font-size:11pt; }
@@ -851,6 +933,7 @@ const REPORT_STYLES = `
     /* A hair under the printable area so browser rounding never spills onto a second sheet. */
     .rs-page { height:285mm; min-height:0; overflow:hidden; display:flex; }
     .sh-page { height:281mm; overflow:hidden; }
+    .cert-page, .cert-bg, .rs-page, .rs-band, .sh-page { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .cert-page { height:209mm; overflow:hidden; }
   }
 `;

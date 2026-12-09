@@ -72,6 +72,7 @@ export const examResultSheet = (params) => get(`${BASE}/exam-results/sheet`, { p
 export const saveExamResults = (data) => post(`${BASE}/exam-results/save`, data);
 export const saveExamResultSettings = (data) => put(`${BASE}/exam-results/settings`, data);
 export const examReportCards = (params, config = {}) => get(`${BASE}/exam-results/report-cards`, { params, timeout: 60000, ...config });
+export const saveReportSubjectOrder = (data) => put(`${BASE}/exam-results/report-cards/subject-order`, data);
 export const downloadExamReportPdf = async (params, documentType = "result-sheet") => {
   const response = await get(`${BASE}/exam-results/report-cards/pdf`, {
     params: { ...params, document_type: documentType },

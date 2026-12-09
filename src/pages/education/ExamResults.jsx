@@ -365,12 +365,18 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
   const honours = student.honours || {};
   const percent = (value) => (value === null || value === undefined ? "—" : `${num(value)}%`);
 
+  const markClass = subjects.length > 11 ? "rs-marks rs-fit" : "rs-marks";
   return <div className="rs-page">
     <header className="rs-band">
-      <div className="rs-brand"><span className="rs-mark"><img src="/wifaq-logo.png" alt="" /></span><div><b>شبکه تعلیمی و اکادمیک وفاق</b><small>پیوند · علم · روح · زندگی</small></div></div>
-      <div className="rs-title"><h1>اطلاعنامه پیشرفت تحصیلی</h1><small>سال تعلیمی <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi> · {isSalana ? "سالانه" : "نیمسال اول"}</small></div>
-      <span className="rs-badge"><small>{isSalana ? "امتحان" : "نیمسال"}</small>{isSalana ? "سالانه" : "اول"}</span>
+      <img className="rs-logo" src="/moe-logo.png" alt="" />
+      <div className="rs-title">
+        <b>شبکه تعلیمی و علمی وفاق</b>
+        <h1>اطلاعنامه پیشرفت تحصیلی</h1>
+        <small>سال تعلیمی <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi> · {isSalana ? "سالانه" : "نیمسال اول"}</small>
+      </div>
+      <img className="rs-logo" src="/wifaq-logo.png" alt="" />
     </header>
+    <div className="rs-main">
 
     <section className="rs-kpis">
       <div className="rs-card rs-student">
@@ -385,7 +391,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
 
     <section className="rs-row rs-marks-row">
       <div className="rs-card"><h2 className="dark">نمرات مضامین</h2>
-        <table className="rs-marks">
+        <table className={markClass}>
           {isSalana ? <>
             <thead>
               <tr>
@@ -416,14 +422,16 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
         </table>
       </div>
       <div className="rs-card"><h2 className="dark">حاضری</h2>
-        <dl className="rs-list">
-          <div><dt>روزهای درسی</dt><dd><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.recorded_days)}</bdi></dd></div>
-          <div><dt>حاضر</dt><dd className="ok"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.present_days)}</bdi></dd></div>
-          <div><dt>غیرحاضر</dt><dd className="bad"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.absent_days)}</bdi></dd></div>
-          <div><dt>نیم‌روز</dt><dd><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.half_days)}</bdi></dd></div>
-          <div><dt><b>فیصدی حاضری</b></dt><dd className="ok"><bdi dir="ltr" className="rs-ltr">{attendance.rate === null ? "—" : `${num(attendance.rate)}%`}</bdi></dd></div>
-          <div><dt><b>نتیجه</b></dt><dd className={student.passed ? "ok" : "bad"}>{student.complete ? passLabel(student.passed) : "ناتکمیل"}</dd></div>
-        </dl>
+        <table className="rs-attend">
+          <tbody>
+            <tr><th>روزهای درسی</th><td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.recorded_days)}</bdi></td></tr>
+            <tr><th>حاضر</th><td className="ok"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.present_days)}</bdi></td></tr>
+            <tr><th>غیرحاضر</th><td className="bad"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.absent_days)}</bdi></td></tr>
+            <tr><th>نیم‌روز</th><td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.half_days)}</bdi></td></tr>
+            <tr><th>فیصدی حاضری</th><td className="ok"><bdi dir="ltr" className="rs-ltr">{attendance.rate === null ? "—" : `${num(attendance.rate)}%`}</bdi></td></tr>
+            <tr><th>نتیجه</th><td className={student.passed ? "ok" : "bad"}>{student.complete ? passLabel(student.passed) : "ناتکمیل"}</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -451,7 +459,9 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
         <div><dt>موضوع هفته</dt><dd><bdi dir="ltr" className="rs-ltr">{formatResultNumber(honours.weekly_wins || 0)}</bdi> بار</dd></div>
       </dl></div>
     </section>
+    </div>
 
+    <div className="rs-bottom">
     <section className="rs-row rs-signs">
       <div className="rs-card rs-comment"><b>نظر و امضای استاد رهنما</b><span className="rs-signline">امضا</span></div>
       <div className="rs-card rs-comment"><b>امضای سرمعلم</b><span className="rs-signline">امضا</span></div>
@@ -459,6 +469,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
       <div className="rs-card rs-comment rs-stamp"><b>تاپه</b><span className="rs-seal">محل مهر</span></div>
     </section>
     <footer className="rs-foot"><span>اطلاعنامه پیشرفت تحصیلی · <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi></span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
+    </div>
   </div>;
 }
 
@@ -704,7 +715,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       </section>, document.body)}
     </>}
     {!loading && reportReady && !students.length && <Card><p className="py-8 text-center text-sm text-gray-500">No students or report data are available for this class and year.</p></Card>}
-    <style>{`@media print { @page { size: A4 ${activeDocument.orientation}; margin: ${activeDocument.key === "certificate" ? "0" : "7mm"}; } }`}</style>
+    <style>{`@media print { @page { size: A4 ${activeDocument.orientation}; margin: ${activeDocument.key === "certificate" ? "0" : "5mm"}; } }`}</style>
     <style>{REPORT_STYLES}</style>
   </Page>;
 }
@@ -722,7 +733,9 @@ const REPORT_STYLES = `
   .screen-preview .report-card { width:fit-content; margin:0 auto 18px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
 
   /* اطلاعنامه — A4 portrait dashboard */
-  .rs-page { width:196mm; height:283mm; min-height:283mm; padding:3.5mm; background:#f7f3ea; font-size:8.2pt; display:flex; flex-direction:column; gap:2mm; }
+  .rs-page { width:196mm; height:281mm; min-height:281mm; padding:3mm; background:#f7f3ea; font-size:8.2pt; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
+  .rs-main { flex:1; min-height:0; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
+  .rs-bottom { flex:none; margin-top:auto; }
   .rs-ltr { direction:ltr; unicode-bidi:isolate; }
   /* Never more than one A4 page when printed. */
   @media print { .rs-page { height:283mm; overflow:hidden; page-break-after:always; break-inside:avoid; } }
@@ -731,12 +744,10 @@ const REPORT_STYLES = `
   .lvl-2 { background:#e6f3f1; color:#0f5f5b !important; } .lvl-1 { background:#fbf3dc; color:#a07a14 !important; }
   .rs-list .muted { color:#b8b0a0; font-weight:400; }
   .rs-awards small { color:#7c7465; font-weight:400; }
-  .rs-band { display:grid; grid-template-columns:62mm 1fr 22mm; align-items:center; gap:3mm; padding:3mm 4mm; background:#0b4f4c; color:#fff; }
-  .rs-brand { display:flex; align-items:center; gap:3mm; }
-  .rs-brand b { display:block; font-size:13pt; } .rs-brand small { color:#e5c76b; font-size:7pt; }
-  .rs-mark { display:grid; place-items:center; width:13mm; height:13mm; background:#d4a62d; } .rs-mark img { width:12mm; }
-  .rs-title { text-align:center; } .rs-title h1 { margin:0; color:#e5c76b; font-size:16pt; } .rs-title small { color:#d6e6e3; font-size:7.5pt; }
-  .rs-badge { padding:2mm 1mm; background:#d4a62d; color:#0b3d3a; text-align:center; font-weight:700; font-size:10pt; line-height:1.2; } .rs-badge small { display:block; font-size:6.5pt; }
+  .rs-band { display:grid; grid-template-columns:18mm 1fr 18mm; align-items:center; gap:2mm; padding:2mm 3mm; background:#0b4f4c; color:#fff; flex:none; }
+  .rs-logo { width:16mm; height:16mm; object-fit:contain; justify-self:center; }
+  .rs-title { text-align:center; min-width:0; } .rs-title b { display:block; color:#fff; font-size:13.5pt; line-height:1.25; white-space:nowrap; }
+  .rs-title h1 { margin:.4mm 0 0; color:#e5c76b; font-size:13pt; white-space:nowrap; } .rs-title small { color:#d6e6e3; font-size:7.5pt; }
   .rs-card { background:#fff; border:.25mm solid #e3dccb; overflow:hidden; }
   .rs-card h2 { margin:0; padding:1.4mm 2mm; color:#fff; font-size:8pt; }
   .rs-card h2.teal { background:#0f5f5b; } .rs-card h2.dark { background:#10302e; } .rs-card h2.gold { background:#c9a227; } .rs-card h2.green { background:#2e8b57; }
@@ -749,9 +760,9 @@ const REPORT_STYLES = `
   .rs-kpi small { color:#7a8a87; font-size:6.5pt; } .rs-kpi b { font-size:17pt; color:#0b3d3a; line-height:1.2; } .rs-kpi span { color:#8a958f; font-size:6.5pt; }
   .rs-ring { width:17mm; height:17mm; }
   .rs-row { display:grid; gap:2mm; min-height:0; }
-  .rs-marks-row, .rs-thirds { flex:1; }
-  .rs-marks-row { flex:1.15; }
-  .rs-signs { flex:0.85; min-height:32mm; }
+  .rs-marks-row { flex:1; min-height:0; overflow:hidden; }
+  .rs-thirds { flex:none; }
+  .rs-signs { flex:none; height:30mm; }
   .rs-marks-row > .rs-card, .rs-thirds > .rs-card { height:100%; display:flex; flex-direction:column; }
   .rs-charts { grid-template-columns:36fr 36fr 28fr; } .rs-charts .rs-card { min-height:46mm; }
   .rs-bars { display:flex; gap:1mm; height:34mm; padding:2mm 2mm 0; }
@@ -767,8 +778,14 @@ const REPORT_STYLES = `
   .rs-donut li i { width:2.2mm; height:2.2mm; border-radius:50%; } .rs-donut li span { margin-right:1.5mm; color:#6b7a77; }
   .rs-marks-row { grid-template-columns:70fr 30fr; }
   .rs-marks { width:100%; border-collapse:collapse; }
-  .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.3mm .8mm; font-weight:600; }
-  .rs-marks td { border-bottom:.2mm solid #ece6d8; padding:1.4mm .8mm; text-align:center; direction:ltr; }
+  .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; }
+  .rs-marks td { border-bottom:.2mm solid #ece6d8; border-inline-start:.25mm solid #efe9da; padding:1.7mm 2mm; text-align:center; direction:ltr; }
+  .rs-marks.rs-fit th { padding:.7mm 1.2mm; font-size:6pt; }
+  .rs-marks.rs-fit td { padding:.55mm 1.5mm; font-size:6.6pt; }
+  .rs-attend { width:100%; border-collapse:collapse; }
+  .rs-attend th, .rs-attend td { padding:1.6mm 2mm; border:.25mm solid #e3dccb; }
+  .rs-attend th { width:62%; text-align:right; font-weight:600; white-space:nowrap; background:#faf7f0; }
+  .rs-attend td { width:38%; text-align:center; font-weight:700; color:#0f5f5b; direction:ltr; background:#fff; }
   .rs-marks thead th { text-align:center; }
   .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { direction:rtl; text-align:right; font-weight:700; }
   .rs-marks tbody tr:nth-child(even) td { background:#faf7f0; }
@@ -785,7 +802,7 @@ const REPORT_STYLES = `
   .rs-signs { grid-template-columns:repeat(4,1fr); }
   .rs-blanks { padding:1mm 2mm 2mm; } .rs-blanks span { display:block; height:5.4mm; padding-top:1mm; border-bottom:.25mm dotted #b9b09b; }
   .rs-awards { margin:0; padding:2mm 6mm 2mm 2mm; }
-  .rs-comment { display:flex; flex-direction:column; justify-content:space-between; height:100%; min-height:32mm; padding:2.5mm; }
+  .rs-comment { display:flex; flex-direction:column; justify-content:space-between; height:30mm; min-height:0; padding:2mm; }
   .rs-comment b { color:#0f5f5b; }
   .rs-signline { margin-top:auto; padding-top:8mm; border-top:.35mm solid #8a958f; color:#8a958f; text-align:center; }
   .rs-stamp { align-items:center; }
@@ -832,7 +849,7 @@ const REPORT_STYLES = `
     .report-card { display:block!important; width:auto!important; margin:0!important; box-shadow:none!important; break-after:page; page-break-after:always; break-inside:avoid; }
     .report-card:last-child { break-after:auto; page-break-after:auto; }
     /* A hair under the printable area so browser rounding never spills onto a second sheet. */
-    .rs-page { height:281mm; min-height:0; overflow:hidden; display:flex; }
+    .rs-page { height:285mm; min-height:0; overflow:hidden; display:flex; }
     .sh-page { height:281mm; overflow:hidden; }
     .cert-page { height:209mm; overflow:hidden; }
   }

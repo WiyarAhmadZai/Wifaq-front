@@ -30,6 +30,9 @@ const RULES = [
 
   // Planning — Annual / Monthly / Weekly plans (top-level "Planning" menu).
   { prefix: "/planning", permission: "planning.view" },
+  { prefix: "/courses/fees", permission: "course-fees.view" },
+  { prefix: "/courses/students", permission: "course-students.view" },
+  { prefix: "/courses", permission: "courses.view" },
 
   // Morning Assembly Program — its own light module (calendar → plan → agenda
   // → run sheet → archive).

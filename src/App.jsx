@@ -110,6 +110,9 @@ const WeeklyReview = lazy(() => import("./pages/education/WeeklyReview"));
 const WeeklyHistory = lazy(() => import("./pages/education/WeeklyHistory"));
 const WeeklyAnnualWinner = lazy(() => import("./pages/education/WeeklyAnnualWinner"));
 const ScienceProjects = lazy(() => import("./pages/education/ScienceProjects"));
+const Courses = lazy(() => import("./pages/courses/Courses"));
+const CourseStudents = lazy(() => import("./pages/courses/CourseStudents"));
+const CourseFees = lazy(() => import("./pages/courses/CourseFees"));
 const SurahMemorization = lazy(() => import("./pages/education/SurahMemorization"));
 // Morning Assembly Program — its own light module.
 const AssemblyCalendar = lazy(() => import("./pages/assembly/AssemblyCalendar"));
@@ -639,6 +642,9 @@ function App() {
             <Route path="education/weekly-recognition/history" element={<Suspense fallback={<PageLoader />}><WeeklyHistory /></Suspense>} />
             <Route path="education/weekly-recognition/annual-winner" element={<Suspense fallback={<PageLoader />}><WeeklyAnnualWinner /></Suspense>} />
             <Route path="education/science-projects" element={<Suspense fallback={<PageLoader />}><ScienceProjects /></Suspense>} />
+            <Route path="courses" element={<Suspense fallback={<PageLoader />}><Courses /></Suspense>} />
+            <Route path="courses/students" element={<Suspense fallback={<PageLoader />}><CourseStudents /></Suspense>} />
+            <Route path="courses/fees" element={<Suspense fallback={<PageLoader />}><CourseFees /></Suspense>} />
             <Route path="education/surah-memorization" element={<Suspense fallback={<PageLoader />}><SurahMemorization /></Suspense>} />
 
             {/* Morning Assembly Program */}

@@ -182,7 +182,7 @@ export default function Accounts() {
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19V5m-7 7l7-7 7 7" /></svg>
                     Deposit
                   </button>
-                  <button onClick={() => setModal({ kind: "withdraw", account: acc })}
+                  <button onClick={() => setModal({ kind: "withdraw", account: acc })} disabled={acc.system_key === "course_fees" || acc.system_key === "school_fees"} title={acc.system_key === "course_fees" || acc.system_key === "school_fees" ? "Transfer to Finance before spending" : "Withdraw"}
                     className="py-1.5 text-[10px] font-semibold text-red-700 bg-red-50 rounded-lg hover:bg-red-100 flex items-center justify-center gap-1">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14m-7-7l7 7 7-7" /></svg>
                     Withdraw
@@ -200,7 +200,7 @@ export default function Accounts() {
                 {canUpdate && (
                   <button onClick={() => navigate(`/finance/accounts/edit/${acc.id}`)} className="flex-1 py-1 text-[10px] font-medium text-teal-600 bg-teal-50 rounded-lg hover:bg-teal-100">Edit</button>
                 )}
-                {canDelete && (
+                {canDelete && !acc.system_key && (
                   <button onClick={() => handleDelete(acc.id)} className="flex-1 py-1 text-[10px] font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
                 )}
               </div>
@@ -576,21 +576,25 @@ function MovementsModal({ account, onClose }) {
               <tr>
                 <th className="text-left px-3 py-2">Date</th>
                 <th className="text-left px-3 py-2">Description</th>
+                <th className="text-left px-3 py-2">Account</th>
                 <th className="text-right px-3 py-2">In</th>
                 <th className="text-right px-3 py-2">Out</th>
+                <th className="text-right px-3 py-2">Balance</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2 text-gray-600 whitespace-nowrap">{fmtDate(r.journal_entry?.transaction_date)}</td>
-                  <td className="px-3 py-2 text-gray-800">{r.description || r.journal_entry?.description}</td>
+                  <td className="px-3 py-2 text-gray-800">{r.purpose || r.description || r.journal_entry?.description}</td>
+                  <td className="px-3 py-2 text-gray-600">{r.counter_account || "—"}</td>
                   <td className="px-3 py-2 text-right text-emerald-700 font-medium">
-                    {Number(r.debit) > 0 ? fmt(r.debit) : ""}
+                    {Number(r.in ?? r.debit) > 0 ? fmt(r.in ?? r.debit) : ""}
                   </td>
                   <td className="px-3 py-2 text-right text-red-700 font-medium">
-                    {Number(r.credit) > 0 ? fmt(r.credit) : ""}
+                    {Number(r.out ?? r.credit) > 0 ? fmt(r.out ?? r.credit) : ""}
                   </td>
+                  <td className="px-3 py-2 text-right font-semibold text-gray-800">{r.balance != null ? fmt(r.balance) : ""}</td>
                 </tr>
               ))}
             </tbody>

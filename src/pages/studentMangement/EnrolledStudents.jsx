@@ -10,11 +10,54 @@ import { FiEdit2, FiCreditCard, FiTrendingUp } from "react-icons/fi";
 import PromoteStudentModal from "./PromoteStudentModal";
 import { generateUniformInvoice } from "../../api/financial";
 import { get, peekCache } from "../../api/axios";
+import { listCourses, getCourse, enrollSchoolStudent } from "../../api/courses";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../admin/context/AuthContext";
 
 import { fmtDate } from "../../utils/formErrors";
 import StudentAvatar from "../../components/students/StudentAvatar";
+
+function CourseEnrollModal({ student, onClose }) {
+  const [courses, setCourses] = useState([]);
+  const [classes, setClasses] = useState([]);
+  const [courseId, setCourseId] = useState("");
+  const [classId, setClassId] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { listCourses().then((r) => setCourses(r.data?.data || [])); }, []);
+  useEffect(() => {
+    if (!courseId) return;
+    getCourse(courseId).then((r) => setClasses(r.data?.data?.classes || []));
+  }, [courseId]);
+  async function save(event) {
+    event.preventDefault();
+    setError("");
+    try {
+      await enrollSchoolStudent({ course_id: courseId, course_class_id: classId, student_id: student.id });
+      onClose();
+    } catch (e) {
+      setError(e.response?.data?.message || "Could not enroll this student.");
+    }
+  }
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <form onClick={(e) => e.stopPropagation()} onSubmit={save} className="w-full max-w-md rounded-xl bg-white p-4">
+      <h3 className="font-bold text-gray-800">Enroll {student.first_name} in a course</h3>
+      <p className="mt-1 text-xs text-gray-500">The school record stays as it is. This only adds the student to the course.</p>
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+      <select required value={courseId} onChange={(e) => { setCourseId(e.target.value); setClassId(""); }} className="mt-3 w-full rounded-lg border px-2 py-1.5 text-sm">
+        <option value="">Course</option>
+        {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
+      </select>
+      <select required value={classId} onChange={(e) => setClassId(e.target.value)} className="mt-2 w-full rounded-lg border px-2 py-1.5 text-sm">
+        <option value="">Class</option>
+        {classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+      <div className="mt-3 flex justify-end gap-2">
+        <button type="button" onClick={onClose} className="rounded-lg border px-3 py-1.5 text-xs">Cancel</button>
+        <button className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white">Enroll</button>
+      </div>
+    </form>
+  </div>;
+}
 
 const GENDER_OPTIONS = [
   { value: "male", label: "Male" },
@@ -114,6 +157,8 @@ export default function EnrolledStudents() {
   // The uniform invoice posts to the finance module (fee-invoices), which is a
   // separate grant — showing the button without it just produced a 403 toast.
   const canInvoice = hasPermission("fee-invoices.create") || hasPermission("fee-invoices.manage");
+  const canEnrollCourse = hasPermission("course-students.enroll") || hasPermission("course-students.manage");
+  const [courseTarget, setCourseTarget] = useState(null);
   const [transferStudent, setTransferStudent] = useState(null);
   const [editStudentId, setEditStudentId] = useState(null);
   // Which student's ID card is open. The modal fetches, draws and prints it.
@@ -302,6 +347,16 @@ export default function EnrolledStudents() {
               </button>
             )}
             {/* Edit EVERYTHING (phase 1 + phase 2 + family) in a modal */}
+            {canEnrollCourse && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setCourseTarget(item); }}
+                title="Enroll in a course"
+                className="p-1.5 text-amber-700 hover:bg-amber-50 rounded-lg transition-colors text-[10px] font-bold"
+              >
+                Course
+              </button>
+            )}
             {canUpdate && (
               <button
                 type="button"
@@ -327,6 +382,10 @@ export default function EnrolledStudents() {
 
       {cardStudentId && (
         <StudentIdCard studentId={cardStudentId} onClose={() => setCardStudentId(null)} />
+      )}
+
+      {courseTarget && (
+        <CourseEnrollModal student={courseTarget} onClose={() => setCourseTarget(null)} />
       )}
 
       {promoteStudentId && (

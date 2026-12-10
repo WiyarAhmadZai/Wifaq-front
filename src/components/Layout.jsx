@@ -1727,6 +1727,11 @@ export default function Layout() {
   ];
 
   // Finance menu — same nested-children shape as hrSubMenus so itemAllowed/visible work.
+  const courseMenus = [
+    { label: "Courses", path: "/courses", permission: "courses.view" },
+    { label: "Course students", path: "/courses/students", permission: "course-students.view" },
+    { label: "Course fees", path: "/courses/fees", permission: "course-fees.view" },
+  ];
   const financeMenus = [
     { label: "Overview", path: "/finance/dashboard", permission: "finance.view" },
     { label: "Inbox", path: "/finance/inbox", permission: "finance-inbox.view" },
@@ -1799,6 +1804,7 @@ export default function Layout() {
     { key: "subject-marks", label: "Subject Marks", items: subjectMarksMenus },
     { key: "class-management", label: "Class Management", items: classMgmtMenus },
     { key: "finance", label: "Finance", items: financeMenus },
+    { key: "courses", label: "Courses", items: courseMenus },
     // Parent portal. Its item is written inline where the menu renders (gated
     // on the parent role rather than a permission), so it is listed here purely
     // so a parent landing on the page finds the menu already open.
@@ -2492,6 +2498,23 @@ export default function Layout() {
                     />
                   )
                 )}
+              </ParentMenu>
+            </>
+          )}
+
+          {canSeeGroup(courseMenus) && (
+            <>
+              <MenuSection title="Courses" />
+              <ParentMenu
+                icon={Icons.Payroll}
+                label="Courses"
+                isOpen={openMenu.includes("courses")}
+                onClick={() => toggleMenu("courses")}
+              >
+                {visible(courseMenus).map((item) => (
+                  <SubMenuItem key={item.path} label={item.label} to={item.path}
+                               active={isActive(item.path)} onClick={closeSidebar} />
+                ))}
               </ParentMenu>
             </>
           )}

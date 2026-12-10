@@ -348,10 +348,15 @@ function Ring({ value, color }) {
   </svg>;
 }
 
+function StarGlyph({ filled }) {
+  return <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden>
+    <polygon points="8,1.2 10.1,5.8 15.2,6.2 11.3,9.5 12.5,14.4 8,11.8 3.5,14.4 4.7,9.5 0.8,6.2 5.9,5.8" fill={filled ? "#d4a62d" : "#e2dccb"} />
+  </svg>;
+}
 function Stars({ score, positive }) {
-  const filled = score === null || score === undefined ? 0 : Math.round(Number(score) / 2);
+  const filled = score === null || score === undefined ? 0 : Math.max(0, Math.min(5, Math.round(Number(score) / 2)));
   return <span className="rs-stars" dir="ltr" aria-label={`${filled}/5`}>
-    {[0, 1, 2, 3, 4].map((index) => <span key={index} className={index < filled ? "on" : ""}>★</span>)}
+    {[0, 1, 2, 3, 4].map((index) => <StarGlyph key={index} filled={index < filled} />)}
     {positive !== null && positive !== undefined && <small className="rs-pos">{formatResultNumber(positive)}%</small>}
   </span>;
 }
@@ -463,7 +468,11 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
           <dd>
             {a.key === "memorization"
               ? (a.score === null || a.score === undefined ? "—" : <bdi dir="ltr" className="rs-ltr">{num(a.score)}/{formatResultNumber(a.max_score)} · {num(a.percentage)}%</bdi>)
-              : <span className={a.level ? `rs-level ${LEVEL_TONE[a.level]}` : "muted"}>{a.level || "—"}</span>}
+              : a.key === "weekly"
+                ? (a.won || a.count > 0
+                  ? <><span className="rs-level lvl-3">برنده</span> <bdi dir="ltr" className="rs-ltr">{formatResultNumber(a.count)}</bdi></>
+                  : <span className={a.level ? `rs-level ${LEVEL_TONE[a.level]}` : "muted"}>{a.level || "—"}</span>)
+                : <span className={a.level ? `rs-level ${LEVEL_TONE[a.level]}` : "muted"}>{a.level || "—"}</span>}
             {a.key === "weekly" && a.winner_percentage !== null && a.winner_percentage !== undefined && (
               <bdi dir="ltr" className="rs-ltr">{num(a.winner_percentage)}%</bdi>
             )}
@@ -858,8 +867,8 @@ const REPORT_STYLES = `
   .rs-donut li i { width:2.2mm; height:2.2mm; border-radius:50%; } .rs-donut li span { margin-right:1.5mm; color:#6b7a77; }
   .rs-marks-row { grid-template-columns:70fr 30fr; }
   .rs-marks { width:100%; border-collapse:collapse; }
-  .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; }
-  .rs-marks td { border-bottom:.2mm solid #ece6d8; border-inline-start:.25mm solid #efe9da; padding:1.7mm 2mm; text-align:center; direction:ltr; }
+  .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; text-align:center; }
+  .rs-marks td { border-bottom:.2mm solid #ece6d8; border-inline-start:.25mm solid #efe9da; padding:1.7mm 2mm; text-align:center; }
   .rs-marks.rs-fit th { padding:.7mm 1.2mm; font-size:6pt; }
   .rs-marks.rs-fit td { padding:.55mm 1.5mm; font-size:6.6pt; }
   .rs-attend { width:100%; border-collapse:collapse; }
@@ -867,7 +876,7 @@ const REPORT_STYLES = `
   .rs-attend th { width:62%; text-align:right; font-weight:600; white-space:nowrap; background:#faf7f0; }
   .rs-attend td { width:38%; text-align:center; font-weight:700; color:#0f5f5b; direction:ltr; background:#fff; }
   .rs-marks thead th { text-align:center; }
-  .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { direction:rtl; text-align:right; font-weight:700; }
+  .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:center; font-weight:700; }
   .rs-marks tbody tr:nth-child(even) td { background:#faf7f0; }
   .rs-marks tfoot td { background:#f4e9bf; font-weight:700; border-top:.4mm solid #d4a62d; }
   .rs-marks .grade { color:#0f6b64; font-weight:700; } .rs-marks .fail { color:#c9685e; font-weight:700; }
@@ -875,7 +884,7 @@ const REPORT_STYLES = `
   .rs-list div { display:flex; justify-content:flex-start; align-items:center; gap:3mm; padding:1mm 0; border-bottom:.2mm solid #ece6d8; }
   .rs-list dd { margin:0; font-weight:700; color:#0f5f5b; white-space:nowrap; }
   .rs-list .ok, .green-text { color:#2e8b57; font-weight:700; } .rs-list .bad, .rs-card .bad { color:#c9685e; }
-  .rs-stars { color:#e2dccb; font-size:9pt; letter-spacing:.3mm; } .rs-stars .on { color:#d4a62d; }
+  .rs-stars { display:inline-flex; align-items:center; gap:.4mm; } .rs-stars .on { color:#d4a62d; }
   .rs-stars .rs-pos { margin-left:1.2mm; color:#a07a14; font-size:6.5pt; font-weight:700; letter-spacing:0; }
   .rs-circles { color:#c9c0aa!important; font-weight:400!important; letter-spacing:.8mm; }
   .rs-thirds { grid-template-columns:repeat(3,1fr); }

@@ -393,8 +393,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
         {student.photo_url ? <img src={student.photo_url} alt="" /> : <span className="rs-photo">عکس<br />متعلم</span>}
         <div><b>{student.name}</b>{student.father_name && <span>فرزند {student.father_name}</span>}<span>صنف: <bdi dir="ltr" className="rs-ltr">{activeClass?.class_name} {activeClass?.section || ""}</bdi></span><small dir="ltr" className="rs-ltr">{student.admission_no || "—"}</small></div>
       </div>
-      <div className="rs-card rs-kpi"><small>معدل کل</small><b>{num(student.average_score)}</b><span>از {formatResultNumber(subjectMax)}</span></div>
-      <div className="rs-card rs-kpi"><small>رتبه در صنف</small><b>{student.rank ? formatResultNumber(student.rank) : "—"}</b><span>از {formatResultNumber(student.class_size)} متعلم</span></div>
+      <div className="rs-card rs-kpi"><small>درجه</small><b>{student.grade || "—"}</b></div>
       <div className="rs-card rs-kpi"><small>فیصدی کل</small><Ring value={student.percentage} color="#3aa59a" /></div>
       <div className="rs-card rs-kpi"><small>حاضری</small>{attendance.rate === null ? <><b>—</b><span>حاضری ثبت نشده</span></> : <Ring value={attendance.rate} color="#2e8b57" />}</div>
     </section>
@@ -452,7 +451,6 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
             <tr><th>غیرحاضر</th><td className="bad"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.absent_days)}</bdi></td></tr>
             <tr><th>نیم‌روز</th><td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(attendance.half_days)}</bdi></td></tr>
             <tr><th>فیصدی حاضری</th><td className="ok"><bdi dir="ltr" className="rs-ltr">{attendance.rate === null ? "—" : `${num(attendance.rate)}%`}</bdi></td></tr>
-            <tr><th>نتیجه</th><td className={student.passed ? "ok" : "bad"}>{student.complete ? passLabel(student.passed) : "ناتکمیل"}</td></tr>
           </tbody>
         </table>
       </div>
@@ -840,7 +838,7 @@ const REPORT_STYLES = `
   .rs-card { background:#fff; border:.25mm solid #e3dccb; overflow:hidden; }
   .rs-card h2 { margin:0; padding:1.4mm 2mm; color:#fff; font-size:8pt; }
   .rs-card h2.teal { background:#0f5f5b; } .rs-card h2.dark { background:#10302e; } .rs-card h2.gold { background:#c9a227; } .rs-card h2.green { background:#2e8b57; }
-  .rs-kpis { display:grid; grid-template-columns:34fr 17fr 17fr 16fr 16fr; gap:2mm; flex:none; }
+  .rs-kpis { display:grid; grid-template-columns:40fr 20fr 20fr 20fr; gap:2mm; flex:none; }
   .rs-student { display:flex; align-items:center; gap:2.5mm; padding:2mm; }
   .rs-student img, .rs-photo { flex:none; width:17mm; height:21mm; object-fit:cover; border:.3mm solid #d9cfb8; }
   .rs-photo { display:grid; place-items:center; background:#efe9da; color:#9b927d; font-size:6pt; text-align:center; }
@@ -853,6 +851,7 @@ const REPORT_STYLES = `
   .rs-thirds { flex:none; }
   .rs-signs { flex:none; height:30mm; }
   .rs-marks-row > .rs-card, .rs-thirds > .rs-card { height:100%; display:flex; flex-direction:column; }
+  .rs-marks-row > .rs-card > table { flex:1; height:100%; }
   .rs-charts { grid-template-columns:36fr 36fr 28fr; } .rs-charts .rs-card { min-height:46mm; }
   .rs-bars { display:flex; gap:1mm; height:34mm; padding:2mm 2mm 0; }
   .rs-bar-group { flex:1; display:flex; flex-direction:column; min-width:0; }
@@ -940,7 +939,7 @@ const REPORT_STYLES = `
     .report-card { display:block!important; width:auto!important; margin:0!important; box-shadow:none!important; break-after:page; page-break-after:always; break-inside:avoid; }
     .report-card:last-child { break-after:auto; page-break-after:auto; }
     /* A hair under the printable area so browser rounding never spills onto a second sheet. */
-    .rs-page { height:285mm; min-height:0; overflow:hidden; display:flex; }
+    .rs-page { width:200mm; height:286mm; min-height:0; overflow:hidden; display:flex; }
     .sh-page { height:281mm; overflow:hidden; }
     .cert-page, .cert-bg, .rs-page, .rs-band, .sh-page { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .cert-page { height:209mm; overflow:hidden; }

@@ -15,6 +15,31 @@ import Swal from 'sweetalert2';
 const ChatContext = createContext(null);
 const ORIGIN = (API_BASE_URL || 'http://localhost:8000').replace(/\/api\/?$/, '');
 
+// Under the host's 2 MB PHP upload cap, including the multipart wrapper.
+const CHUNK_BYTES = 900 * 1024;
+
+async function stageLargeFile(file, onPiece) {
+  const uploadId = crypto.randomUUID();
+  const total = Math.ceil(file.size / CHUNK_BYTES);
+  let sent = 0;
+  for (let index = 0; index < total; index += 1) {
+    const blob = file.slice(index * CHUNK_BYTES, Math.min(file.size, (index + 1) * CHUNK_BYTES));
+    const form = new FormData();
+    form.append('upload_id', uploadId);
+    form.append('index', String(index));
+    form.append('total', String(total));
+    form.append('name', file.name || 'file');
+    form.append('mime', file.type || 'application/octet-stream');
+    form.append('size', String(file.size));
+    form.append('chunk', blob, file.name || 'file');
+    await chatApi.uploadChunk(form, (ev) => {
+      onPiece?.(Math.min(sent + (ev.loaded || 0), file.size));
+    });
+    sent += blob.size;
+  }
+  return uploadId;
+}
+
 // A short two-note WhatsApp-style chime, synthesised (no audio asset shipped).
 let _audioCtx = null;
 function playChime() {
@@ -421,13 +446,30 @@ export function ChatProvider({ children }) {
     try {
       let payload;
       if (attachments.length) {
+        const direct = [];
+        const staged = [];
+        const totalBytes = attachments.reduce((sum, file) => sum + (file.size || 0), 0) || 1;
+        let doneBytes = 0;
+        for (const file of attachments) {
+          if ((file.size || 0) > CHUNK_BYTES) {
+            const id = await stageLargeFile(file, (loaded) => {
+              const pct = Math.round(((doneBytes + loaded) / totalBytes) * 100);
+              setMessages((prev) => prev.map((m) => (m.id === tempId ? { ...m, _progress: pct } : m)));
+            });
+            staged.push(id);
+            doneBytes += file.size || 0;
+          } else {
+            direct.push(file);
+          }
+        }
         payload = new FormData();
         if (body) payload.append('body', body);
         if (replyTo?.id) payload.append('reply_to_id', replyTo.id);
         if (notifyByEmail) payload.append('notify_by_email', '1');
         if (tag) payload.append('tag', tag);
         if (immediateAttention) payload.append('immediate_attention', '1');
-        attachments.forEach((f) => payload.append('attachments[]', f));
+        direct.forEach((f) => payload.append('attachments[]', f));
+        staged.forEach((id) => payload.append('staged_uploads[]', id));
       } else {
         payload = { body };
         if (replyTo?.id) payload.reply_to_id = replyTo.id;

@@ -17,6 +17,8 @@
     "axios": "^1.13.5",
     "docx-preview": "^0.3.6",
     "emoji-picker-react": "^5.0.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
     "laravel-echo": "^2.3.7",
     "pusher-js": "^8.5.0",

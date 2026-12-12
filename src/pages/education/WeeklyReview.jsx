@@ -25,6 +25,7 @@ export default function WeeklyReview() {
   const [loading, setLoading] = useState(true);
   const [printing, setPrinting] = useState(null); // the award being printed
   const [certLang, setCertLang] = useState("en");
+  const [downloading, setDownloading] = useState(false);
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState(null);
 
@@ -334,10 +335,11 @@ export default function WeeklyReview() {
                 </button>
               ))}
             </div>
-            <button onClick={() => downloadCertificate(printing, certLang)}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white"
+            <button onClick={() => downloadCertificate(printing, certLang, setDownloading)}
+              disabled={downloading}
+              className="px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60"
               style={{ background: "rgba(255,255,255,.15)" }}>
-              ⤓ Download
+              {downloading ? "Downloading…" : "⤓ Download"}
             </button>
           </>
         }>
@@ -348,45 +350,53 @@ export default function WeeklyReview() {
 }
 
 /**
- * Save the certificate as a standalone .html file.
+ * Save the certificate as a one-page landscape A4 PDF.
  *
- * Everything in the certificate is inline styles and inline SVG, so the node's
- * own markup is already self-contained — no stylesheet to inline, no asset to
- * fetch. The saved file opens in any browser and prints identically, and
- * "Print → Save as PDF" from there produces the PDF. (A true one-click PDF
- * would mean pulling in jsPDF/html2canvas, which this project does not carry.)
+ * The sheet on screen is the document: it is painted to an image at full
+ * design size (the preview is only scaled to fit the window) and placed on
+ * the page. That keeps the seal, the gold rules and the Dari/Pashto type
+ * exactly as they look in the preview.
  */
-function downloadCertificate(award, lang) {
+async function downloadCertificate(award, lang, setBusy) {
   const node = document.getElementById("wen-print-content");
   if (!node) return;
 
-  // Strip the on-screen fit-to-viewport scaling so the file is full size.
+  setBusy(true);
+  // Paint off-screen at the real page size. The preview node is CSS-scaled
+  // to fit the window, and that scale must not shrink the PDF.
   const clone = node.cloneNode(true);
+  clone.removeAttribute("id");
   clone.style.transform = "none";
-  clone.style.transformOrigin = "";
+  clone.style.transformOrigin = "top left";
+  clone.style.position = "fixed";
+  clone.style.left = "-12000px";
+  clone.style.top = "0";
+  clone.style.pointerEvents = "none";
+  document.body.appendChild(clone);
 
-  const who = cleanName(award?.student).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "student";
-  const file = `certificate-${who}-${lang}.html`;
-
-  const html = `<!doctype html><html><head><meta charset="utf-8">
-<title>Certificate — ${cleanName(award?.student)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#fff}
-  @page{size:A4 landscape;margin:6mm}
-  @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body>${clone.outerHTML}</body></html>`;
-
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  // Revoke on the next tick so the download has started.
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  try {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const html2canvas = (await import("html2canvas")).default;
+    const { jsPDF } = await import("jspdf");
+    const width = node.offsetWidth || 1123;
+    const height = node.offsetHeight || 794;
+    const canvas = await html2canvas(clone, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      width,
+      height,
+      windowWidth: width,
+      windowHeight: height,
+      useCORS: true,
+    });
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210);
+    const who = cleanName(award?.student).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "student";
+    pdf.save(`certificate-${who}-${lang}.pdf`);
+  } catch {
+    Swal.fire("Download failed", "The certificate could not be saved as a PDF.", "error");
+  } finally {
+    clone.remove();
+    setBusy(false);
+  }
 }

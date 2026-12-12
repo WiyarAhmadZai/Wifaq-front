@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { DisciplineList } from "./StaffDiscipline";
 import { useParams, useNavigate } from 'react-router-dom';
-import { get, post, del, API_BASE_URL as _API, peekCache } from '../../api/axios';
+import { get, post, put, del, API_BASE_URL as _API, peekCache } from '../../api/axios';
 const STORAGE_URL = _API.replace(/\/api\/?$/, '');
 import Swal from 'sweetalert2';
 import { useResourcePermissions } from '../../admin/utils/useResourcePermissions';
@@ -228,6 +228,10 @@ export default function StaffShow() {
                   </div>
                 )}
               </Section>
+            )}
+
+            {(canUpdate || app?.hr_observations) && app?.id && (
+              <HiringObservations applicationId={app.id} initial={app.hr_observations || ""} canEdit={canUpdate} />
             )}
 
             {/* Self-profile — what the employee entered on their own MyProfile
@@ -1065,6 +1069,43 @@ const INFO_TONES = {
   training: 'bg-teal-100 text-teal-700',
   general: 'bg-gray-100 text-gray-600',
 };
+
+function HiringObservations({ applicationId, initial, canEdit }) {
+  const [text, setText] = useState(initial);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await put(`/recruitment/applications/${applicationId}`, { hr_observations: text });
+      Swal.fire({ icon: "success", title: "Observations saved.", timer: 1400, showConfirmButton: false });
+    } catch (err) {
+      Swal.fire("Error", err?.response?.data?.message || "Could not save observations.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Section title="Hiring observations" icon="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+      <p className="text-[11px] text-gray-500 mb-3">Notes HR wrote during the interview and the rest of the hiring process.</p>
+      {canEdit ? (
+        <>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={10000}
+            className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+          <div className="flex justify-end mt-3">
+            <button type="button" onClick={save} disabled={saving}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50">
+              {saving ? "Saving..." : "Save observations"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-gray-700 whitespace-pre-line">{text}</p>
+      )}
+    </Section>
+  );
+}
 
 function InfoLogSection({ staffId, entries, options, canAdd, onChanged }) {
   const [adding, setAdding] = useState(false);

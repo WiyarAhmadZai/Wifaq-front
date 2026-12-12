@@ -4,6 +4,7 @@ import { get, del, post, peekCache } from "../../api/axios";
 import Swal from "sweetalert2";
 import ListExportActions from "../../components/ListExportActions";
 import { useAuth } from "../../admin/context/AuthContext";
+import { APPLICANT_EMAIL_TEMPLATES, applicantEmailFromTemplate, blankApplicantEmail } from "./applicantEmailTemplates";
 
 import { fmtDate } from "../../utils/formErrors";
 
@@ -35,33 +36,7 @@ const pipelineStages = [
   { key: "withdrawn", label: "Withdrawn", color: "bg-gray-500", light: "bg-gray-50 text-gray-700 border-gray-200" },
 ];
 
-/**
- * Ready-made bulk emails. Placeholders are filled per applicant on the server:
- * {name} {position} {date} {time} {location}. `confirm` turns on "ask them to
- * confirm attendance" — the email then carries a personal confirm link.
- */
-const EMAIL_TEMPLATES = [
-  {
-    key: "written_test", label: "Written test invitation", confirm: true,
-    subject: "Invitation to the written test — {position}",
-    message: "Thank you for applying for the {position} position at Wifaq Educational and Academic Network.\n\nWe are pleased to invite you to a written test:\n\nDate: {date}\nTime: {time}\nLocation: {location}\n\nPlease arrive 15 minutes early and bring your ID card (Tazkira) and a pen.",
-  },
-  {
-    key: "interview", label: "Interview invitation", confirm: true,
-    subject: "Interview invitation — {position}",
-    message: "Thank you for your interest in the {position} position.\n\nWe would like to invite you to an interview:\n\nDate: {date}\nTime: {time}\nLocation: {location}\n\nPlease bring your ID card (Tazkira) and copies of your certificates.",
-  },
-  {
-    key: "under_review", label: "Application received / under review", confirm: false,
-    subject: "Your application for {position}",
-    message: "Thank you for applying for the {position} position at Wifaq Educational and Academic Network.\n\nWe have received your application and it is under review. We will contact you about the next step.",
-  },
-  {
-    key: "not_selected", label: "Not selected", confirm: false,
-    subject: "Your application for {position}",
-    message: "Thank you for your interest in the {position} position and for the time you gave to your application.\n\nAfter careful review, we will not be moving forward with your application at this time. We encourage you to apply for future openings.",
-  },
-];
+const EMAIL_TEMPLATES = APPLICANT_EMAIL_TEMPLATES;
 
 const ATTENDANCE_OPTIONS = [
   { value: "coming", label: "Coming (confirmed)" },
@@ -106,7 +81,7 @@ const attendanceBadge = (item) => {
   );
 };
 
-const BLANK_EMAIL = { template: "", subject: "", message: "", ask_confirmation: false, event_at: "", location: "" };
+const BLANK_EMAIL = blankApplicantEmail();
 
 const inputCls =
   "w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500";
@@ -445,10 +420,22 @@ export default function Applications() {
   };
 
   const applyTemplate = (key) => {
-    const t = EMAIL_TEMPLATES.find((x) => x.key === key);
-    setEmailForm((f) => t
-      ? { ...f, template: key, subject: t.subject, message: t.message, ask_confirmation: t.confirm }
-      : { ...f, template: "" });
+    setEmailForm((current) => applicantEmailFromTemplate(key, current));
+  };
+
+  const openEmail = (templateKey = "") => {
+    setEmailForm((current) => (
+      templateKey
+        ? applicantEmailFromTemplate(templateKey, { ...blankApplicantEmail(), event_at: current.event_at, location: current.location })
+        : blankApplicantEmail()
+    ));
+    setEmailOpen(true);
+  };
+
+  // A row button emails that one applicant, even if a wider selection is ticked.
+  const emailOne = (item, templateKey) => {
+    setSelected(new Map([[item.id, item.full_name]]));
+    openEmail(templateKey);
   };
 
   const sendEmail = async (e) => {
@@ -603,8 +590,17 @@ export default function Applications() {
             Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
           </button>
           <ListExportActions getRows={fetchAllApplications} columns={APP_EXPORT_COLS} title="Applications" />
+          {canEmail && EMAIL_TEMPLATES.filter((t) => t.button).map((t) => (
+            <button key={t.key} type="button" onClick={() => openEmail(t.key)} disabled={selected.size === 0}
+              title={selected.size === 0 ? "Tick applicants in the list first" : t.button}
+              className={`px-3 py-1.5 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium text-xs ${
+                t.key === "demo_class" ? "bg-indigo-600 hover:bg-indigo-700" : "bg-amber-600 hover:bg-amber-700"
+              }`}>
+              {t.button} ({selected.size})
+            </button>
+          ))}
           {canEmail && (
-            <button type="button" onClick={() => setEmailOpen(true)} disabled={selected.size === 0}
+            <button type="button" onClick={() => openEmail("")} disabled={selected.size === 0}
               title={selected.size === 0 ? "Tick applicants in the list first" : undefined}
               className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 font-medium text-xs">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -918,7 +914,19 @@ export default function Applications() {
                     <td className="px-3 py-2.5 text-xs">{statusBadge(item.status)}</td>
                     <td className="px-3 py-2.5 text-xs text-gray-500">{item.created_at ? fmtDate(item.created_at) : "-"}</td>
                     <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex items-center justify-end gap-1 flex-wrap">
+                        {canEmail && (
+                          <>
+                            <button type="button" onClick={() => emailOne(item, "written_test")}
+                              className="px-1.5 py-1 text-[10px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 rounded">
+                              Notify for written test
+                            </button>
+                            <button type="button" onClick={() => emailOne(item, "demo_class")}
+                              className="px-1.5 py-1 text-[10px] font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 rounded">
+                              Invite for Demo Class
+                            </button>
+                          </>
+                        )}
                         <button onClick={() => openApplication(item.id)} className="p-1 text-teal-600 hover:bg-teal-50 rounded" title="View & Manage">
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

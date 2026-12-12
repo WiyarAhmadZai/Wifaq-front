@@ -11,6 +11,7 @@ import { fmtDate, fmtDateTime } from "../../utils/formErrors";
 
 import { DateField } from "../../components/hr/HrUI";
 import OnboardingWelcomeModal from "../../components/OnboardingWelcomeModal";
+import { APPLICANT_EMAIL_TEMPLATES, applicantEmailFromTemplate, blankApplicantEmail } from "./applicantEmailTemplates";
 
 /**
  * Turn whatever an applicant typed into a social box into an openable URL.
@@ -285,7 +286,8 @@ export default function ApplicationShow() {
   const goBack = useSmartBack("/recruitment/applications");
   const { canCreate, canUpdate, canDelete } = useResourcePermissions("applications");
   // Reviewer identity comes from the session — never typed in.
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const canEmail = hasPermission(["applications.email", "applications.manage"]);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [checklist, setChecklist] = useState({});
@@ -298,6 +300,11 @@ export default function ApplicationShow() {
    * here. Three records that never used to be connected, so a returning
    * colleague was screened as a stranger. */
   const [history, setHistory] = useState(null);
+  const [hrObservations, setHrObservations] = useState("");
+  const [savingObservations, setSavingObservations] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteForm, setInviteForm] = useState(blankApplicantEmail);
+  const [sendingInvite, setSendingInvite] = useState(false);
 
   // Interview scheduling state for Shortlisted stage
   const [interviewData, setInterviewData] = useState({
@@ -376,6 +383,7 @@ export default function ApplicationShow() {
     if (__cached) {
       const appData = __cached?.data || __cached;
       setData(appData);
+      setHrObservations(appData?.hr_observations || "");
       if (appData?.documents) {
         setDocuments(appData.documents);
       }
@@ -385,6 +393,7 @@ export default function ApplicationShow() {
       const response = await get(`/recruitment/applications/${id}`);
       const appData = response.data?.data || response.data;
       setData(appData);
+      setHrObservations(appData?.hr_observations || "");
       setHistory(response.data?.history || null);
       if (appData?.documents) {
         setDocuments(appData.documents);
@@ -393,6 +402,45 @@ export default function ApplicationShow() {
       Swal.fire("Error", "Failed to load application", "error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const saveObservations = async () => {
+    setSavingObservations(true);
+    try {
+      await put(`/recruitment/applications/${id}`, { hr_observations: hrObservations });
+      setData((prev) => (prev ? { ...prev, hr_observations: hrObservations } : prev));
+      Swal.fire({ icon: "success", title: "Observations saved.", timer: 1400, showConfirmButton: false });
+    } catch (error) {
+      Swal.fire("Error", error.response?.data?.message || "Could not save observations.", "error");
+    } finally {
+      setSavingObservations(false);
+    }
+  };
+
+  const openInvite = (templateKey) => {
+    setInviteForm(applicantEmailFromTemplate(templateKey, blankApplicantEmail()));
+    setInviteOpen(true);
+  };
+
+  const sendInvite = async (event) => {
+    event.preventDefault();
+    setSendingInvite(true);
+    try {
+      const response = await post("/recruitment/applications/bulk-email", {
+        application_ids: [Number(id)],
+        subject: inviteForm.subject.trim(),
+        message: inviteForm.message.trim(),
+        ask_confirmation: inviteForm.ask_confirmation,
+        event_at: inviteForm.event_at || null,
+        location: inviteForm.location.trim() || null,
+      });
+      setInviteOpen(false);
+      Swal.fire({ icon: "success", title: response.data?.message || "Email sent.", confirmButtonColor: "#0d9488" });
+    } catch (error) {
+      Swal.fire("Email not sent", error.response?.data?.message || "Could not send the email.", "error");
+    } finally {
+      setSendingInvite(false);
     }
   };
 
@@ -1105,7 +1153,19 @@ export default function ApplicationShow() {
             <p className="text-sm text-gray-500">{data.job_posting?.title || "Application"} #{String(data.id).padStart(4, "0")}</p>
           </div>
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-2 justify-end">
+          {canEmail && (
+            <>
+              <button type="button" onClick={() => openInvite("written_test")}
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg">
+                Notify for written test
+              </button>
+              <button type="button" onClick={() => openInvite("demo_class")}
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">
+                Invite for Demo Class
+              </button>
+            </>
+          )}
           <span className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${
             isWaitingList ? "bg-amber-100 text-amber-700" :
             isRejected ? "bg-red-100 text-red-700" :
@@ -1152,6 +1212,32 @@ export default function ApplicationShow() {
             );
           })}
         </div>
+      </div>
+
+      {/* HR notes from the interview or the rest of hiring. Kept on the
+          applicant, then shown on the staff profile after they are hired. */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6">
+        <h2 className="text-sm font-bold text-gray-800">HR observations</h2>
+        <p className="text-xs text-gray-500 mt-1 mb-3">
+          Write what you noticed in the interview or anywhere in the hiring process. This stays with the candidate and shows on their staff profile after they are hired.
+        </p>
+        <textarea
+          value={hrObservations}
+          onChange={(e) => setHrObservations(e.target.value)}
+          rows={4}
+          maxLength={10000}
+          disabled={!canUpdate}
+          placeholder="Strengths, concerns, how the demo class went, anything HR should remember..."
+          className="w-full p-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none resize-y disabled:bg-gray-50"
+        />
+        {canUpdate && (
+          <div className="flex justify-end mt-3">
+            <button type="button" onClick={saveObservations} disabled={savingObservations}
+              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50">
+              {savingObservations ? "Saving..." : "Save observations"}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Tab Navigation */}
@@ -3376,6 +3462,58 @@ export default function ApplicationShow() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {inviteOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <form onSubmit={sendInvite} className="bg-white rounded-xl shadow-xl w-full max-w-lg">
+            <div className="px-5 py-4 border-b border-gray-100">
+              <h3 className="text-base font-semibold text-gray-800">
+                {APPLICANT_EMAIL_TEMPLATES.find((t) => t.key === inviteForm.template)?.button || "Email applicant"}
+              </h3>
+              <p className="text-xs text-gray-500 mt-1">To {data.full_name}{data.email ? ` · ${data.email}` : ""}</p>
+            </div>
+            <div className="px-5 py-4 space-y-3 max-h-[60vh] overflow-y-auto">
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Subject</label>
+                <input type="text" required maxLength={200} value={inviteForm.subject}
+                  onChange={(e) => setInviteForm((f) => ({ ...f, subject: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Message</label>
+                <textarea rows={7} required maxLength={10000} value={inviteForm.message}
+                  onChange={(e) => setInviteForm((f) => ({ ...f, message: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Date &amp; time <span className="text-red-500">*</span></label>
+                  <input type="datetime-local" required value={inviteForm.event_at}
+                    onChange={(e) => setInviteForm((f) => ({ ...f, event_at: e.target.value }))}
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Location</label>
+                  <input type="text" maxLength={255} value={inviteForm.location}
+                    onChange={(e) => setInviteForm((f) => ({ ...f, location: e.target.value }))}
+                    placeholder="e.g. Wifaq main campus, Hall 2"
+                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                </div>
+              </div>
+            </div>
+            <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end gap-2 rounded-b-xl">
+              <button type="button" onClick={() => setInviteOpen(false)} disabled={sendingInvite}
+                className="px-4 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-lg">
+                Cancel
+              </button>
+              <button type="submit" disabled={sendingInvite}
+                className="px-4 py-1.5 text-xs font-medium text-white bg-teal-600 rounded-lg disabled:opacity-50">
+                {sendingInvite ? "Sending..." : "Send email"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

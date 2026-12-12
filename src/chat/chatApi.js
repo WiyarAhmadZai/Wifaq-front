@@ -42,10 +42,30 @@ export const chatApi = {
   sendMessage: (conversationId, payload, onUploadProgress) => {
     const isForm = payload instanceof FormData;
     return api.post(`/chat/conversations/${conversationId}/messages`, payload, {
-      headers: socketHeader(isForm ? { 'Content-Type': 'multipart/form-data' } : {}),
+      headers: socketHeader(),
+      // A 3 MB voice note on a slow line takes longer than the 15s default,
+      // and the bubble then goes grey even though the person did send it.
+      timeout: isForm ? 0 : undefined,
+      transformRequest: isForm
+        ? [(data, headers) => {
+            delete headers['Content-Type'];
+            return data;
+          }]
+        : undefined,
       onUploadProgress,
     });
   },
+  // One piece of a file. Kept under 900 KB so a host whose PHP cap is 2 MB
+  // still accepts it.
+  uploadChunk: (payload, onUploadProgress) => api.post('/chat/uploads', payload, {
+    timeout: 0,
+    headers: socketHeader(),
+    transformRequest: [(data, headers) => {
+      delete headers['Content-Type'];
+      return data;
+    }],
+    onUploadProgress,
+  }),
   editMessage: (messageId, body) => api.put(`/chat/messages/${messageId}`, { body }, { headers: socketHeader() }),
   reactToMessage: (messageId, emoji) => api.post(`/chat/messages/${messageId}/reaction`, { emoji }, { headers: socketHeader() }),
   deleteMessage: (messageId) => api.delete(`/chat/messages/${messageId}`, { headers: socketHeader() }),

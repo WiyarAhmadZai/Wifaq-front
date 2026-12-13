@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Swal from "sweetalert2";
 import ImmediateAttention from "../ImmediateAttention";
 
@@ -58,6 +59,21 @@ export default function TaskCalendar({
 }) {
   const [dragId, setDragId] = useState(null);
   const [over, setOver] = useState(null); // a date, "unplanned", or "task:<id>"
+  const [ghost, setGhost] = useState(null); // finger-follow card on touch
+  const touchDrag = useRef(null);
+  const skipClick = useRef(false);
+  const applyDropRef = useRef(() => {});
+  // Phones have no mouse drag. Keep the browser drag for a real mouse only,
+  // otherwise the phone treats the card as a dead drag and ignores the finger.
+  const [finePointer, setFinePointer] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia?.("(pointer: fine)");
+    if (!mq) return undefined;
+    const apply = () => setFinePointer(mq.matches);
+    apply();
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
+  }, []);
 
   // On open (and whenever the shown month contains it), bring today into view.
   const todayRef = useRef(null);
@@ -99,39 +115,103 @@ export default function TaskCalendar({
   const busyOn = (date) => (byDay[date] || []).filter((x) => String(x.id) !== String(dragId) && !["completed", "cancelled"].includes(x.status)).length;
 
   /* Drop on a day / the unplanned list: move there (to the end). Drop on a
-     task: move to that task's day, just before it, and save the new order. */
+     task: move to that task's day, just before it, and save the new order.
+     Mouse uses the browser drag events. A finger does not, so touch calls
+     this same function from the pointer handlers below. */
+  const applyDrop = (taskId, key) => {
+    const t = find(taskId);
+    if (!t || !key) return;
+    if (key.startsWith("task:")) {
+      const target = find(key.slice(5));
+      if (!target || target.id === t.id) return;
+      const date = target.calendar_date || null;
+      const list = (date ? byDay[date] || [] : unplanned).filter((x) => x.id !== t.id);
+      const at = list.findIndex((x) => x.id === target.id);
+      list.splice(at, 0, t);
+      if ((t.calendar_date || null) !== date) onMove?.(t, date);
+      onReorder?.(list.map((x) => x.id), date);
+      return;
+    }
+    const date = key === "unplanned" ? null : key;
+    if ((t.calendar_date || null) === date) return;
+    const busy = date ? (byDay[date] || []).filter((x) => x.id !== t.id && !["completed", "cancelled"].includes(x.status)).length : 0;
+    if (confirmBusy && busy > 0) {
+      Swal.fire({
+        icon: "question", title: "This day is not free",
+        text: "They already have other tasks on this day. Move it here anyway?",
+        showCancelButton: true, confirmButtonText: "Move anyway", cancelButtonText: "Cancel", confirmButtonColor: "#0d9488",
+      }).then((r) => { if (r.isConfirmed) onMove?.(t, date); });
+      return;
+    }
+    onMove?.(t, date);
+  };
+  applyDropRef.current = applyDrop;
+
   const dropZone = (key) => !editable ? {} : {
+    "data-drop": key,
     onDragOver: (e) => { if (dragId) { e.preventDefault(); e.stopPropagation(); setOver(key); } },
     onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver((o) => (o === key ? null : o)); },
     onDrop: (e) => {
       e.preventDefault(); e.stopPropagation();
-      const t = find(e.dataTransfer.getData("text/plain") || dragId);
+      const id = e.dataTransfer.getData("text/plain") || dragId;
       setOver(null); setDragId(null);
-      if (!t) return;
-      if (key.startsWith("task:")) {
-        const target = find(key.slice(5));
-        if (!target || target.id === t.id) return;
-        const date = target.calendar_date || null;
-        const list = (date ? byDay[date] || [] : unplanned).filter((x) => x.id !== t.id);
-        const at = list.findIndex((x) => x.id === target.id);
-        list.splice(at, 0, t);
-        if ((t.calendar_date || null) !== date) onMove?.(t, date);
-        onReorder?.(list.map((x) => x.id), date);
-        return;
-      }
-      const date = key === "unplanned" ? null : key;
-      if ((t.calendar_date || null) === date) return;
-      const busy = date ? (byDay[date] || []).filter((x) => x.id !== t.id && !["completed", "cancelled"].includes(x.status)).length : 0;
-      if (confirmBusy && busy > 0) {
-        Swal.fire({
-          icon: "question", title: "This day is not free",
-          text: "They already have other tasks on this day. Move it here anyway?",
-          showCancelButton: true, confirmButtonText: "Move anyway", cancelButtonText: "Cancel", confirmButtonColor: "#0d9488",
-        }).then((r) => { if (r.isConfirmed) onMove?.(t, date); });
-        return;
-      }
-      onMove?.(t, date);
+      applyDrop(id, key);
     },
+  };
+
+  const endTouchDrag = (e, commit) => {
+    const drag = touchDrag.current;
+    touchDrag.current = null;
+    window.removeEventListener("pointermove", drag?.move);
+    window.removeEventListener("pointerup", drag?.up);
+    window.removeEventListener("pointercancel", drag?.cancel);
+    if (commit && drag?.active) {
+      skipClick.current = true;
+      const swallow = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.removeEventListener("click", swallow, true);
+      };
+      window.addEventListener("click", swallow, true);
+      setTimeout(() => window.removeEventListener("click", swallow, true), 600);
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const key = under?.closest?.("[data-drop]")?.getAttribute("data-drop") || drag.over;
+      applyDropRef.current(drag.id, key);
+    }
+    setGhost(null); setDragId(null); setOver(null);
+  };
+
+  const onTouchPointerDown = (e, t) => {
+    if (e.pointerType === "mouse" || !movable(t)) return;
+    const drag = {
+      id: t.id, x: e.clientX, y: e.clientY, active: false,
+      move: null, up: null, cancel: null,
+    };
+    drag.move = (ev) => {
+      if (!touchDrag.current || ev.pointerId !== e.pointerId) return;
+      const dx = ev.clientX - drag.x;
+      const dy = ev.clientY - drag.y;
+      if (!drag.active && Math.hypot(dx, dy) < 8) return;
+      drag.active = true;
+      ev.preventDefault();
+      setDragId(drag.id);
+      setGhost({ x: ev.clientX, y: ev.clientY, text: t.task });
+      const under = document.elementFromPoint(ev.clientX, ev.clientY);
+      drag.over = under?.closest?.("[data-drop]")?.getAttribute("data-drop") || null;
+      setOver(drag.over);
+      const scroller = document.querySelector("[data-cal-scroll]");
+      if (scroller) {
+        const box = scroller.getBoundingClientRect();
+        if (ev.clientX > box.right - 36) scroller.scrollLeft += 16;
+        else if (ev.clientX < box.left + 36) scroller.scrollLeft -= 16;
+      }
+    };
+    drag.up = (ev) => { if (ev.pointerId === e.pointerId) endTouchDrag(ev, true); };
+    drag.cancel = (ev) => { if (ev.pointerId === e.pointerId) endTouchDrag(ev, false); };
+    touchDrag.current = drag;
+    window.addEventListener("pointermove", drag.move, { passive: false });
+    window.addEventListener("pointerup", drag.up);
+    window.addEventListener("pointercancel", drag.cancel);
   };
 
   /* A plain render function, NOT a component defined in here: a component
@@ -146,16 +226,18 @@ export default function TaskCalendar({
     return (
       <div
         key={t.id}
-        draggable={movable(t)}
+        draggable={movable(t) && finePointer}
         onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(t.id)); e.dataTransfer.effectAllowed = "move"; setDragId(t.id); }}
         onDragEnd={() => { setDragId(null); setOver(null); }}
+        onPointerDown={(e) => onTouchPointerDown(e, t)}
         {...(routine ? {} : dropZone(`task:${t.id}`))}
-        onClick={routine ? undefined : () => onOpen?.(t)}
+        onClick={routine ? undefined : () => { if (skipClick.current) { skipClick.current = false; return; } onOpen?.(t); }}
+        style={movable(t) ? { touchAction: "none", WebkitTouchCallout: "none" } : undefined}
         // A short hover hint only — the whole task is in the pop-up a click opens.
         title={routine ? `${shortTip(t.task)}\nDaily routine` : t.fixed_date && editable ? `${shortTip(t.task)}\n🔒 ${t.assigned_by ? `Date set by ${t.assigned_by}` : "Date set by the assigner"}` : shortTip(t.task)}
         className={`group rounded-md border border-gray-200 border-s-4 ${st.bar} bg-white px-1.5 py-1 text-[10px] leading-tight shadow-sm
-          ${!routine && onOpen ? "cursor-pointer hover:border-teal-300" : ""} ${movable(t) ? "cursor-grab active:cursor-grabbing" : ""}
-          ${dragId === t.id ? "opacity-40" : ""} ${over === `task:${t.id}` ? "ring-2 ring-teal-400" : ""}`}>
+          ${!routine && onOpen ? "cursor-pointer hover:border-teal-300" : ""} ${movable(t) ? "cursor-grab active:cursor-grabbing select-none" : ""}
+          ${dragId === t.id ? "opacity-40 pointer-events-none" : ""} ${over === `task:${t.id}` ? "ring-2 ring-teal-400" : ""}`}>
         <ImmediateAttention item={t} compact className="mb-1" />
         <div className={`font-medium text-gray-800 line-clamp-2 ${done ? "line-through text-gray-400" : ""}`} dir="auto" data-no-i18n>{t.task}</div>
         <div className="mt-0.5 flex items-center gap-1 text-gray-400">
@@ -174,6 +256,15 @@ export default function TaskCalendar({
 
   return (
     <div className="flex flex-col lg:flex-row gap-3 items-start">
+      {ghost && createPortal(
+        <div
+          className="fixed z-[200] pointer-events-none max-w-[200px] rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-800 shadow-lg line-clamp-2"
+          style={{ left: Math.max(8, ghost.x - 20), top: Math.max(8, ghost.y - 56) }}
+          dir="auto"
+          data-no-i18n
+        >{ghost.text}</div>,
+        document.body,
+      )}
       {showUnplanned && (
         <section {...dropZone("unplanned")}
           className={`w-full lg:w-56 shrink-0 flex flex-col lg:sticky lg:top-16 lg:max-h-[calc(100vh-8rem)] rounded-xl border bg-white overflow-hidden ${over === "unplanned" ? "border-amber-400 ring-2 ring-amber-200" : "border-amber-200"}`}>
@@ -198,7 +289,7 @@ export default function TaskCalendar({
           <span className="text-sm font-bold text-gray-800" data-no-i18n>{monthLabel}</span>
           <button onClick={() => onMonth?.(1)} className="px-2 py-1 rounded-lg hover:bg-gray-100 text-gray-600" aria-label="Next month">›</button>
         </header>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" data-cal-scroll>
           <div className="min-w-[700px]">
             <div className="grid grid-cols-7 bg-gray-50 border-b border-gray-100">
               {WEEKDAYS.map((w) => <div key={w} className="px-2 py-1 text-[10px] font-bold uppercase text-gray-500">{w}</div>)}

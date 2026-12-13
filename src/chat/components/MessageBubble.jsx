@@ -13,6 +13,7 @@ import { RichTextView } from '../../components/RichTextField';
 import { isRichText, richTextToPlain, decodeEntities } from '../../utils/richText';
 import { TagChip } from './TagPicker';
 import ImmediateAttention from '../../components/ImmediateAttention';
+import VoiceNotePlayer from './VoiceNotePlayer';
 
 const QUICK_REACTIONS = [
   { emoji: '👍', label: 'Like' },
@@ -84,14 +85,18 @@ function AttachmentView({ att, outgoing, onPreview, progress }) {
   const isAudio = att.kind === 'audio' || mime.startsWith('audio/');
   const isVideo = att.kind === 'video' || mime.startsWith('video/');
 
-  // Voice notes and audio files play in the bubble, WhatsApp-style.
+  // Our own play/pause. The phone's built-in audio bar hides its pause
+  // button once playback starts, and a short bubble clips it.
   if (isAudio) {
+    const showName = att.original_name && !/^Voice note /i.test(att.original_name);
     return (
-      <div className={`mt-1 p-2 rounded-lg ${outgoing ? 'bg-teal-500/40' : 'bg-gray-100'}`}>
-        <audio controls preload="metadata" src={url} className="w-64 max-w-full h-10" />
-        <div className={`mt-1 text-[10px] truncate ${outgoing ? 'text-teal-50' : 'text-gray-400'}`}>
-          {att.original_name} · {formatSize(att.size)}
-        </div>
+      <div className={`mt-1 p-2 rounded-lg min-w-[200px] max-w-full ${outgoing ? 'bg-teal-500/40' : 'bg-gray-100'}`}>
+        <VoiceNotePlayer src={url} tone={outgoing ? 'outgoing' : 'incoming'} />
+        {showName && (
+          <div className={`mt-1 text-[10px] truncate ${outgoing ? 'text-teal-50' : 'text-gray-400'}`}>
+            {att.original_name} · {formatSize(att.size)}
+          </div>
+        )}
       </div>
     );
   }

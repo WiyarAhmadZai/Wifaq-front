@@ -399,7 +399,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
     </section>
 
     <section className="rs-row rs-marks-row">
-      <div className="rs-card"><h2 className="dark">نمرات مضامین</h2>
+      <div className="rs-card"><h2 className="dark rs-center">نمرات مضامین</h2>
         <table className={markClass}>
           {isSalana ? <>
             <thead>
@@ -837,6 +837,7 @@ const REPORT_STYLES = `
   .rs-title h1 { margin:.4mm 0 0; color:#e5c76b; font-size:13pt; white-space:nowrap; } .rs-title small { color:#d6e6e3; font-size:7.5pt; }
   .rs-card { background:#fff; border:.25mm solid #e3dccb; overflow:hidden; }
   .rs-card h2 { margin:0; padding:1.4mm 2mm; color:#fff; font-size:8pt; }
+  .rs-card h2.rs-center { text-align:center; }
   .rs-card h2.teal { background:#0f5f5b; } .rs-card h2.dark { background:#10302e; } .rs-card h2.gold { background:#c9a227; } .rs-card h2.green { background:#2e8b57; }
   .rs-kpis { display:grid; grid-template-columns:40fr 20fr 20fr 20fr; gap:2mm; flex:none; }
   .rs-student { display:flex; align-items:center; gap:2.5mm; padding:2mm; }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FiPaperclip, FiSend, FiX, FiImage, FiFile, FiCornerUpLeft, FiEdit2, FiMic, FiSquare, FiMail,
+  FiPaperclip, FiSend, FiX, FiImage, FiFile, FiCornerUpLeft, FiEdit2, FiMic, FiSquare, FiMail, FiTrash2,
   FiFileText, FiMusic, FiVideo, FiCamera, FiMapPin,
 } from 'react-icons/fi';
 import { useAuth } from '../../admin/context/AuthContext';
@@ -11,6 +11,7 @@ import RichTextField from '../../components/RichTextField';
 import { richTextToPlain } from '../../utils/richText';
 import ImageEditorModal from './ImageEditorModal';
 import CameraCapture from './CameraCapture';
+import VoiceNotePlayer from './VoiceNotePlayer';
 
 /* The message box is the same rich-text editor the forms use, in its compact
  * shape: one line tall until you write more, and the formatting toolbar kept
@@ -78,6 +79,11 @@ export default function MessageComposer({
   const [recording, setRecording] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const [micError, setMicError] = useState('');
+  /* After stop, the note waits here so the sender can play it once, then
+   * send or throw it away — the same pause as WhatsApp, before it is sent. */
+  const [voiceDraft, setVoiceDraft] = useState(null);
+  const discardRef = useRef(false);
+  const secondsRef = useRef(0);
   const typingRef = useRef(false);
   const typingTimer = useRef(null);
 
@@ -220,11 +226,21 @@ export default function MessageComposer({
 
   useEffect(() => {
     if (!recording) return undefined;
-    const t = setInterval(() => setRecSeconds((n) => n + 1), 1000);
+    const t = setInterval(() => setRecSeconds((n) => {
+      secondsRef.current = n + 1;
+      return n + 1;
+    }), 1000);
     return () => clearInterval(t);
   }, [recording]);
 
-  /** Tap the mic: start. Tap the square: stop — the note joins the strip. */
+  const clearDraft = () => {
+    setVoiceDraft((prev) => {
+      if (prev?.url) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  };
+
+  /** Tap the mic: start. Tap the square: stop, then listen before sending. */
   const startRecording = async () => {
     setMicError('');
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
@@ -236,24 +252,29 @@ export default function MessageComposer({
       const mime = voiceMime();
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       chunksRef.current = [];
+      discardRef.current = false;
       rec.ondataavailable = (e) => { if (e.data?.size) chunksRef.current.push(e.data); };
       rec.onstop = () => {
         stream.getTracks().forEach((tr) => tr.stop());
         streamRef.current = null;
+        const thrownAway = discardRef.current;
+        discardRef.current = false;
         const type = rec.mimeType || mime || 'audio/webm';
         const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
         const blob = new Blob(chunksRef.current, { type });
-        if (blob.size > 0) {
-          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-          setFiles((prev) => [...prev, new File([blob], `Voice note ${stamp}.${ext}`, { type })].slice(0, 10));
-        }
         setRecording(false);
         setRecSeconds(0);
-        focusEditor();
+        if (!thrownAway && blob.size > 0) {
+          const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          const file = new File([blob], `Voice note ${stamp}.${ext}`, { type });
+          const url = URL.createObjectURL(blob);
+          setVoiceDraft({ file, url, seconds: secondsRef.current });
+        }
       };
       recorderRef.current = rec;
       streamRef.current = stream;
       rec.start(250);
+      secondsRef.current = 0;
       setRecording(true);
       setRecSeconds(0);
     } catch {
@@ -267,9 +288,40 @@ export default function MessageComposer({
     else setRecording(false);
   };
 
+  const cancelRecording = () => {
+    discardRef.current = true;
+    stopRecording();
+  };
+
+  const sendVoice = async () => {
+    if (!voiceDraft || sending) return;
+    setSending(true);
+    try {
+      await onSend({
+        body: '',
+        attachments: [voiceDraft.file],
+        replyTo,
+        notifyByEmail: emailToo,
+        tag,
+        immediateAttention,
+      });
+      clearDraft();
+      reset();
+    } finally {
+      setSending(false);
+    }
+  };
+
   // Leaving the conversation mid-recording must release the microphone.
   useEffect(() => () => {
+    discardRef.current = true;
+    const rec = recorderRef.current;
+    if (rec && rec.state !== 'inactive') rec.stop();
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    setVoiceDraft((prev) => {
+      if (prev?.url) URL.revokeObjectURL(prev.url);
+      return null;
+    });
   }, []);
 
   // Tap anywhere else (or Esc) closes the paperclip menu.
@@ -391,7 +443,17 @@ export default function MessageComposer({
 
       {/* Input row */}
       <div className="flex items-end gap-2 px-3 py-2.5">
-        {!editing && (
+        {(recording || voiceDraft) && (
+          <button
+            type="button"
+            onClick={recording ? cancelRecording : clearDraft}
+            title="Delete voice note"
+            className="w-10 h-10 flex items-center justify-center rounded-full text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
+          >
+            <FiTrash2 className="w-4 h-4" />
+          </button>
+        )}
+        {!editing && !recording && !voiceDraft && (
           <>
             <div className="relative" ref={menuRef}>
               <button
@@ -487,13 +549,17 @@ export default function MessageComposer({
           onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
         />
         {recording ? (
-          /* While recording the input gives way to a timer, like WhatsApp. */
-          <div className="flex-1 flex items-center gap-2 px-4 py-2.5 bg-red-50 rounded-2xl text-sm text-red-600">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+          /* The other icons step aside so Cancel and Stop stay on a phone. */
+          <div className="flex-1 min-w-0 flex items-center gap-2 px-4 py-2.5 bg-red-50 rounded-2xl text-sm text-red-600">
+            <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-red-500 animate-pulse" />
             <span>Recording…</span>
             <span className="ms-auto tabular-nums font-medium">
               {String(Math.floor(recSeconds / 60)).padStart(2, '0')}:{String(recSeconds % 60).padStart(2, '0')}
             </span>
+          </div>
+        ) : voiceDraft ? (
+          <div className="flex-1 min-w-0 px-2 py-1.5 bg-gray-50 rounded-2xl">
+            <VoiceNotePlayer src={voiceDraft.url} durationHint={voiceDraft.seconds} />
           </div>
         ) : (
         <RichTextField
@@ -511,16 +577,27 @@ export default function MessageComposer({
         )}
         {/* What kind of message this is — beside Send, where the sender is
             already looking when they decide to send it. */}
-        {!editing && !recording && (
+        {!editing && !recording && !voiceDraft && (
           <TagPicker value={tag} onChange={chooseTag} suggested={suggested} />
         )}
         {recording ? (
           <button
+            type="button"
             onClick={stopRecording}
             title="Stop recording"
             className="w-10 h-10 flex items-center justify-center rounded-full bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
           >
             <FiSquare className="w-4 h-4" />
+          </button>
+        ) : voiceDraft ? (
+          <button
+            type="button"
+            onClick={sendVoice}
+            disabled={sending}
+            title="Send"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-40 transition-colors flex-shrink-0"
+          >
+            <FiSend className="w-4 h-4" />
           </button>
         ) : !editing && !text.trim() && files.length === 0 ? (
           /* Nothing to send yet → the button is a microphone, as in WhatsApp. */

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get } from "../../api/axios";
+import { get, post } from "../../api/axios";
 import Swal from "sweetalert2";
 import PrintSheet from "../../components/PrintSheet";
 
@@ -27,6 +27,48 @@ function Empty({ children }) {
   return <p className="text-sm italic text-[#5A7A7E]">{children}</p>;
 }
 
+const SECTION_OPTIONS = [
+  ["overview", "Overview"],
+  ["profile", "Profile and interview"],
+  ["observations", "Observations"],
+  ["contacts", "Contact with parents"],
+  ["cards", "Recognition cards"],
+  ["exams", "Exam scores"],
+  ["projects", "Science projects"],
+  ["memorization", "Memorisation"],
+  ["awards", "Best of the Week"],
+  ["gallery", "Gallery"],
+];
+
+function defaultSections() {
+  return Object.fromEntries(SECTION_OPTIONS.map(([key]) => [key, true]));
+}
+
+function chosenSections(included) {
+  return SECTION_OPTIONS.map(([key]) => key).filter((key) => included[key]);
+}
+
+function SectionPicker({ included, onChange }) {
+  return (
+    <div className="mb-4 p-3 bg-white border border-[#D0E0E0] rounded-2xl">
+      <div className="text-xs font-bold text-[#0D5C63] mb-2">Include in the PDF</div>
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
+        {SECTION_OPTIONS.map(([key, label]) => (
+          <label key={key} className="flex items-center gap-1.5 text-xs text-[#052528]">
+            <input
+              type="checkbox"
+              checked={!!included[key]}
+              onChange={() => onChange({ ...included, [key]: !included[key] })}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-[#5A7A7E]">Unchecked sections stay out of the preview, the print, and the PDF. The name, father's name and photo stay.</p>
+    </div>
+  );
+}
+
 function Section({ n, title, children }) {
   return (
     <section className="mb-8 break-inside-avoid">
@@ -36,7 +78,9 @@ function Section({ n, title, children }) {
   );
 }
 
-function ReportBody({ report }) {
+function ReportBody({ report, included }) {
+  const show = (key) => !included || included[key];
+  let n = 0;
   const s = report.student;
   const obs = report.observations;
   return (
@@ -59,12 +103,15 @@ function ReportBody({ report }) {
         </div>
       </div>
 
-      <Section n="1" title="Overview">
+      {show("overview") && (
+      <Section n={++n} title="Overview">
         <p>{report.summary}</p>
-        <p className="mt-2 text-[#5A7A7E]">The order of this report is fixed: profile, observations, family contact, cards, exams, science projects, memorisation, Best of the Week, and the gallery. Empty sections stay in place.</p>
+        <p className="mt-2 text-[#5A7A7E]">Sections left unticked are not printed. A ticked section with no records still appears, so you can see that nothing was recorded there.</p>
       </Section>
+      )}
 
-      <Section n="2" title="Profile and interview">
+      {show("profile") && (
+      <Section n={++n} title="Profile and interview">
         {Object.keys(report.profile.personal).length === 0 && Object.keys(report.profile.interview).length === 0 && (
           <Empty>No profile answers have been recorded yet.</Empty>
         )}
@@ -75,8 +122,10 @@ function ReportBody({ report }) {
           <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
         ))}
       </Section>
+      )}
 
-      <Section n="3" title="Observations">
+      {show("observations") && (
+      <Section n={++n} title="Observations">
         <table className="w-full text-xs border border-[#D0E0E0] mb-3">
           <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr><th className="p-2 text-left">Kind</th><th className="p-2 text-left">Number</th></tr></thead>
           <tbody>
@@ -95,8 +144,10 @@ function ReportBody({ report }) {
           </div>
         ))}
       </Section>
+      )}
 
-      <Section n="4" title="Contact with parents">
+      {show("contacts") && (
+      <Section n={++n} title="Contact with parents">
         <p className="mb-2">{report.contacts.total} contact{report.contacts.total === 1 ? "" : "s"} on record.</p>
         {report.contacts.rows.length === 0 && <Empty>No parent contact has been recorded yet.</Empty>}
         {report.contacts.rows.map((row, i) => (
@@ -108,8 +159,10 @@ function ReportBody({ report }) {
           </div>
         ))}
       </Section>
+      )}
 
-      <Section n="5" title="Recognition cards">
+      {show("cards") && (
+      <Section n={++n} title="Recognition cards">
         <p className="mb-2">{report.cards.total} cards: {report.cards.best} of merit, {report.cards.bad} of concern.</p>
         {report.cards.rows.length === 0 ? <Empty>No cards have been issued yet.</Empty> : (
           <table className="w-full text-xs border border-[#D0E0E0]">
@@ -127,8 +180,10 @@ function ReportBody({ report }) {
           </table>
         )}
       </Section>
+      )}
 
-      <Section n="6" title="Exam scores">
+      {show("exams") && (
+      <Section n={++n} title="Exam scores">
         <p className="mb-2">Term exams: midterm out of 40, final out of 60. A subject passes at a total of 40.</p>
         {report.exams.rows.length === 0 ? <Empty>No term exam scores have been entered yet.</Empty> : (
           <table className="w-full text-xs border border-[#D0E0E0] mb-4">
@@ -168,8 +223,10 @@ function ReportBody({ report }) {
           </table>
         )}
       </Section>
+      )}
 
-      <Section n="7" title="Science projects">
+      {show("projects") && (
+      <Section n={++n} title="Science projects">
         {report.projects.rows.length === 0 && <Empty>No science project has been recorded yet.</Empty>}
         {report.projects.rows.map((row, i) => (
           <div key={i} className="mb-3">
@@ -178,8 +235,10 @@ function ReportBody({ report }) {
           </div>
         ))}
       </Section>
+      )}
 
-      <Section n="8" title="Memorisation">
+      {show("memorization") && (
+      <Section n={++n} title="Memorisation">
         <p className="mb-2">{report.memorization.memorized} item{report.memorization.memorized === 1 ? "" : "s"} marked memorised.{report.memorization.score != null ? ` Activity score: ${report.memorization.score} out of 10.` : ""}</p>
         {report.memorization.notes && <p className="mb-2">{report.memorization.notes}</p>}
         {report.memorization.rows.length === 0 ? <Empty>No memorised items have been recorded yet.</Empty> : (
@@ -193,8 +252,10 @@ function ReportBody({ report }) {
           </table>
         )}
       </Section>
+      )}
 
-      <Section n="9" title="Best of the Week">
+      {show("awards") && (
+      <Section n={++n} title="Best of the Week">
         <p className="mb-2">{report.awards.total} week{report.awards.total === 1 ? "" : "s"} selected.</p>
         {report.awards.rows.length === 0 && <Empty>This student has not been selected as Best of the Week yet.</Empty>}
         {report.awards.rows.map((row, i) => (
@@ -204,8 +265,10 @@ function ReportBody({ report }) {
           </div>
         ))}
       </Section>
+      )}
 
-      <Section n="10" title="Gallery">
+      {show("gallery") && (
+      <Section n={++n} title="Gallery">
         <p className="mb-2">{report.gallery.total} moment{report.gallery.total === 1 ? "" : "s"} in the gallery. The pictures stay in the gallery; the report keeps their captions.</p>
         {report.gallery.rows.length === 0 && <Empty>The gallery is empty.</Empty>}
         {report.gallery.rows.map((row, i) => (
@@ -216,6 +279,7 @@ function ReportBody({ report }) {
           </div>
         ))}
       </Section>
+      )}
     </div>
   );
 }
@@ -232,6 +296,8 @@ export default function AnnualReports() {
   const [opening, setOpening] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [zipping, setZipping] = useState(false);
+  const [included, setIncluded] = useState(defaultSections);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -254,7 +320,7 @@ export default function AnnualReports() {
   async function openStudent(id) {
     setOpening(true);
     try {
-      const res = await get(`/student-management/annual-reports/${id}`, { cache: false });
+      const res = await get(`/student-management/annual-reports/${id}`, { cache: false, timeout: 60000 });
       setReport(res.data?.data || null);
     } catch (err) {
       Swal.fire("Could not open the report", err.response?.data?.message || "Please try again.", "error");
@@ -263,16 +329,61 @@ export default function AnnualReports() {
     }
   }
 
-  async function downloadPdf() {
-    if (!report) return;
+  function sectionsParam() {
+    const keys = chosenSections(included);
+    if (!keys.length) {
+      Swal.fire("Choose a section", "Tick at least one part to include in the PDF.", "warning");
+      return null;
+    }
+    return keys.join(",");
+  }
+
+  async function downloadPdf(studentId) {
+    const sections = sectionsParam();
+    if (!sections) return;
     setDownloading(true);
     try {
-      const res = await get(`/student-management/annual-reports/${report.student.id}/pdf`, { responseType: "blob", cache: false, timeout: 0 });
-      saveBlob(res, `annual-report-${report.student.id}.pdf`);
+      const res = await get(`/student-management/annual-reports/${studentId}/pdf`, {
+        params: { sections },
+        responseType: "blob",
+        cache: false,
+        timeout: 0,
+      });
+      if (res.data?.type && String(res.data.type).includes("json")) {
+        throw new Error("pdf");
+      }
+      saveBlob(res, `annual-report-${studentId}.pdf`);
     } catch {
       Swal.fire("Download failed", "The PDF could not be created.", "error");
     } finally {
       setDownloading(false);
+    }
+  }
+
+  async function downloadAll() {
+    const sections = sectionsParam();
+    if (!sections) return;
+    setZipping(true);
+    try {
+      const params = { ids_only: 1 };
+      if (search.trim()) params.search = search.trim();
+      if (classId) params.class_id = classId;
+      const listed = await get("/student-management/annual-reports", { params, cache: false, timeout: 60000 });
+      if (listed.data?.truncated) {
+        Swal.fire("Choose one class", "This filter has more than 40 students. Pick a class, then download them together.", "warning");
+        return;
+      }
+      const ids = listed.data?.data || [];
+      if (!ids.length) {
+        Swal.fire("No students", "Nothing matches this filter.", "info");
+        return;
+      }
+      const res = await post("/student-management/annual-reports/zip", { ids, sections }, { responseType: "blob", timeout: 0 });
+      saveBlob(res, "annual-reports.zip");
+    } catch {
+      Swal.fire("Download failed", "The reports could not be packed. Try one class, or download one student.", "error");
+    } finally {
+      setZipping(false);
     }
   }
 
@@ -285,6 +396,7 @@ export default function AnnualReports() {
 
       {!report && (
         <>
+          <SectionPicker included={included} onChange={setIncluded} />
           <div className="flex flex-wrap gap-2 mb-4">
             <input
               value={search}
@@ -300,6 +412,15 @@ export default function AnnualReports() {
               <option value="">All classes</option>
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
+            <button
+              type="button"
+              onClick={downloadAll}
+              disabled={zipping || downloading}
+              className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60"
+              style={{ background: "#C9A227" }}
+            >
+              {zipping ? "Preparing the PDFs…" : "Download all PDFs"}
+            </button>
           </div>
 
           {loading || opening ? (
@@ -331,9 +452,12 @@ export default function AnnualReports() {
                       </td>
                       <td className="p-3">{row.father_name || "—"}</td>
                       <td className="p-3">{row.class || "—"}</td>
-                      <td className="p-3 text-right">
+                      <td className="p-3 text-right whitespace-nowrap">
                         <button onClick={() => openStudent(row.id)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#0D5C63" }}>
                           Open report
+                        </button>
+                        <button onClick={() => downloadPdf(row.id)} disabled={downloading || zipping} className="ms-2 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
+                          Download PDF
                         </button>
                       </td>
                     </tr>
@@ -360,18 +484,19 @@ export default function AnnualReports() {
           <div className="flex flex-wrap gap-2 mb-4">
             <button onClick={() => setReport(null)} className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#D0E0E0]">Back to list</button>
             <button onClick={() => setPrinting(true)} className="px-3 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "#0D5C63" }}>Print</button>
-            <button onClick={downloadPdf} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
+            <button onClick={() => downloadPdf(report.student.id)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
               {downloading ? "Downloading…" : "Download PDF"}
             </button>
           </div>
+          <SectionPicker included={included} onChange={setIncluded} />
           <div className="bg-white border border-[#D0E0E0] rounded-2xl p-6 md:p-10">
-            <ReportBody report={report} />
+            <ReportBody report={report} included={included} />
           </div>
         </div>
       )}
 
       <PrintSheet open={printing} onClose={() => setPrinting(false)} title="Annual Report" orientation="portrait">
-        {report && <ReportBody report={report} />}
+        {report && <ReportBody report={report} included={included} />}
       </PrintSheet>
     </div>
   );

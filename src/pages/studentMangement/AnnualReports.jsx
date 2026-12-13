@@ -12,11 +12,13 @@ import PrintSheet from "../../components/PrintSheet";
 
 function saveBlob(res, fallbackName) {
   const cd = res.headers?.["content-disposition"] || "";
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(cd);
   const m = /filename="?([^";]+)"?/i.exec(cd);
+  const named = star ? decodeURIComponent(star[1]) : (m ? m[1] : fallbackName);
   const url = URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = m ? m[1] : fallbackName;
+  a.download = named;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -38,6 +40,7 @@ const SECTION_OPTIONS = [
   ["memorization", "Memorisation"],
   ["awards", "Best of the Week"],
   ["gallery", "Gallery"],
+  ["family", "Family questionnaire"],
 ];
 
 function defaultSections() {
@@ -267,6 +270,15 @@ function ReportBody({ report, included }) {
       </Section>
       )}
 
+      {show("family") && report.family?.rows && Object.keys(report.family.rows).length > 0 && (
+      <Section n={++n} title="Family questionnaire">
+        <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل — the answers recorded for this student.</p>
+        {Object.entries(report.family.rows).map(([label, text]) => (
+          <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
+        ))}
+      </Section>
+      )}
+
       {show("gallery") && (
       <Section n={++n} title="Gallery">
         <p className="mb-2">{report.gallery.total} moment{report.gallery.total === 1 ? "" : "s"} in the gallery. The pictures stay in the gallery; the report keeps their captions.</p>
@@ -323,7 +335,8 @@ export default function AnnualReports() {
       const res = await get(`/student-management/annual-reports/${id}`, { cache: false, timeout: 60000 });
       setReport(res.data?.data || null);
     } catch (err) {
-      Swal.fire("Could not open the report", err.response?.data?.message || "Please try again.", "error");
+      const timedOut = err.code === "ECONNABORTED";
+      Swal.fire("Could not open the report", err.response?.data?.message || (timedOut ? "The report took too long." : "Please try again."), "error");
     } finally {
       setOpening(false);
     }
@@ -338,7 +351,7 @@ export default function AnnualReports() {
     return keys.join(",");
   }
 
-  async function downloadPdf(studentId) {
+  async function downloadPdf(studentId, studentName) {
     const sections = sectionsParam();
     if (!sections) return;
     setDownloading(true);
@@ -352,7 +365,7 @@ export default function AnnualReports() {
       if (res.data?.type && String(res.data.type).includes("json")) {
         throw new Error("pdf");
       }
-      saveBlob(res, `annual-report-${studentId}.pdf`);
+      saveBlob(res, `${studentName || "student"} - کلنی راپور.pdf`);
     } catch {
       Swal.fire("Download failed", "The PDF could not be created.", "error");
     } finally {
@@ -423,8 +436,8 @@ export default function AnnualReports() {
             </button>
           </div>
 
-          {loading || opening ? (
-            <p className="text-sm text-[#5A7A7E]">{opening ? "Opening the report…" : "Loading students…"}</p>
+          {loading ? (
+            <p className="text-sm text-[#5A7A7E]">Loading students…</p>
           ) : rows.length === 0 ? (
             <p className="text-sm text-[#5A7A7E]">No students match this filter.</p>
           ) : (
@@ -433,30 +446,18 @@ export default function AnnualReports() {
                 <thead className="bg-[#F4F8F8] text-[#0D5C63] text-left text-xs">
                   <tr>
                     <th className="p-3">Student</th>
-                    <th className="p-3">Father's name</th>
-                    <th className="p-3">Class</th>
                     <th className="p-3"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id} className="border-t border-[#D0E0E0]">
-                      <td className="p-3">
-                        <div className="flex items-center gap-2">
-                          {row.photo_url ? <img src={row.photo_url} alt="" className="w-8 h-8 rounded-full object-cover" /> : <span className="w-8 h-8 rounded-full bg-[#F4F8F8]" />}
-                          <span>
-                            <span className="font-semibold block">{row.name}</span>
-                            <span className="text-[11px] text-[#5A7A7E]">{row.code}</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td className="p-3">{row.father_name || "—"}</td>
-                      <td className="p-3">{row.class || "—"}</td>
+                      <td className="p-3 font-semibold">{row.name}</td>
                       <td className="p-3 text-right whitespace-nowrap">
                         <button onClick={() => openStudent(row.id)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#0D5C63" }}>
                           Open report
                         </button>
-                        <button onClick={() => downloadPdf(row.id)} disabled={downloading || zipping} className="ms-2 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
+                        <button onClick={() => downloadPdf(row.id, row.name)} disabled={downloading || zipping} className="ms-2 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
                           Download PDF
                         </button>
                       </td>
@@ -484,7 +485,7 @@ export default function AnnualReports() {
           <div className="flex flex-wrap gap-2 mb-4">
             <button onClick={() => setReport(null)} className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#D0E0E0]">Back to list</button>
             <button onClick={() => setPrinting(true)} className="px-3 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "#0D5C63" }}>Print</button>
-            <button onClick={() => downloadPdf(report.student.id)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
+            <button onClick={() => downloadPdf(report.student.id, report.student.name)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
               {downloading ? "Downloading…" : "Download PDF"}
             </button>
           </div>

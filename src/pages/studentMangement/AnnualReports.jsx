@@ -101,9 +101,10 @@ function ReportBody({ report, included }) {
         )}
         <div>
           <div className="text-lg font-bold text-[#0D5C63]">{s.name}</div>
-          <div>Father's name: {s.father_name || "—"}</div>
-          <div>Student code: {s.code || "—"} · Class: {s.class || "—"}</div>
-          <div>Date of birth: {s.date_of_birth || "—"}{s.grade ? ` · ${s.grade}` : ""}{s.term ? ` · ${s.term}` : ""}</div>
+          <div>Father's name: {s.father_name || ""}</div>
+          <div>Last name: {s.last_name || ""}</div>
+          <div>Student code: {s.code || ""} · Class: {s.class || ""}</div>
+          <div>Date of birth: {s.date_of_birth || ""}{s.grade ? ` · ${s.grade}` : ""}{s.term ? ` · ${s.term}` : ""}</div>
         </div>
       </div>
 
@@ -144,6 +145,9 @@ function ReportBody({ report, included }) {
           <div key={i} className="mb-3 pb-2 border-b border-[#F4F8F8]">
             <div className="font-semibold">{row.date || "Undated"} · {row.category || "note"}{row.dimension ? ` · ${row.dimension}` : ""}{row.subject ? ` · ${row.subject}` : ""}</div>
             <div>{row.description}</div>
+            {row.change && <div>Change: {row.change}</div>}
+            {row.interpretation && <div>Another reading: {row.interpretation}</div>}
+            {row.urgency && <div>Why it was urgent: {row.urgency}</div>}
             {row.recommendation && <div className="text-[#5A7A7E]">Recommendation: {row.recommendation}</div>}
           </div>
         ))}
@@ -160,6 +164,9 @@ function ReportBody({ report, included }) {
             {row.subject && <div className="font-semibold">{row.subject}</div>}
             {row.message && <div>{row.message}</div>}
             {row.response && <div className="text-[#5A7A7E]">Parent's response: {row.response}</div>}
+            {row.concerns && <div>Parent's concerns: {row.concerns}</div>}
+            {row.follow_up && <div>Follow-up: {row.follow_up}</div>}
+            {row.notes && <div className="text-[#5A7A7E]">{row.notes}</div>}
           </div>
         ))}
       </Section>
@@ -174,10 +181,10 @@ function ReportBody({ report, included }) {
             <tbody>
               {report.cards.rows.map((row, i) => (
                 <tr key={i} className="border-t border-[#D0E0E0]">
-                  <td className="p-2">{row.date || "—"}</td>
-                  <td className="p-2">{row.track || "—"}</td>
-                  <td className="p-2">{row.color || "—"}</td>
-                  <td className="p-2">{row.reason || "—"}</td>
+                  <td className="p-2">{row.date || ""}</td>
+                  <td className="p-2">{row.track || ""}</td>
+                  <td className="p-2">{row.color || ""}</td>
+                  <td className="p-2">{row.reason || ""}{row.citation && row.citation !== row.reason ? ` ${row.citation}` : ""}</td>
                 </tr>
               ))}
             </tbody>
@@ -198,11 +205,11 @@ function ReportBody({ report, included }) {
               {report.exams.rows.map((row, i) => (
                 <tr key={i} className="border-t border-[#D0E0E0]">
                   <td className="p-2">{row.subject}</td>
-                  <td className="p-2">{row.midterm ?? "—"}</td>
-                  <td className="p-2">{row.final ?? "—"}</td>
-                  <td className="p-2">{row.total ?? "—"}</td>
+                  <td className="p-2">{row.midterm ?? ""}</td>
+                  <td className="p-2">{row.final ?? ""}</td>
+                  <td className="p-2">{row.total ?? ""}</td>
                   <td className="p-2">{row.passed == null ? "Incomplete" : row.passed ? "Passed" : "Not passed"}</td>
-                  <td className="p-2">{row.reexam ?? "—"}</td>
+                  <td className="p-2">{row.reexam ?? ""}</td>
                 </tr>
               ))}
             </tbody>
@@ -217,10 +224,10 @@ function ReportBody({ report, included }) {
             <tbody>
               {report.monthly.rows.map((row, i) => (
                 <tr key={i} className="border-t border-[#D0E0E0]">
-                  <td className="p-2">{row.date || "—"}</td>
+                  <td className="p-2">{row.date || ""}</td>
                   <td className="p-2">{row.title}</td>
-                  <td className="p-2">{row.subject || "—"}</td>
-                  <td className="p-2">{row.score ?? "—"}{row.max ? ` / ${row.max}` : ""}</td>
+                  <td className="p-2">{row.subject || ""}</td>
+                  <td className="p-2">{row.score ?? ""}{row.max ? ` / ${row.max}` : ""}</td>
                 </tr>
               ))}
             </tbody>
@@ -246,14 +253,11 @@ function ReportBody({ report, included }) {
         <p className="mb-2">{report.memorization.memorized} item{report.memorization.memorized === 1 ? "" : "s"} marked memorised.{report.memorization.score != null ? ` Activity score: ${report.memorization.score} out of 10.` : ""}</p>
         {report.memorization.notes && <p className="mb-2">{report.memorization.notes}</p>}
         {report.memorization.rows.length === 0 ? <Empty>No memorised items have been recorded yet.</Empty> : (
-          <table className="w-full text-xs border border-[#D0E0E0]">
-            <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr><th className="p-2 text-left">Item</th><th className="p-2 text-left">Memorised on</th></tr></thead>
-            <tbody>
-              {report.memorization.rows.map((row, i) => (
-                <tr key={i} className="border-t border-[#D0E0E0]"><td className="p-2">{row.name}</td><td className="p-2">{row.date || "—"}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <div>
+            {report.memorization.rows.map((row, i) => (
+              <div key={i} className="mb-1">{row.name}</div>
+            ))}
+          </div>
         )}
       </Section>
       )}
@@ -264,7 +268,7 @@ function ReportBody({ report, included }) {
         {report.awards.rows.length === 0 && <Empty>This student has not been selected as Best of the Week yet.</Empty>}
         {report.awards.rows.map((row, i) => (
           <div key={i} className="mb-3">
-            <div className="font-semibold">{row.topic || "Weekly topic"}{row.from ? ` · ${row.from} – ${row.to || ""}` : ""}{row.dimension ? ` · ${row.dimension}` : ""}{row.nominations ? ` · ${row.nominations} nominations` : ""}</div>
+            <div className="font-semibold">{row.topic || "Weekly topic"}{row.from ? ` · ${row.from} ${row.to || ""}` : ""}{row.dimension ? ` · ${row.dimension}` : ""}{row.nominations ? ` · ${row.nominations} nominations` : ""}</div>
             {row.citation && <div>{row.citation}</div>}
           </div>
         ))}
@@ -273,7 +277,7 @@ function ReportBody({ report, included }) {
 
       {show("family") && report.family?.rows && Object.keys(report.family.rows).length > 0 && (
       <Section n={++n} title="Family questionnaire">
-        <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل — the answers this family wrote for this student.</p>
+        <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل: the answers this family wrote for this student.</p>
         {Object.entries(report.family.rows).map(([label, text]) => (
           <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
         ))}
@@ -451,13 +455,17 @@ export default function AnnualReports() {
                 <thead className="bg-[#F4F8F8] text-[#0D5C63] text-left text-xs">
                   <tr>
                     <th className="p-3">Student</th>
+                    <th className="p-3">Father's name</th>
+                    <th className="p-3">Last name</th>
                     <th className="p-3"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id} className="border-t border-[#D0E0E0]">
-                      <td className="p-3 font-semibold">{row.name}</td>
+                      <td className="p-3 font-semibold">{row.first_name || row.name}</td>
+                      <td className="p-3">{row.father_name || ""}</td>
+                      <td className="p-3">{row.last_name || ""}</td>
                       <td className="p-3 text-right whitespace-nowrap">
                         <button onClick={() => openStudent(row.id)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#0D5C63" }}>
                           Open report

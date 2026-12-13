@@ -510,8 +510,13 @@ export function ChatProvider({ children }) {
       }
     } catch (e) {
       // Keep the local preview on a failed send so the sender can see what
-      // did not go through.
-      setMessages((prev) => prev.map((m) => (m.id === tempId ? { ...m, _failed: true, _pending: false, _progress: null } : m)));
+      // did not go through. The grey bubble is this failure, not a weak line.
+      const data = e.response?.data;
+      const first = data?.errors && Object.values(data.errors)[0];
+      const reason = (Array.isArray(first) && first[0])
+        || (typeof data?.message === 'string' && data.message)
+        || (e.response?.status === 404 ? 'The server refused this file. Deploy the chat upload update.' : 'Could not send this file.');
+      setMessages((prev) => prev.map((m) => (m.id === tempId ? { ...m, _failed: true, _pending: false, _progress: null, _error: reason } : m)));
       throw e;
     }
   }, [activeId, myId]);

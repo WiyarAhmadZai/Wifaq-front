@@ -269,6 +269,7 @@ const StudentProfile = lazy(() => import("./pages/studentMangement/StudentProfil
 const PostsFeed = lazy(() => import("./pages/posts/PostsFeed"));
 const PostPage = lazy(() => import("./pages/posts/PostPage"));
 const StudentGallery = lazy(() => import("./pages/studentMangement/StudentGallery"));
+const AnnualReports = lazy(() => import("./pages/studentMangement/AnnualReports"));
 const StudentEnrollments = lazy(() => import("./pages/studentMangement/StudentEnrollments"));
 const StudentEnrollmentForm = lazy(() => import("./pages/studentMangement/StudentEnrollmentForm"));
 
@@ -768,6 +769,7 @@ function App() {
             {/* Student Gallery — find the child, then add their photos. The
                 album itself also sits on the profile; this is the way in for
                 whoever has a photograph in hand and needs to file it. */}
+            <Route path="student-management/annual-reports" element={<Suspense fallback={<PageLoader />}><AnnualReports /></Suspense>} />
             <Route path="student-management/student-gallery" element={
               <Protected permission="student-gallery.view">
                 <Suspense fallback={<PageLoader />}><StudentGallery /></Suspense>

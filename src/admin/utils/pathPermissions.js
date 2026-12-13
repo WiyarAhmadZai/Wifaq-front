@@ -185,6 +185,7 @@ const RULES = [
   { prefix: "/student-management/public-registration", permission: "public-registration.view" },
   { prefix: "/student-management/student-enrollments", permission: "student-enrollments.view" },
   { prefix: "/student-management/students/profile", permission: "student-profiles.view" },
+  { prefix: "/student-management/annual-reports", permission: "students.view", alt: ["student-profiles.view"] },
   // Pages that had no rule and so opened for super-admin only.
   { prefix: "/hr/my-tasks", permission: "my-tasks.view" },
   { prefix: "/hr/book-appointment", permission: "book-appointment.view" },

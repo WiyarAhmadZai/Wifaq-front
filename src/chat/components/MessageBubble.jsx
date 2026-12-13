@@ -240,6 +240,10 @@ export default function MessageBubble({ message, outgoing, showSender = false, o
             </>
           )}
 
+          {message._failed && message._error && (
+            <div className={`mt-1 text-[10px] ${outgoing ? 'text-rose-100' : 'text-rose-700'}`}>{message._error}</div>
+          )}
+
           {/* Meta row */}
           <div className={`flex items-center gap-1 justify-end mt-0.5 ${outgoing ? 'text-teal-100' : 'text-gray-400'}`}>
             {message.is_edited && !deleted && <span className="text-[9px]">edited</span>}

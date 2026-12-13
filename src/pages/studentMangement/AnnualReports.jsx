@@ -253,9 +253,9 @@ function ReportBody({ report, included }) {
         <p className="mb-2">{report.memorization.memorized} item{report.memorization.memorized === 1 ? "" : "s"} marked memorised.{report.memorization.score != null ? ` Activity score: ${report.memorization.score} out of 10.` : ""}</p>
         {report.memorization.notes && <p className="mb-2">{report.memorization.notes}</p>}
         {report.memorization.rows.length === 0 ? <Empty>No memorised items have been recorded yet.</Empty> : (
-          <div>
+          <div className={report.memorization.rows.length > 8 ? "grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1" : "grid grid-cols-2 gap-x-4 gap-y-1"}>
             {report.memorization.rows.map((row, i) => (
-              <div key={i} className="mb-1">{row.name}</div>
+              <div key={i}>{row.name}</div>
             ))}
           </div>
         )}

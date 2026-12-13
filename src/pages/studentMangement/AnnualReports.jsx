@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { get, post } from "../../api/axios";
+import { useAuth } from "../../admin/context/AuthContext";
 import Swal from "sweetalert2";
 import PrintSheet from "../../components/PrintSheet";
 
@@ -272,7 +273,7 @@ function ReportBody({ report, included }) {
 
       {show("family") && report.family?.rows && Object.keys(report.family.rows).length > 0 && (
       <Section n={++n} title="Family questionnaire">
-        <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل — the answers recorded for this student.</p>
+        <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل — the answers this family wrote for this student.</p>
         {Object.entries(report.family.rows).map(([label, text]) => (
           <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
         ))}
@@ -297,6 +298,8 @@ function ReportBody({ report, included }) {
 }
 
 export default function AnnualReports() {
+  const { hasPermission } = useAuth();
+  const canDownload = hasPermission("annual-reports.download") || hasPermission("annual-reports.manage");
   const [search, setSearch] = useState("");
   const [classId, setClassId] = useState("");
   const [classes, setClasses] = useState([]);
@@ -425,6 +428,7 @@ export default function AnnualReports() {
               <option value="">All classes</option>
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
+            {canDownload && (
             <button
               type="button"
               onClick={downloadAll}
@@ -434,6 +438,7 @@ export default function AnnualReports() {
             >
               {zipping ? "Preparing the PDFs…" : "Download all PDFs"}
             </button>
+            )}
           </div>
 
           {loading ? (
@@ -457,9 +462,11 @@ export default function AnnualReports() {
                         <button onClick={() => openStudent(row.id)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#0D5C63" }}>
                           Open report
                         </button>
+                        {canDownload && (
                         <button onClick={() => downloadPdf(row.id, row.name)} disabled={downloading || zipping} className="ms-2 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
                           Download PDF
                         </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -485,9 +492,11 @@ export default function AnnualReports() {
           <div className="flex flex-wrap gap-2 mb-4">
             <button onClick={() => setReport(null)} className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#D0E0E0]">Back to list</button>
             <button onClick={() => setPrinting(true)} className="px-3 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "#0D5C63" }}>Print</button>
+            {canDownload && (
             <button onClick={() => downloadPdf(report.student.id, report.student.name)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
               {downloading ? "Downloading…" : "Download PDF"}
             </button>
+            )}
           </div>
           <SectionPicker included={included} onChange={setIncluded} />
           <div className="bg-white border border-[#D0E0E0] rounded-2xl p-6 md:p-10">

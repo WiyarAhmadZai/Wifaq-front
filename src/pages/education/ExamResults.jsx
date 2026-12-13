@@ -866,9 +866,12 @@ const REPORT_STYLES = `
   .rs-donut ul { margin:0; padding:0; list-style:none; font-size:6.5pt; } .rs-donut li { display:flex; align-items:center; gap:1mm; padding:.4mm 0; }
   .rs-donut li i { width:2.2mm; height:2.2mm; border-radius:50%; } .rs-donut li span { margin-right:1.5mm; color:#6b7a77; }
   .rs-marks-row { grid-template-columns:70fr 30fr; }
-  .rs-marks { width:100%; border-collapse:collapse; }
-  .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; text-align:center; }
-  .rs-marks td { border-bottom:.2mm solid #ece6d8; border-inline-start:.25mm solid #efe9da; padding:1.7mm 2mm; text-align:center; }
+  .rs-marks { width:100%; border-collapse:collapse; border:.25mm solid #d9d0bc; }
+  .rs-marks thead { height:1px; }
+  .rs-marks th, .rs-marks td { border:.25mm solid #e4dcc8; }
+  .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; text-align:center; vertical-align:middle; border-color:rgba(255,255,255,.35); }
+  .rs-marks thead th[rowspan] { vertical-align:bottom; }
+  .rs-marks td { padding:1.7mm 2mm; text-align:center; }
   .rs-marks.rs-fit th { padding:.7mm 1.2mm; font-size:6pt; }
   .rs-marks.rs-fit td { padding:.55mm 1.5mm; font-size:6.6pt; }
   .rs-attend { width:100%; border-collapse:collapse; }

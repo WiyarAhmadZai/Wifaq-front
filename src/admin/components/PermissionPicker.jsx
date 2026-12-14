@@ -11,6 +11,9 @@ import { useMemo, useState } from "react";
  */
 /* Permissions whose name alone does not say what they do. */
 const PERMISSION_LABELS = {
+  "annual-reports.view": "Annual Report: open the section",
+  "annual-reports.download": "Annual Report: download PDF",
+  "annual-reports.manage": "Annual Report: full access",
   "student-profiles.view-all": "Student profiles: all classes",
   "student-profiles.scope-taught-classes": "Student profiles: only the classes they teach",
   "student-profiles.scope-homeroom": "Student profiles: only their own homeroom class",
@@ -32,6 +35,7 @@ const MODULE_LABELS = {
   "course-classes": "Course classes",
   "course-students": "Course students",
   "course-fees": "Course fees",
+  "annual-reports": "Annual Report",
 };
 
 const SPECIAL_ACTIVITY_MODULES = [

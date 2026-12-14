@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FiCheck, FiEdit2, FiTrash2, FiUserPlus } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../admin/context/AuthContext";
 import { get } from "../../api/axios";
@@ -31,6 +32,7 @@ export default function CourseStudents() {
   const [form, setForm] = useState(null);
   const [promote, setPromote] = useState(null);
   const [schoolClasses, setSchoolClasses] = useState([]);
+  const [branches, setBranches] = useState([]);
   const [error, setError] = useState("");
 
   const load = () => listCourseStudents({ course_id: courseId || undefined }).then((r) => setRows(r.data?.data || []));
@@ -115,16 +117,20 @@ export default function CourseStudents() {
           <td>{money(row.fee_amount)}</td>
           <td>{money(row.amount_paid)}</td>
           <td className="whitespace-nowrap py-2">
-            {can("course-students.update") && <button type="button" className="text-xs text-teal-700" onClick={() => setForm({ ...row, discount_percent: Number(row.discount_percent || 0) > 0 ? row.discount_percent : "" })}>Edit</button>}
-            {can("course-students.promote") && !row.promoted_student_id && !row.student_id && <button type="button" className="ml-2 text-xs font-semibold text-indigo-700" onClick={async () => {
-              if (!schoolClasses.length) {
-                const response = await get("/student-management/students/filter-options");
-                setSchoolClasses(response.data?.data?.classes || response.data?.classes || []);
-              }
-              setPromote({ id: row.id, school_class_id: "" });
-            }}>Enroll in school</button>}
-            {row.promoted_student_id && <span className="ml-2 text-[11px] text-emerald-700">In school</span>}
-            {can("course-students.delete") && <button type="button" className="ml-2 text-xs text-red-600" onClick={async () => { await deleteCourseStudent(row.id); load(); }}>Remove</button>}
+            <div className="flex items-center gap-1">
+              {can("course-students.update") && <button type="button" title="Edit" className="rounded-lg p-1.5 text-teal-700 hover:bg-teal-50" onClick={() => setForm({ ...row, discount_percent: Number(row.discount_percent || 0) > 0 ? row.discount_percent : "" })}><FiEdit2 className="h-3.5 w-3.5" /></button>}
+              {can("course-students.promote") && !row.promoted_student_id && !row.student_id && <button type="button" title="Enroll in school" className="rounded-lg p-1.5 text-indigo-700 hover:bg-indigo-50" onClick={async () => {
+                if (!schoolClasses.length) {
+                  const response = await get("/student-management/students/filter-options");
+                  const body = response.data?.data || response.data || {};
+                  setSchoolClasses(body.classes || []);
+                  setBranches(body.branches || []);
+                }
+                setPromote({ id: row.id, branch_id: "", school_class_id: "" });
+              }}><FiUserPlus className="h-3.5 w-3.5" /></button>}
+              {row.promoted_student_id && <span title="In school" className="rounded-lg p-1.5 text-emerald-700"><FiCheck className="h-3.5 w-3.5" /></span>}
+              {can("course-students.delete") && <button type="button" title="Remove" className="rounded-lg p-1.5 text-red-600 hover:bg-red-50" onClick={async () => { await deleteCourseStudent(row.id); load(); }}><FiTrash2 className="h-3.5 w-3.5" /></button>}
+            </div>
           </td>
         </tr>)}</tbody>
       </table>
@@ -179,10 +185,14 @@ export default function CourseStudents() {
     {promote && <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <form onSubmit={sendToSchool} className="w-full max-w-md rounded-xl bg-white p-4">
         <h2 className="font-bold text-gray-800">Enroll in the school</h2>
-        <p className="mt-1 text-xs text-gray-500">One click creates the family, phase 1 and phase 2 from the details already saved on this course student. Choose the school class.</p>
-        <select required value={promote.school_class_id} onChange={(e) => setPromote({ ...promote, school_class_id: e.target.value })} className="mt-3 w-full rounded-lg border px-2 py-1.5 text-sm">
-          <option value="">School class</option>
-          {schoolClasses.map((item) => <option key={item.id} value={item.id}>{item.class_name || item.name} {item.section || ""}</option>)}
+        <p className="mt-1 text-xs text-gray-500">One click creates the family, phase 1 and phase 2 from the details already saved on this course student. Choose the branch first, then the class in that branch.</p>
+        <select required value={promote.branch_id} onChange={(e) => setPromote({ ...promote, branch_id: e.target.value, school_class_id: "" })} className="mt-3 w-full rounded-lg border px-2 py-1.5 text-sm">
+          <option value="">Branch</option>
+          {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+        </select>
+        <select required disabled={!promote.branch_id} value={promote.school_class_id} onChange={(e) => setPromote({ ...promote, school_class_id: e.target.value })} className="mt-2 w-full rounded-lg border px-2 py-1.5 text-sm disabled:bg-gray-50">
+          <option value="">{promote.branch_id ? "School class" : "Select a branch first"}</option>
+          {schoolClasses.filter((item) => String(item.branch_id) === String(promote.branch_id)).map((item) => <option key={item.id} value={item.id}>{item.class_name || item.name} {item.section || ""}</option>)}
         </select>
         <div className="mt-3 flex justify-end gap-2">
           <button type="button" onClick={() => setPromote(null)} className="rounded-lg border px-3 py-1.5 text-xs">Cancel</button>

@@ -117,7 +117,7 @@ export default function ConversationList({ onNewChat }) {
           filtered.map((c) => {
             const isGroup = c.type === 'group';
             const other = c.counterpart;
-            const online = other ? isOnline(other.id) : false;
+            const online = other && !other.inactive ? isOnline(other.id) : false;
             const active = c.id === activeId;
             const mine = c.last_message && c.last_message.sender_id === me?.id;
             return (

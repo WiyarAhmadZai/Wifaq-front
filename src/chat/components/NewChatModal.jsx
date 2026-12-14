@@ -230,13 +230,13 @@ export default function NewChatModal({ onClose, onStarted }) {
                       onClick={() => (mode === 'group' ? toggleMember(u) : setPicked(u))}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 text-left ${on ? 'bg-teal-50' : 'hover:bg-gray-50'}`}
                     >
-                      <Avatar user={u} size={40} online={isOnline(u.id)} showDot linkable={false} />
+                      <Avatar user={u} size={40} online={!u.inactive && isOnline(u.id)} showDot linkable={false} />
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-gray-800 truncate">
                           {u.name}
                           {u.is_self && <span className="ms-1.5 text-xs font-normal text-teal-600">(You)</span>}
                         </div>
-                        <div className="text-xs text-gray-400">{u.is_self ? 'Message yourself' : roleLabel(u.role)}</div>
+                        <div className="text-xs text-gray-400">{u.inactive ? 'Inactive' : u.is_self ? 'Message yourself' : roleLabel(u.role)}</div>
                       </div>
                       {mode === 'group' && (
                         <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${on ? 'bg-teal-600 border-teal-600 text-white' : 'border-gray-300'}`}>

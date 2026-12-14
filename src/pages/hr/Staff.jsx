@@ -478,6 +478,7 @@ export default function Staff() {
                         <td className="px-4 py-3 text-center">
                           <span className={`px-2.5 py-1 text-[11px] font-semibold rounded-full capitalize ${
                             status === 'active' ? 'bg-teal-100 text-teal-700' :
+                            status === 'terminated' || status === 'inactive' || status === 'suspended' ? 'bg-red-100 text-red-700' :
                             'bg-gray-100 text-gray-500'
                           }`}>
                             {status}

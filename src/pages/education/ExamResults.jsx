@@ -31,7 +31,7 @@ function classGroupKey(schoolClass) {
   return `${schoolClass.grade_id || ""}:${schoolClass.class_name}`;
 }
 
-function ClassAndSection({ classes, classId, onChange }) {
+function ClassAndSection({ classes, classId, onChange, allowAll = false }) {
   const groups = useMemo(() => {
     const map = new Map();
     classes.forEach((schoolClass) => {
@@ -40,6 +40,7 @@ function ClassAndSection({ classes, classId, onChange }) {
     });
     return [...map.values()];
   }, [classes]);
+  const allSelected = classId === "all";
   const selected = classes.find((schoolClass) => String(schoolClass.id) === String(classId));
   const groupKey = selected ? classGroupKey(selected) : "";
   const groupClasses = classes.filter((schoolClass) => classGroupKey(schoolClass) === groupKey);
@@ -47,19 +48,24 @@ function ClassAndSection({ classes, classId, onChange }) {
   return (
     <div className="grid sm:grid-cols-2 gap-3">
       <label className="text-xs font-semibold text-gray-600">Class
-        <select value={groupKey} onChange={(event) => {
+        <select value={allSelected ? "all" : groupKey} onChange={(event) => {
           const nextKey = event.target.value;
+          if (nextKey === "all") {
+            onChange("all");
+            return;
+          }
           const firstSection = classes.find((schoolClass) => classGroupKey(schoolClass) === nextKey);
           onChange(firstSection ? String(firstSection.id) : "");
         }} className="mt-1 block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
           <option value="">Select class</option>
+          {allowAll && <option value="all">All classes</option>}
           {groups.map((group) => <option key={group.key} value={group.key}>{group.name}</option>)}
         </select>
       </label>
       <label className="text-xs font-semibold text-gray-600">Section
-        <select value={classId || ""} onChange={(event) => onChange(event.target.value)} className="mt-1 block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
-          <option value="">Select section</option>
-          {groupClasses.map((schoolClass) => <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.section || schoolClass.class_name}</option>)}
+        <select value={allSelected ? "" : (classId || "")} disabled={allSelected} onChange={(event) => onChange(event.target.value)} className="mt-1 block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm disabled:bg-gray-50">
+          <option value="">{allSelected ? "All sections" : "Select section"}</option>
+          {!allSelected && groupClasses.map((schoolClass) => <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.section || schoolClass.class_name}</option>)}
         </select>
       </label>
     </div>
@@ -597,7 +603,9 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
     setPrintStudentId(null);
     setPrintingAll(false);
     examReportCards(
-      { class_id: classId, academic_term_id: termId, exam_type: examType },
+      classId === "all"
+        ? { all_classes: 1, academic_term_id: termId, exam_type: examType }
+        : { class_id: classId, academic_term_id: termId, exam_type: examType },
       { signal: controller.signal },
     ).then((response) => {
       if (active) setReport({ ...response.data, request_key: requestKey });
@@ -617,10 +625,12 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   useEffect(() => {
     if (!viewStudentId || report?.request_key !== `${classId}:${termId}:${examType}`) return undefined;
     const current = (report?.students || []).find((student) => String(student.student_id) === String(viewStudentId));
+    const ownerClassId = current?.class?.id || classId;
+    if (!ownerClassId || ownerClassId === "all") return undefined;
     if (!current || current.detail) return undefined;
     const controller = new AbortController();
     examReportCards(
-      { class_id: classId, academic_term_id: termId, exam_type: examType, student_id: viewStudentId, detail: 1 },
+      { class_id: ownerClassId, academic_term_id: termId, exam_type: examType, student_id: viewStudentId, detail: 1 },
       { signal: controller.signal },
     ).then((response) => {
       const detailed = response.data?.students?.[0];
@@ -630,7 +640,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
         return {
           ...previous,
           students: previous.students.map((student) => (
-            String(student.student_id) === String(detailed.student_id) ? { ...detailed, detail: true } : student
+            String(student.student_id) === String(detailed.student_id) ? { ...detailed, class: student.class, detail: true } : student
           )),
         };
       });
@@ -648,14 +658,20 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   }, [meta, termId]);
 
   useEffect(() => {
-    if (!classesForYear.length) return;
+    if (classId === "all" || !classesForYear.length) return;
     if (!classesForYear.some((schoolClass) => String(schoolClass.id) === String(classId))) {
       setClassId(String(classesForYear[0].id));
     }
   }, [classesForYear, classId]);
 
   if (!meta && loading) return <Loading />;
+  const allClasses = classId === "all";
   const students = [...(report?.students || [])].sort((a, b) => {
+    if (allClasses) {
+      const classOrder = `${a.class?.grade?.name || ""} ${a.class?.class_name || ""} ${a.class?.section || ""}`
+        .localeCompare(`${b.class?.grade?.name || ""} ${b.class?.class_name || ""} ${b.class?.section || ""}`);
+      if (classOrder) return classOrder;
+    }
     const rankA = a.rank ?? 100000;
     const rankB = b.rank ?? 100000;
     if (rankA !== rankB) return rankA - rankB;
@@ -716,8 +732,14 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   async function downloadPdf(studentId = null) {
     setDownloading(true);
     setError("");
+    const student = studentId ? students.find((row) => row.student_id === studentId) : null;
+    const params = student
+      ? { class_id: student.class?.id || classId, academic_term_id: termId, exam_type: examType, student_id: studentId }
+      : allClasses
+        ? { all_classes: 1, academic_term_id: termId, exam_type: examType }
+        : { class_id: classId, academic_term_id: termId, exam_type: examType };
     try {
-      await downloadExamReportPdf({ class_id: classId, academic_term_id: termId, exam_type: examType, ...(studentId ? { student_id: studentId } : {}) }, documentType);
+      await downloadExamReportPdf(params, documentType);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "PDF could not be downloaded.");
     } finally {
@@ -732,7 +754,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
     </div>} />
     {error && <Banner kind="error" onClose={() => setError("")}>{error}</Banner>}
     <Card className="no-print mb-4 grid gap-3 sm:grid-cols-2">
-      <ClassAndSection classes={classesForYear} classId={classId} onChange={setClassId} />
+      <ClassAndSection classes={classesForYear} classId={classId} onChange={setClassId} allowAll />
       {termSelect(meta?.terms || [], termId, setTermId)}
       <div className="sm:col-span-2">
         <span className="text-xs font-semibold text-gray-600">Document</span>
@@ -745,10 +767,10 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
     {(loading || (classId && termId && !reportReady && !error)) && <LoadingRow />}
     {!loading && reportReady && students.length > 0 && <>
       <Card className="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm font-bold text-gray-800">{activeClass?.grade?.name} · {activeClass?.class_name} {activeClass?.section || ""}</div>
+        <div className="text-sm font-bold text-gray-800">{allClasses ? "All classes" : `${activeClass?.grade?.name || ""} · ${activeClass?.class_name || ""} ${activeClass?.section || ""}`}</div>
         <div className="text-xs text-gray-500">{students.length} students · {report?.academic_term?.name}</div>
       </Card>
-      {(students[0]?.subjects || []).length > 0 && <Card className="no-print mb-3">
+      {!allClasses && (students[0]?.subjects || []).length > 0 && <Card className="no-print mb-3">
         <button type="button" onClick={() => setOrderOpen((open) => !open)} className="flex w-full items-center justify-between text-left">
           <span className="text-sm font-bold text-gray-800">Subject order</span>
           <span className="text-xs font-semibold text-teal-700">{orderOpen ? "Hide" : "Set order"}</span>
@@ -775,9 +797,10 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       </Card>}
       <div className="no-print overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table className="w-full min-w-[720px]">
-          <thead><tr><th className={thCls}>Student</th><th className={`${thCls} text-right`}>Total</th><th className={`${thCls} text-right`}>Percent</th><th className={`${thCls} text-right`}>Rank</th><th className={`${thCls} text-right`}>Present</th><th className={`${thCls} text-right`}>Absent</th><th className={thCls}>Result</th><th className={thCls}>Actions</th></tr></thead>
+          <thead><tr><th className={thCls}>Student</th>{allClasses && <th className={thCls}>Class</th>}<th className={`${thCls} text-right`}>Total</th><th className={`${thCls} text-right`}>Percent</th><th className={`${thCls} text-right`}>Rank</th><th className={`${thCls} text-right`}>Present</th><th className={`${thCls} text-right`}>Absent</th><th className={thCls}>Result</th><th className={thCls}>Actions</th></tr></thead>
           <tbody>{students.map((student) => <tr key={student.student_id} className="border-b border-gray-100">
             <td className={tdCls}>{student.name}</td>
+            {allClasses && <td className={tdCls}>{student.class?.class_name} {student.class?.section || ""}</td>}
             <td className={`${tdCls} text-right tabular-nums`}>{formatResultNumber(student.total_score)} / {formatResultNumber(student.maximum_score)}</td>
             <td className={`${tdCls} text-right tabular-nums`}>{formatResultNumber(student.percentage)}%</td>
             <td className={`${tdCls} text-right`}>{student.rank ? formatResultNumber(student.rank) : "—"}</td>
@@ -801,7 +824,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
           <button type="button" onClick={() => setViewStudentId(null)}>Close</button>
         </div>}
         {documents.map((student) => <article className="report-card" key={student.student_id} dir="rtl" lang="fa-AF">
-          <DocumentView student={student} report={report} activeClass={activeClass} examType={examType} />
+          <DocumentView student={student} report={report} activeClass={student.class || activeClass} examType={examType} />
         </article>)}
       </section>, document.body)}
     </>}

@@ -144,7 +144,7 @@ export default function GroupInfoPanel({ conversation, onClose }) {
               const admin = u.role_in_group === 'admin';
               return (
                 <li key={u.id} className="flex items-center gap-2.5 py-1.5 group">
-                  <Avatar user={u} size={34} online={isOnline(u.id)} showDot />
+                  <Avatar user={u} size={34} online={!u.inactive && isOnline(u.id)} showDot />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm text-gray-800 truncate">
                       {u.name}{self && <span className="text-gray-400"> (you)</span>}
@@ -251,7 +251,7 @@ function AddMembersSheet({ conversation, onClose, onAdd }) {
           return (
             <button key={u.id} onClick={() => toggle(u.id)}
               className={`w-full flex items-center gap-3 px-4 py-2.5 text-left ${on ? 'bg-teal-50' : 'hover:bg-gray-50'}`}>
-              <Avatar user={u} size={36} online={isOnline(u.id)} showDot linkable={false} />
+              <Avatar user={u} size={36} online={!u.inactive && isOnline(u.id)} showDot linkable={false} />
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-medium text-gray-800 truncate">{u.name}</div>
                 <div className="text-xs text-gray-400">{roleLabel(u.role)}</div>

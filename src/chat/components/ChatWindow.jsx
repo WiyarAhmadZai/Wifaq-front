@@ -28,7 +28,7 @@ export default function ChatWindow({ onBack, controlsWidth = 1 }) {
 
   const isGroup = activeConversation?.type === 'group';
   const other = activeConversation?.counterpart;
-  const online = other ? isOnline(other.id) : false;
+  const online = other && !other.inactive ? isOnline(other.id) : false;
   const typingNames = Object.values(typingPeers || {});
 
   // Auto-scroll to newest on new messages (unless we just prepended older ones).
@@ -126,6 +126,8 @@ export default function ChatWindow({ onBack, controlsWidth = 1 }) {
               </span>
             ) : isGroup ? (
               <span><span>{activeConversation.member_count ?? (activeConversation.participants || []).length}</span> <span>members</span></span>
+            ) : other?.inactive ? (
+              <span>Inactive</span>
             ) : online ? (
               <span className="text-emerald-500">online</span>
             ) : (

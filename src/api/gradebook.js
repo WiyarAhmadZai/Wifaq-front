@@ -74,12 +74,26 @@ export const saveExamResultSettings = (data) => put(`${BASE}/exam-results/settin
 export const examReportCards = (params, config = {}) => get(`${BASE}/exam-results/report-cards`, { params, timeout: 60000, ...config });
 export const saveReportSubjectOrder = (data) => put(`${BASE}/exam-results/report-cards/subject-order`, data);
 export const downloadExamReportPdf = async (params, documentType = "result-sheet") => {
-  const response = await get(`${BASE}/exam-results/report-cards/pdf`, {
-    params: { ...params, document_type: documentType },
-    responseType: "blob",
-    timeout: 120000,
-    cache: false,
-  });
+  let response;
+  try {
+    response = await get(`${BASE}/exam-results/report-cards/pdf`, {
+      params: { ...params, document_type: documentType },
+      responseType: "blob",
+      timeout: 300000,
+      cache: false,
+    });
+  } catch (error) {
+    const data = error.response?.data;
+    if (data && typeof data.text === "function") {
+      const text = await data.text();
+      let message = "PDF could not be downloaded.";
+      try { message = JSON.parse(text).message || message; } catch { /* keep the fallback */ }
+      const wrapped = new Error(message);
+      wrapped.response = { data: { message } };
+      throw wrapped;
+    }
+    throw error;
+  }
   const type = response.data?.type || response.headers?.["content-type"] || "";
   if (String(type).includes("json")) {
     const text = await response.data.text();
@@ -92,7 +106,8 @@ export const downloadExamReportPdf = async (params, documentType = "result-sheet
   const url = URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${documentType}-${params.exam_type}-${params.class_id}.pdf`;
+  const scope = params.all_classes ? "all-classes" : params.class_id;
+  link.download = `${documentType}-${params.exam_type}-${scope}.pdf`;
   document.body.appendChild(link);
   link.click();
   link.remove();

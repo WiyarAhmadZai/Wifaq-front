@@ -738,8 +738,12 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       : allClasses
         ? { all_classes: 1, academic_term_id: termId, exam_type: examType }
         : { class_id: classId, academic_term_id: termId, exam_type: examType };
+    const classBit = `${student?.class?.class_name || activeClass?.class_name || ""} ${student?.class?.section || activeClass?.section || ""}`.trim();
+    const fallback = student
+      ? `${classBit ? `${classBit} - ` : ""}${student.name || "student"}.pdf`.replace(/[\\/:*?"<>|]/g, " ")
+      : `${documentType}-${examType}-${allClasses ? "all-classes" : classBit || "class"}.zip`.replace(/[\\/:*?"<>|]/g, " ");
     try {
-      await downloadExamReportPdf(params, documentType);
+      await downloadExamReportPdf(params, documentType, fallback);
     } catch (requestError) {
       setError(requestError.response?.data?.message || "PDF could not be downloaded.");
     } finally {

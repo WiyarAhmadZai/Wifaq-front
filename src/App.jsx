@@ -317,6 +317,7 @@ const PublicApplicationForm = lazy(() => import("./pages/recruitment/PublicAppli
 const PublicQuestionnaire = lazy(() => import("./pages/public/PublicQuestionnaire"));
 const PublicFeeExtension = lazy(() => import("./pages/public/PublicFeeExtension"));
 const PublicStudentRegistration = lazy(() => import("./pages/public/PublicStudentRegistration"));
+const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 const PublicStudentRegistrationAdmin = lazy(() => import("./pages/studentMangement/PublicStudentRegistrationAdmin"));
 const BookAppointment = lazy(() => import("./pages/hr/BookAppointment"));
 const CandidatePool = lazy(() => import("./pages/recruitment/CandidatePool"));
@@ -454,6 +455,9 @@ function App() {
                 submit for that child. */}
             <Route path="/fee-extension/:token" element={<Suspense fallback={<PageLoader />}><PublicFeeExtension /></Suspense>} />
             <Route path="/student-registration/:token" element={<Suspense fallback={<PageLoader />}><PublicStudentRegistration /></Suspense>} />
+
+            {/* Public privacy policy for the Wifaq Chat mobile app. No login. */}
+            <Route path="/privacy-policy" element={<Suspense fallback={<PageLoader />}><PrivacyPolicy /></Suspense>} />
 
             {/* One post on its own page — the link Share copies. Outside the
                 app shell: a public post opens for anyone, signed in or not. */}

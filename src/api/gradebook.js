@@ -73,7 +73,17 @@ export const saveExamResults = (data) => post(`${BASE}/exam-results/save`, data)
 export const saveExamResultSettings = (data) => put(`${BASE}/exam-results/settings`, data);
 export const examReportCards = (params, config = {}) => get(`${BASE}/exam-results/report-cards`, { params, timeout: 60000, ...config });
 export const saveReportSubjectOrder = (data) => put(`${BASE}/exam-results/report-cards/subject-order`, data);
-export const downloadExamReportPdf = async (params, documentType = "result-sheet") => {
+function downloadFilename(response, fallback) {
+  const header = response.headers?.["content-disposition"] || "";
+  const utf = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (utf) {
+    try { return decodeURIComponent(utf[1].trim().replace(/"/g, "")); } catch { /* use the fallback */ }
+  }
+  const plain = /filename="([^"]+)"/i.exec(header);
+  return plain?.[1] || fallback;
+}
+
+export const downloadExamReportPdf = async (params, documentType = "result-sheet", fallbackName = "") => {
   let response;
   try {
     response = await get(`${BASE}/exam-results/report-cards/pdf`, {
@@ -103,11 +113,13 @@ export const downloadExamReportPdf = async (params, documentType = "result-sheet
     error.response = { data: { message } };
     throw error;
   }
-  const url = URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+  const fallback = fallbackName || `${documentType}-${params.exam_type}-${params.all_classes ? "all-classes" : params.class_id}${params.student_id ? ".pdf" : ".zip"}`;
+  const filename = downloadFilename(response, fallback);
+  const isZip = filename.toLowerCase().endsWith(".zip") || String(type).includes("zip");
+  const url = URL.createObjectURL(new Blob([response.data], { type: isZip ? "application/zip" : "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;
-  const scope = params.all_classes ? "all-classes" : params.class_id;
-  link.download = `${documentType}-${params.exam_type}-${scope}.pdf`;
+  link.download = filename;
   document.body.appendChild(link);
   link.click();
   link.remove();

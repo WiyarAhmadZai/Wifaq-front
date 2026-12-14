@@ -19,6 +19,7 @@ const AdminRoles = lazy(() => import("./admin/pages/AdminRoles"));
 const AdminRoleShow = lazy(() => import("./admin/pages/AdminRoleShow"));
 const AdminPermissions = lazy(() => import("./admin/pages/AdminPermissions"));
 const AdminUsers = lazy(() => import("./admin/pages/AdminUsers"));
+const AccountDeletionRequests = lazy(() => import("./admin/pages/AccountDeletionRequests"));
 const AdminUserShow = lazy(() => import("./admin/pages/AdminUserShow"));
 const ActivityLogs = lazy(() => import("./admin/pages/ActivityLogs"));
 const Trash = lazy(() => import("./admin/pages/Trash"));
@@ -318,6 +319,7 @@ const PublicQuestionnaire = lazy(() => import("./pages/public/PublicQuestionnair
 const PublicFeeExtension = lazy(() => import("./pages/public/PublicFeeExtension"));
 const PublicStudentRegistration = lazy(() => import("./pages/public/PublicStudentRegistration"));
 const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
+const DeleteAccount = lazy(() => import("./pages/public/DeleteAccount"));
 const PublicStudentRegistrationAdmin = lazy(() => import("./pages/studentMangement/PublicStudentRegistrationAdmin"));
 const BookAppointment = lazy(() => import("./pages/hr/BookAppointment"));
 const CandidatePool = lazy(() => import("./pages/recruitment/CandidatePool"));
@@ -458,6 +460,8 @@ function App() {
 
             {/* Public privacy policy for the Wifaq Chat mobile app. No login. */}
             <Route path="/privacy-policy" element={<Suspense fallback={<PageLoader />}><PrivacyPolicy /></Suspense>} />
+            {/* Public account-deletion request for Wifaq Chat. No login. */}
+            <Route path="/delete-account" element={<Suspense fallback={<PageLoader />}><DeleteAccount /></Suspense>} />
 
             {/* One post on its own page — the link Share copies. Outside the
                 app shell: a public post opens for anyone, signed in or not. */}
@@ -930,6 +934,11 @@ function App() {
             <Route path="admin/users" element={
               <Protected permission="users.view">
                 <Suspense fallback={<PageLoader />}><AdminUsers /></Suspense>
+              </Protected>
+            } />
+            <Route path="admin/account-deletion-requests" element={
+              <Protected permission="users.view">
+                <Suspense fallback={<PageLoader />}><AccountDeletionRequests /></Suspense>
               </Protected>
             } />
             <Route path="admin/users/:id" element={

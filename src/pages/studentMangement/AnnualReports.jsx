@@ -410,7 +410,7 @@ export default function AnnualReports() {
   return (
     <div className="p-4 md:p-6">
       <div className="mb-4">
-        <h1 className="text-xl font-bold text-[#0A3A3E]">Annual Report</h1>
+        <h1 className="text-xl font-bold text-[#0A3A3E]">Student Annual Report</h1>
         <p className="text-sm text-[#5A7A7E]">One fixed report for each student, from the records already in the system. The list stays light. The full report loads when you open a name.</p>
       </div>
 
@@ -513,7 +513,7 @@ export default function AnnualReports() {
         </div>
       )}
 
-      <PrintSheet open={printing} onClose={() => setPrinting(false)} title="Annual Report" orientation="portrait">
+      <PrintSheet open={printing} onClose={() => setPrinting(false)} title="Student Annual Report" orientation="portrait">
         {report && <ReportBody report={report} included={included} />}
       </PrintSheet>
     </div>

@@ -413,28 +413,31 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
                 <th rowSpan={2}>مضمون</th>
                 <th colSpan={2}>چهارنیمه</th>
                 <th colSpan={2}>سالانه</th>
-                <th rowSpan={2}>مجموعه</th>
+                <th rowSpan={2} className="sum">مجموعه</th>
               </tr>
               <tr>
-                <th>نمره پوره</th><th>نمره اخذ شده</th>
-                <th>نمره پوره</th><th>نمره اخذ شده</th>
+                <th className="full">نمره پوره</th><th>نمره اخذ شده</th>
+                <th className="full">نمره پوره</th><th>نمره اخذ شده</th>
               </tr>
             </thead>
-            <tbody>{subjects.map((subject) => <tr key={subject.subject_id}>
-              <td><DocName>{subject.subject_name}</DocName></td>
-              <td><bdi dir="ltr" className="rs-ltr">40</bdi></td>
-              <td>{num(subject.chaharnima_score)}</td>
-              <td><bdi dir="ltr" className="rs-ltr">60</bdi></td>
-              <td>{num(subject.salana_score)}</td>
-              <td><b>{num(subject.total_score)}</b></td>
-            </tr>)}</tbody>
+            <tbody>{subjects.map((subject) => {
+              const failed = subject.total_score !== null && subject.total_score !== undefined && subject.total_score !== "" && Number(subject.total_score) < 40;
+              return <tr key={subject.subject_id}>
+                <td><DocName>{subject.subject_name}</DocName></td>
+                <td className="full"><bdi dir="ltr" className="rs-ltr">40</bdi></td>
+                <td>{num(subject.chaharnima_score)}</td>
+                <td className="full"><bdi dir="ltr" className="rs-ltr">60</bdi></td>
+                <td>{num(subject.salana_score)}</td>
+                <td className={failed ? "sum fail" : "sum"}><b>{num(subject.total_score)}</b></td>
+              </tr>;
+            })}</tbody>
             <tfoot><tr>
               <td>مجموعه</td>
-              <td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(subjects.length * 40)}</bdi></td>
+              <td className="full"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(subjects.length * 40)}</bdi></td>
               <td>{num(columnSum(subjects, "chaharnima_score"))}</td>
-              <td><bdi dir="ltr" className="rs-ltr">{formatResultNumber(subjects.length * 60)}</bdi></td>
+              <td className="full"><bdi dir="ltr" className="rs-ltr">{formatResultNumber(subjects.length * 60)}</bdi></td>
               <td>{num(columnSum(subjects, "salana_score"))}</td>
-              <td><b>{num(columnSum(subjects, "total_score"))}</b></td>
+              <td className="sum"><b>{num(columnSum(subjects, "total_score"))}</b></td>
             </tr></tfoot>
           </> : <>
             <thead><tr><th>مضمون</th><th>کار خانگی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.homework || 0)})</bdi></th><th>فعالیت صنفی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.performance || 0)})</bdi></th><th>تحریری <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.paper || 0)})</bdi></th><th>مجموع <bdi dir="ltr" className="rs-ltr">({formatResultNumber(subjectMax)})</bdi></th></tr></thead>
@@ -902,6 +905,11 @@ const REPORT_STYLES = `
   .rs-marks thead { height:1px; }
   .rs-marks th, .rs-marks td { border:.25mm solid #e4dcc8; }
   .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; text-align:center; vertical-align:middle; border-color:rgba(255,255,255,.35); }
+  .rs-marks th.full { color:#ff8a80; }
+  .rs-marks th.sum { color:#9be7b8; }
+  .rs-marks td.full { color:#c0392b; font-weight:700; }
+  .rs-marks td.sum { color:#1b7a43; font-weight:700; }
+  .rs-marks td.sum.fail { color:#c0392b; }
   .rs-marks thead th[rowspan] { vertical-align:bottom; }
   .rs-marks td { padding:1.7mm 2mm; text-align:center; }
   .rs-marks.rs-fit th { padding:.7mm 1.2mm; font-size:6pt; }

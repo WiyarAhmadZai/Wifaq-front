@@ -1517,7 +1517,7 @@ export default function Layout() {
   const studentsMenus = [
     { label: "Parents", path: "/student-management/parents", permission: "parents.view" },
     { label: "Student Information", path: "/student-management/students", permission: "students.view", alt: ["student-profiles.view"] },
-    { label: "Annual Report", path: "/student-management/annual-reports", permission: "annual-reports.view" },
+    { label: "Student Annual Report", path: "/student-management/annual-reports", permission: "annual-reports.view" },
     { label: "Student Registration", path: "/student-management/student-enrollments", permission: "student-enrollments.view" },
     { label: "Public Student Registration", path: "/student-management/public-registration", permission: "public-registration.view" },
     { label: "Enrolled Students", path: "/student-management/enrolled-students", permission: "enrolled-students.view" },
@@ -1599,6 +1599,7 @@ export default function Layout() {
     { label: "Roles", path: "/admin/roles", permission: "roles.view" },
     { label: "Permissions", path: "/admin/permissions", permission: "permissions.view" },
     { label: "Users & Access", path: "/admin/users", permission: "users.view" },
+    { label: "Account deletion requests", path: "/admin/account-deletion-requests", permission: "users.view" },
     { label: "Activity Log", path: "/admin/activity-logs", permission: "activity-logs.view" },
     { label: "Trash", path: "/admin/trash", permission: "trash.view" },
     // No `permission` → visible to super-admins only (matches the route guard).

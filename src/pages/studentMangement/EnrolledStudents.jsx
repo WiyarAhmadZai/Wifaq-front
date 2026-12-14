@@ -22,6 +22,7 @@ function CourseEnrollModal({ student, onClose }) {
   const [classes, setClasses] = useState([]);
   const [courseId, setCourseId] = useState("");
   const [classId, setClassId] = useState("");
+  const [discount, setDiscount] = useState("");
   const [error, setError] = useState("");
   useEffect(() => { listCourses().then((r) => setCourses(r.data?.data || [])); }, []);
   useEffect(() => {
@@ -32,7 +33,12 @@ function CourseEnrollModal({ student, onClose }) {
     event.preventDefault();
     setError("");
     try {
-      await enrollSchoolStudent({ course_id: courseId, course_class_id: classId, student_id: student.id });
+      const percent = discount === "" ? 0 : Number(discount);
+      if (percent !== 0 && (!Number.isFinite(percent) || percent < 1 || percent > 100)) {
+        setError("A discount must be from 1 to 100. Decimals are allowed.");
+        return;
+      }
+      await enrollSchoolStudent({ course_id: courseId, course_class_id: classId, student_id: student.id, discount_percent: percent });
       onClose();
     } catch (e) {
       setError(e.response?.data?.message || "Could not enroll this student.");
@@ -49,8 +55,18 @@ function CourseEnrollModal({ student, onClose }) {
       </select>
       <select required value={classId} onChange={(e) => setClassId(e.target.value)} className="mt-2 w-full rounded-lg border px-2 py-1.5 text-sm">
         <option value="">Class</option>
-        {classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        {classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.fee_amount != null ? ` — ${Number(item.fee_amount).toLocaleString()} AFN` : ""}</option>)}
       </select>
+      <label className="mt-2 block text-xs font-semibold text-gray-600">Discount %
+        <input type="number" min="1" max="100" step="0.01" placeholder="No discount" value={discount} onChange={(e) => setDiscount(e.target.value)} className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm" />
+      </label>
+      {classId && <p className="mt-2 text-xs text-teal-800">Amount due: {(() => {
+        const selected = classes.find((item) => String(item.id) === String(classId));
+        const list = Number(selected?.fee_amount || 0);
+        const percent = discount === "" ? 0 : Number(discount);
+        const due = Number.isFinite(percent) ? Math.round(list * (1 - percent / 100) * 100) / 100 : list;
+        return due.toLocaleString();
+      })()} AFN. This is a course fee, separate from the school fee.</p>}
       <div className="mt-3 flex justify-end gap-2">
         <button type="button" onClick={onClose} className="rounded-lg border px-3 py-1.5 text-xs">Cancel</button>
         <button className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white">Enroll</button>

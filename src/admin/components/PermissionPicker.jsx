@@ -28,6 +28,10 @@ const MODULE_LABELS = {
   "surah-memorization": "Surah Memorization",
   "science-projects": "Science Projects",
   "weekly-recognition": "Weekly Recognition",
+  "courses": "Courses",
+  "course-classes": "Course classes",
+  "course-students": "Course students",
+  "course-fees": "Course fees",
 };
 
 const SPECIAL_ACTIVITY_MODULES = [

@@ -30,16 +30,20 @@ export default function CourseFees() {
 
   return <div className="p-4 md:p-6">
     <h1 className="text-xl font-bold text-gray-800">Course fees</h1>
-    <p className="mb-4 text-xs text-gray-500">Every payment is deposited into the Course Fees account. It does not mix with school fees.</p>
+    <p className="mb-4 text-xs text-gray-500">Every payment is deposited into the Course Fees account. School fee invoices are not used.</p>
     {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
     <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="mb-3 rounded-lg border px-2 py-1.5 text-sm">
       <option value="">All courses</option>
       {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
     </select>
     {canCollect && <form onSubmit={collect} className="mb-4 grid gap-2 rounded-xl border bg-white p-3 sm:grid-cols-5">
-      <select required value={form.course_student_id} onChange={(e) => setForm({ ...form, course_student_id: e.target.value })} className="rounded-lg border px-2 py-1.5 text-sm sm:col-span-2">
+      <select required value={form.course_student_id} onChange={(e) => {
+        const student = students.find((row) => String(row.id) === e.target.value);
+        const balance = student ? Math.max(0, Number(student.fee_amount || 0) - Number(student.amount_paid || 0)) : 0;
+        setForm({ ...form, course_student_id: e.target.value, amount: student ? String(Math.round(balance * 100) / 100) : "" });
+      }} className="rounded-lg border px-2 py-1.5 text-sm sm:col-span-2">
         <option value="">Student</option>
-        {students.map((row) => <option key={row.id} value={row.id}>{row.first_name} {row.last_name} — {row.course?.name}</option>)}
+        {students.map((row) => <option key={row.id} value={row.id}>{row.first_name} {row.last_name} — {row.course?.name} — due {Number(row.fee_amount || 0).toLocaleString()}</option>)}
       </select>
       <input required type="number" min="0.01" step="0.01" placeholder="Amount" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="rounded-lg border px-2 py-1.5 text-sm" />
       <input required type="date" value={form.paid_on} onChange={(e) => setForm({ ...form, paid_on: e.target.value })} className="rounded-lg border px-2 py-1.5 text-sm" />

@@ -7,7 +7,18 @@ import {
   updateCourseStudent, deleteCourseStudent, promoteCourseStudent,
 } from "../../api/courses";
 
-const blank = { first_name: "", last_name: "", father_name: "", phone: "", gender: "", date_of_birth: "", address: "", course_id: "", course_class_id: "", fee_amount: "" };
+const blank = { first_name: "", last_name: "", father_name: "", phone: "", gender: "", date_of_birth: "", address: "", course_id: "", course_class_id: "", discount_percent: "" };
+
+function money(value) {
+  return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+
+function amountDue(listFee, discount) {
+  const list = Number(listFee || 0);
+  const percent = discount === "" || discount == null ? 0 : Number(discount);
+  if (!Number.isFinite(percent)) return list;
+  return Math.round(list * (1 - percent / 100) * 100) / 100;
+}
 
 export default function CourseStudents() {
   const { hasPermission } = useAuth();
@@ -33,9 +44,31 @@ export default function CourseStudents() {
   async function save(event) {
     event.preventDefault();
     setError("");
+    const discount = form.discount_percent === "" || form.discount_percent == null ? 0 : Number(form.discount_percent);
+    if (discount !== 0 && (!Number.isFinite(discount) || discount < 1 || discount > 100)) {
+      setError("A discount must be from 1 to 100. Decimals are allowed.");
+      return;
+    }
+    const selected = classes.find((item) => String(item.id) === String(form.course_class_id));
+    if (selected && (selected.fee_amount === null || selected.fee_amount === "")) {
+      setError("Set the fee on this class before registering a student.");
+      return;
+    }
+    const payload = {
+      course_id: form.course_id,
+      course_class_id: form.course_class_id,
+      first_name: form.first_name,
+      last_name: form.last_name || null,
+      father_name: form.father_name || null,
+      phone: form.phone || null,
+      gender: form.gender || null,
+      date_of_birth: form.date_of_birth || null,
+      address: form.address || null,
+      discount_percent: discount,
+    };
     try {
-      if (form.id) await updateCourseStudent(form.id, form);
-      else await registerCourseStudent(form);
+      if (form.id) await updateCourseStudent(form.id, payload);
+      else await registerCourseStudent(payload);
       setForm(null);
       load();
     } catch (e) {
@@ -59,7 +92,7 @@ export default function CourseStudents() {
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 className="text-xl font-bold text-gray-800">Course students</h1>
-        <p className="text-xs text-gray-500">These students stay on the course. They do not join a school class until you enroll them in the school.</p>
+        <p className="text-xs text-gray-500">Choose the course, then the class. The class fee is filled in automatically. A discount, if you give one, is from 1 to 100 and may include decimals. Course fees stay separate from school fees.</p>
       </div>
       {can("course-students.create") && <button type="button" onClick={() => setForm({ ...blank, course_id: courseId })} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white">Register student</button>}
     </div>
@@ -71,16 +104,18 @@ export default function CourseStudents() {
     <div className="overflow-x-auto rounded-xl border bg-white">
       <table className="w-full min-w-[760px] text-sm">
         <thead className="bg-gray-50 text-left text-[10px] uppercase text-gray-500"><tr>
-          <th className="px-3 py-2">Student</th><th>Course</th><th>Class</th><th>Fee</th><th>Paid</th><th>Actions</th>
+          <th className="px-3 py-2">Student</th><th>Course</th><th>Class</th><th>Class fee</th><th>Discount</th><th>Amount due</th><th>Paid</th><th>Actions</th>
         </tr></thead>
         <tbody>{rows.map((row) => <tr key={row.id} className="border-t">
           <td className="px-3 py-2"><b>{row.first_name} {row.last_name}</b><div className="text-[11px] text-gray-400">{row.father_name} {row.phone}</div></td>
           <td>{row.course?.name}</td>
           <td>{row.course_class?.name || "—"}</td>
-          <td>{Number(row.fee_amount || 0).toLocaleString()}</td>
-          <td>{Number(row.amount_paid || 0).toLocaleString()}</td>
+          <td>{money(row.list_fee ?? row.fee_amount)}</td>
+          <td>{Number(row.discount_percent || 0) > 0 ? `${Number(row.discount_percent)}%` : "—"}</td>
+          <td>{money(row.fee_amount)}</td>
+          <td>{money(row.amount_paid)}</td>
           <td className="whitespace-nowrap py-2">
-            {can("course-students.update") && <button type="button" className="text-xs text-teal-700" onClick={() => setForm(row)}>Edit</button>}
+            {can("course-students.update") && <button type="button" className="text-xs text-teal-700" onClick={() => setForm({ ...row, discount_percent: Number(row.discount_percent || 0) > 0 ? row.discount_percent : "" })}>Edit</button>}
             {can("course-students.promote") && !row.promoted_student_id && !row.student_id && <button type="button" className="ml-2 text-xs font-semibold text-indigo-700" onClick={async () => {
               if (!schoolClasses.length) {
                 const response = await get("/student-management/students/filter-options");
@@ -100,7 +135,7 @@ export default function CourseStudents() {
         <h2 className="mb-3 font-bold">{form.id ? "Edit course student" : "Register a new course student"}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-xs font-semibold text-gray-600">Course
-            <select required value={form.course_id || ""} onChange={(e) => setForm({ ...form, course_id: e.target.value, course_class_id: "" })} className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm">
+            <select required disabled={!!form.id} value={form.course_id || ""} onChange={(e) => setForm({ ...form, course_id: e.target.value, course_class_id: "" })} className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm disabled:bg-gray-50">
               <option value="">Select</option>
               {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
             </select>
@@ -120,6 +155,19 @@ export default function CourseStudents() {
               <option value="">Select</option><option value="male">Male</option><option value="female">Female</option>
             </select>
           </label>
+          <label className="text-xs font-semibold text-gray-600">Discount %
+            <input type="number" min="1" max="100" step="0.01" placeholder="No discount" value={form.discount_percent ?? ""} onChange={(e) => setForm({ ...form, discount_percent: e.target.value })} className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm" />
+          </label>
+          {(() => {
+            const selected = classes.find((item) => String(item.id) === String(form.course_class_id));
+            if (!selected) return <p className="text-xs text-gray-500 sm:col-span-2">Select a class. Its fee is applied automatically.</p>;
+            return <div className="rounded-lg bg-teal-50 px-3 py-2 text-xs text-teal-900 sm:col-span-2">
+              <div>Class fee: {money(selected.fee_amount)} AFN</div>
+              {(selected.subjects || []).length > 0 && <div className="mt-1">Subjects: {selected.subjects.map((subject) => subject.name).join("، ")}</div>}
+              <div className="mt-1 font-semibold">Amount due: {money(amountDue(selected.fee_amount, form.discount_percent))} AFN</div>
+              <div className="mt-1 text-teal-800">Leave the discount empty when there is none. A discount is from 1 to 100, and decimals are allowed. This amount is a course fee, not a school fee.</div>
+            </div>;
+          })()}
         </div>
         <div className="mt-3 flex justify-end gap-2">
           <button type="button" onClick={() => setForm(null)} className="rounded-lg border px-3 py-1.5 text-xs">Cancel</button>

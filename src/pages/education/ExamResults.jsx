@@ -806,7 +806,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
       </section>, document.body)}
     </>}
     {!loading && reportReady && !students.length && <Card><p className="py-8 text-center text-sm text-gray-500">No students or report data are available for this class and year.</p></Card>}
-    <style>{`@media print { @page { size: A4 ${activeDocument.orientation}; margin: ${activeDocument.key === "certificate" ? "0" : "5mm"}; } }`}</style>
+    <style>{`@media print { @page { size: A4 ${activeDocument.orientation}; margin: ${activeDocument.key === "shahadatnama" ? "5mm" : "0"}; } }`}</style>
     <style>{REPORT_STYLES}</style>
   </Page>;
 }
@@ -824,12 +824,12 @@ const REPORT_STYLES = `
   .screen-preview .report-card { width:fit-content; margin:0 auto 18px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
 
   /* اطلاعنامه — A4 portrait dashboard */
-  .rs-page { width:196mm; height:281mm; min-height:281mm; padding:3mm; background:#f7f3ea; font-size:8.2pt; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
+  .rs-page { position:relative; box-sizing:border-box; width:210mm; height:297mm; min-height:297mm; padding:3mm 3mm 36mm; background:#f7f3ea; font-size:8.2pt; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
   .rs-main { flex:1; min-height:0; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
-  .rs-bottom { flex:none; margin-top:auto; }
+  .rs-bottom { position:absolute; left:3mm; right:3mm; bottom:2mm; }
   .rs-ltr { direction:ltr; unicode-bidi:isolate; }
-  /* Never more than one A4 page when printed. */
-  @media print { .rs-page { height:277mm; overflow:hidden; break-inside:avoid; } }
+  /* One A4 sheet, edge to edge. The signature block is pinned to the bottom. */
+  @media print { .rs-page { width:210mm; height:297mm; min-height:297mm; max-height:297mm; margin:0; overflow:hidden; break-inside:avoid; page-break-inside:avoid; } }
   .rs-level { padding:.3mm 2mm; border-radius:2mm; font-weight:700; }
   .lvl-4 { background:#0f5f5b; color:#fff !important; } .lvl-3 { background:#3aa59a; color:#fff !important; }
   .lvl-2 { background:#e6f3f1; color:#0f5f5b !important; } .lvl-1 { background:#fbf3dc; color:#a07a14 !important; }
@@ -947,8 +947,7 @@ const REPORT_STYLES = `
     .screen-preview-toolbar, .no-print { display:none!important; }
     .report-card { display:block!important; width:auto!important; margin:0!important; box-shadow:none!important; break-after:page; page-break-after:always; break-inside:avoid; }
     .report-card:last-child { break-after:auto; page-break-after:auto; }
-    /* A hair under the printable area so browser rounding never spills onto a second sheet. */
-    .rs-page { width:200mm; height:286mm; min-height:0; overflow:hidden; display:flex; }
+    .rs-page { width:210mm; height:297mm; min-height:297mm; max-height:297mm; margin:0; padding:3mm 3mm 36mm; overflow:hidden; display:flex; }
     .sh-page { height:272mm; overflow:hidden; box-sizing:border-box; }
     .cert-page, .cert-bg, .rs-page, .rs-band, .sh-page { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .cert-page { height:209mm; overflow:hidden; }

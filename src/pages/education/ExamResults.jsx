@@ -333,8 +333,7 @@ const columnSum = (rows, key) => {
 };
 const passLabel = (passed) => (passed === null ? "ناتکمیل" : passed ? "کامیاب" : "ناکام");
 function DocName({ children }) {
-  const text = String(children ?? "");
-  return /[A-Za-z]/.test(text) ? <bdi dir="ltr" className="rs-ltr">{text}</bdi> : text;
+  return children;
 }
 
 function arcPath(cx, cy, r, from, to) {
@@ -381,7 +380,8 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
   const honours = student.honours || {};
   const percent = (value) => (value === null || value === undefined ? "—" : `${num(value)}%`);
 
-  const markClass = subjects.length > 11 ? "rs-marks rs-fit" : "rs-marks";
+  const fewSubjects = subjects.length > 0 && subjects.length <= 11;
+  const markClass = subjects.length > 11 ? "rs-marks rs-fit" : fewSubjects ? "rs-marks rs-roomy" : "rs-marks";
   return <div className="rs-page">
     <header className="rs-band">
       <img className="rs-logo rs-logo-moe" src="/moe-logo.png" alt="" />
@@ -404,7 +404,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
       <div className="rs-card rs-kpi"><small>حاضری</small>{attendance.rate === null ? <><b>—</b><span>حاضری ثبت نشده</span></> : <Ring value={attendance.rate} color="#2e8b57" />}</div>
     </section>
 
-    <section className="rs-row rs-marks-row">
+    <section className={`rs-row rs-marks-row${fewSubjects ? " rs-roomy" : ""}`}>
       <div className="rs-card"><h2 className="dark rs-center">نمرات مضامین</h2>
         <table className={markClass}>
           {isSalana ? <>
@@ -413,11 +413,11 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
                 <th rowSpan={2}>مضمون</th>
                 <th colSpan={2}>چهارنیمه</th>
                 <th colSpan={2}>سالانه</th>
-                <th rowSpan={2} className="sum">مجموعه</th>
+                <th rowSpan={2}>مجموعه</th>
               </tr>
               <tr>
-                <th className="full">نمره پوره</th><th>نمره اخذ شده</th>
-                <th className="full">نمره پوره</th><th>نمره اخذ شده</th>
+                <th>نمره پوره</th><th>نمره اخذ شده</th>
+                <th>نمره پوره</th><th>نمره اخذ شده</th>
               </tr>
             </thead>
             <tbody>{subjects.map((subject) => {
@@ -842,7 +842,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
 }
 
 const REPORT_STYLES = `
-  .report-card { color:#17302e; font-family:Vazirmatn,"Noto Naskh Arabic",Tahoma,serif; font-variant-numeric:lining-nums; font-feature-settings:"locl" 0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .report-card { color:#17302e; font-family:"Noto Naskh Arabic",Tahoma,serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .report-card * { box-sizing:border-box; }
   .report-print-area { display:none; }
   .report-print-area.screen-preview { display:block; position:fixed; z-index:70; inset:0; overflow:auto; padding:24px; background:rgba(19,47,45,.82); }
@@ -905,8 +905,6 @@ const REPORT_STYLES = `
   .rs-marks thead { height:1px; }
   .rs-marks th, .rs-marks td { border:.25mm solid #e4dcc8; }
   .rs-marks th { background:#10302e; color:#fff; font-size:6.6pt; padding:1.5mm 1.6mm; font-weight:600; text-align:center; vertical-align:middle; border-color:rgba(255,255,255,.35); }
-  .rs-marks th.full { color:#ff8a80; }
-  .rs-marks th.sum { color:#9be7b8; }
   .rs-marks td.full { color:#c0392b; font-weight:700; }
   .rs-marks td.sum { color:#1b7a43; font-weight:700; }
   .rs-marks td.sum.fail { color:#c0392b; }
@@ -914,12 +912,15 @@ const REPORT_STYLES = `
   .rs-marks td { padding:1.7mm 2mm; text-align:center; }
   .rs-marks.rs-fit th { padding:.7mm 1.2mm; font-size:6pt; }
   .rs-marks.rs-fit td { padding:.55mm 1.5mm; font-size:6.6pt; }
+  .rs-marks.rs-roomy td { padding:2.6mm 2mm; font-size:9pt; height:7.2mm; }
+  .rs-marks.rs-roomy th { padding:1.8mm 1.2mm; font-size:7.4pt; }
+  .rs-marks-row.rs-roomy .rs-attend th, .rs-marks-row.rs-roomy .rs-attend td { padding:2.8mm 2mm; font-size:9.5pt; }
   .rs-attend { width:100%; border-collapse:collapse; }
   .rs-attend th, .rs-attend td { padding:1.6mm 2mm; border:.25mm solid #e3dccb; }
   .rs-attend th { width:62%; text-align:right; font-weight:600; white-space:nowrap; background:#faf7f0; }
   .rs-attend td { width:38%; text-align:center; font-weight:700; color:#0f5f5b; direction:ltr; background:#fff; }
   .rs-marks thead th { text-align:center; }
-  .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:center; font-weight:700; }
+  .rs-marks thead th:first-child, .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:right; font-weight:600; }
   .rs-marks tbody tr:nth-child(even) td { background:#faf7f0; }
   .rs-marks tfoot td { background:#f4e9bf; font-weight:700; border-top:.4mm solid #d4a62d; }
   .rs-marks .grade { color:#0f6b64; font-weight:700; } .rs-marks .fail { color:#c9685e; font-weight:700; }

@@ -854,7 +854,7 @@ const REPORT_STYLES = `
   .screen-preview .report-card { width:fit-content; margin:0 auto 18px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
 
   /* اطلاعنامه — A4 portrait dashboard */
-  .rs-page { position:relative; box-sizing:border-box; width:210mm; height:297mm; min-height:297mm; padding:3mm 3mm 36mm; background:#f7f3ea; font-size:8.2pt; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
+  .rs-page { position:relative; box-sizing:border-box; width:210mm; height:297mm; min-height:297mm; padding:3mm 3mm 36mm; background:#f7f3ea; font-family:Vazirmatn,"Noto Naskh Arabic",Tahoma,sans-serif; font-variant-numeric:lining-nums; font-feature-settings:"locl" 0; font-size:8.2pt; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
   .rs-main { flex:1; min-height:0; display:flex; flex-direction:column; gap:1.6mm; overflow:hidden; }
   .rs-bottom { position:absolute; left:3mm; right:3mm; bottom:2mm; }
   .rs-ltr { direction:ltr; unicode-bidi:isolate; }

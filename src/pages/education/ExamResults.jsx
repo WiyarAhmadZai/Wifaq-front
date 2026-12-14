@@ -655,7 +655,12 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   }, [classesForYear, classId]);
 
   if (!meta && loading) return <Loading />;
-  const students = report?.students || [];
+  const students = [...(report?.students || [])].sort((a, b) => {
+    const rankA = a.rank ?? 100000;
+    const rankB = b.rank ?? 100000;
+    if (rankA !== rankB) return rankA - rankB;
+    return (Number(b.percentage) || 0) - (Number(a.percentage) || 0);
+  });
   const activeClass = classesForYear.find((schoolClass) => String(schoolClass.id) === String(classId))
     || (meta?.classes || []).find((schoolClass) => String(schoolClass.id) === String(classId));
   const reportReady = report?.request_key === `${classId}:${termId}:${examType}`;
@@ -824,7 +829,7 @@ const REPORT_STYLES = `
   .rs-bottom { flex:none; margin-top:auto; }
   .rs-ltr { direction:ltr; unicode-bidi:isolate; }
   /* Never more than one A4 page when printed. */
-  @media print { .rs-page { height:283mm; overflow:hidden; page-break-after:always; break-inside:avoid; } }
+  @media print { .rs-page { height:277mm; overflow:hidden; break-inside:avoid; } }
   .rs-level { padding:.3mm 2mm; border-radius:2mm; font-weight:700; }
   .lvl-4 { background:#0f5f5b; color:#fff !important; } .lvl-3 { background:#3aa59a; color:#fff !important; }
   .lvl-2 { background:#e6f3f1; color:#0f5f5b !important; } .lvl-1 { background:#fbf3dc; color:#a07a14 !important; }
@@ -944,7 +949,7 @@ const REPORT_STYLES = `
     .report-card:last-child { break-after:auto; page-break-after:auto; }
     /* A hair under the printable area so browser rounding never spills onto a second sheet. */
     .rs-page { width:200mm; height:286mm; min-height:0; overflow:hidden; display:flex; }
-    .sh-page { height:281mm; overflow:hidden; }
+    .sh-page { height:272mm; overflow:hidden; box-sizing:border-box; }
     .cert-page, .cert-bg, .rs-page, .rs-band, .sh-page { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .cert-page { height:209mm; overflow:hidden; }
   }

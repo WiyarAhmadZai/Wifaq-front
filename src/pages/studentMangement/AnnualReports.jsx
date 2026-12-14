@@ -105,8 +105,27 @@ function ReportBody({ report, included }) {
           <div>Last name: {s.last_name || ""}</div>
           <div>Student code: {s.code || ""} · Class: {s.class || ""}</div>
           <div>Date of birth: {s.date_of_birth || ""}{s.grade ? ` · ${s.grade}` : ""}{s.term ? ` · ${s.term}` : ""}</div>
+          <div>Format: {report.level_label || ""}</div>
         </div>
       </div>
+
+      {report.analysis && (
+        <table className="w-full text-xs border border-[#D0E0E0] mb-6">
+          <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr><th className="p-2 text-left">Item</th><th className="p-2 text-left">From the record</th></tr></thead>
+          <tbody>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Format</td><td className="p-2">{report.level_label}</td></tr>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Subjects with a mark</td><td className="p-2">{report.analysis.subjects}</td></tr>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Subjects passed</td><td className="p-2">{report.analysis.passed}</td></tr>
+            {report.analysis.strongest && <tr className="border-t border-[#D0E0E0]"><td className="p-2">Highest subject total</td><td className="p-2">{report.analysis.strongest} · {report.analysis.strongest_total}</td></tr>}
+            {report.analysis.weakest && <tr className="border-t border-[#D0E0E0]"><td className="p-2">Lowest subject total</td><td className="p-2">{report.analysis.weakest} · {report.analysis.weakest_total}</td></tr>}
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Observations</td><td className="p-2">{report.analysis.observations}{report.analysis.concerns ? ` · ${report.analysis.concerns} of concern` : ""}</td></tr>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Memorised items</td><td className="p-2">{report.analysis.memorized}</td></tr>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Best of the Week</td><td className="p-2">{report.analysis.awards}</td></tr>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Science projects</td><td className="p-2">{report.analysis.projects}</td></tr>
+            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Family answers</td><td className="p-2">{report.analysis.family_answers}</td></tr>
+          </tbody>
+        </table>
+      )}
 
       {show("overview") && (
       <Section n={++n} title="Overview">

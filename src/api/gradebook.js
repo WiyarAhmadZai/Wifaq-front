@@ -113,7 +113,7 @@ export const downloadExamReportPdf = async (params, documentType = "result-sheet
     error.response = { data: { message } };
     throw error;
   }
-  const fallback = fallbackName || `${documentType}-${params.exam_type}-${params.all_classes ? "all-classes" : params.class_id}${params.student_id ? ".pdf" : ".zip"}`;
+  const fallback = fallbackName || `${documentType}-${params.exam_type}-${params.all_classes ? "all-classes" : params.class_id}.pdf`;
   const filename = downloadFilename(response, fallback);
   const isZip = filename.toLowerCase().endsWith(".zip") || String(type).includes("zip");
   const url = URL.createObjectURL(new Blob([response.data], { type: isZip ? "application/zip" : "application/pdf" }));

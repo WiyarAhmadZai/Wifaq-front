@@ -744,7 +744,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
     const classBit = `${student?.class?.class_name || activeClass?.class_name || ""} ${student?.class?.section || activeClass?.section || ""}`.trim();
     const fallback = student
       ? `${classBit ? `${classBit} - ` : ""}${student.name || "student"}.pdf`.replace(/[\\/:*?"<>|]/g, " ")
-      : `${documentType}-${examType}-${allClasses ? "all-classes" : classBit || "class"}.zip`.replace(/[\\/:*?"<>|]/g, " ");
+      : `${documentType}-${examType}-${allClasses ? "all-classes" : classBit || "class"}.pdf`.replace(/[\\/:*?"<>|]/g, " ");
     try {
       await downloadExamReportPdf(params, documentType, fallback);
     } catch (requestError) {

@@ -920,7 +920,7 @@ const REPORT_STYLES = `
   .rs-attend th { width:62%; text-align:right; font-weight:600; white-space:nowrap; background:#faf7f0; }
   .rs-attend td { width:38%; text-align:center; font-weight:700; color:#0f5f5b; direction:ltr; background:#fff; }
   .rs-marks thead th { text-align:center; }
-  .rs-marks thead th:first-child, .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:right; font-weight:600; }
+  .rs-marks thead th:first-child, .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:center; vertical-align:middle; font-weight:600; }
   .rs-marks tbody tr:nth-child(even) td { background:#faf7f0; }
   .rs-marks tfoot td { background:#f4e9bf; font-weight:700; border-top:.4mm solid #d4a62d; }
   .rs-marks .grade { color:#0f6b64; font-weight:700; } .rs-marks .fail { color:#c9685e; font-weight:700; }

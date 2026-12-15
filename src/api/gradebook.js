@@ -71,7 +71,7 @@ export const examResultFormData = () => get(`${BASE}/exam-results/form-data`);
 export const examResultSheet = (params) => get(`${BASE}/exam-results/sheet`, { params });
 export const saveExamResults = (data) => post(`${BASE}/exam-results/save`, data);
 export const saveExamResultSettings = (data) => put(`${BASE}/exam-results/settings`, data);
-export const examReportCards = (params, config = {}) => get(`${BASE}/exam-results/report-cards`, { params, timeout: 60000, ...config });
+export const examReportCards = (params, config = {}) => get(`${BASE}/exam-results/report-cards`, { params, timeout: 60000, ...config, cache: false });
 export const saveReportSubjectOrder = (data) => put(`${BASE}/exam-results/report-cards/subject-order`, data);
 function downloadFilename(response, fallback) {
   const header = response.headers?.["content-disposition"] || "";
@@ -89,7 +89,7 @@ export const downloadExamReportPdf = async (params, documentType = "result-sheet
     response = await get(`${BASE}/exam-results/report-cards/pdf`, {
       params: { ...params, document_type: documentType },
       responseType: "blob",
-      timeout: 300000,
+      timeout: params.all_classes ? 0 : 300000,
       cache: false,
     });
   } catch (error) {

@@ -73,6 +73,10 @@ function SectionPicker({ included, onChange }) {
   );
 }
 
+function scriptDir(text) {
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(text || "")) ? "rtl" : "ltr";
+}
+
 function Section({ n, title, children }) {
   return (
     <section className="mb-8 break-inside-avoid">
@@ -312,11 +316,32 @@ function ReportBody({ report, included }) {
 
       {show("family") && (
       <Section n={++n} title="Family questionnaire">
-        <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل: the answers this family wrote for this student.</p>
-        {Object.keys(report.family?.rows || {}).length === 0 && <Empty>No family answers have been recorded yet.</Empty>}
-        {Object.entries(report.family?.rows || {}).map(([label, text]) => (
-          <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
-        ))}
+        <p className="mb-2 text-[#5A7A7E]">
+          <span dir="rtl">پرسشنامه فامیل</span>
+          <span dir="ltr"> · the answers this family wrote for this student.</span>
+        </p>
+        {Object.keys(report.family?.rows || {}).length === 0 ? <Empty>No family answers have been recorded yet.</Empty> : (
+          <table className="w-full text-sm border border-[#D0E0E0]" dir="rtl">
+            <thead className="bg-[#F4F8F8] text-[#0D5C63]">
+              <tr>
+                <th className="p-2 text-right w-[38%]" dir="rtl">پوښتنه</th>
+                <th className="p-2 text-right" dir="rtl">د والد ځواب</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(report.family?.rows || {}).map(([label, text]) => {
+                const questionDir = scriptDir(label);
+                const answerDir = scriptDir(text);
+                return (
+                  <tr key={label} className="border-t border-[#D0E0E0] align-top">
+                    <td dir={questionDir} className={`p-2 font-semibold ${questionDir === "rtl" ? "text-right" : "text-left"}`}>{label}</td>
+                    <td dir={answerDir} className={`p-2 whitespace-pre-wrap ${answerDir === "rtl" ? "text-right" : "text-left"}`}>{text}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </Section>
       )}
 

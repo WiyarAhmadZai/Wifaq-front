@@ -6,6 +6,7 @@ import {
   examResultSheet,
   saveExamResults,
   saveExamResultSettings,
+  downloadAllClassReports,
   examReportCards,
   downloadExamReportPdf,
   saveReportSubjectOrder,
@@ -387,7 +388,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
       <img className="rs-logo rs-logo-moe" src="/moe-logo.png" alt="" />
       <div className="rs-title">
         <b>شبکه تعلیمی و علمی وفاق</b>
-        <h1>اطلاعنامه پیشرفت تحصیلی</h1>
+        <h1>اطلاعنامه پیشرفت تعلیمی</h1>
         <small>سال تعلیمی <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi> · {isSalana ? "سالانه" : "نیمسال اول"}</small>
       </div>
       <img className="rs-logo" src="/wifaq-logo-clear.png" alt="" />
@@ -410,8 +411,8 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
           {isSalana ? <>
             <thead>
               <tr>
-                <th rowSpan={2}>مضمون</th>
-                <th colSpan={2}>چهارنیمه</th>
+                <th rowSpan={2} style={{ textAlign: "center", verticalAlign: "middle" }}>مضامین</th>
+                <th colSpan={2}>چهار و نیم‌ماهه</th>
                 <th colSpan={2}>سالانه</th>
                 <th rowSpan={2}>مجموعه</th>
               </tr>
@@ -440,7 +441,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
               <td className="sum"><b>{num(columnSum(subjects, "total_score"))}</b></td>
             </tr></tfoot>
           </> : <>
-            <thead><tr><th>مضمون</th><th>کار خانگی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.homework || 0)})</bdi></th><th>فعالیت صنفی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.performance || 0)})</bdi></th><th>تحریری <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.paper || 0)})</bdi></th><th>مجموع <bdi dir="ltr" className="rs-ltr">({formatResultNumber(subjectMax)})</bdi></th></tr></thead>
+            <thead><tr><th style={{ textAlign: "center" }}>مضامین</th><th>کار خانگی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.homework || 0)})</bdi></th><th>فعالیت صنفی <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.performance || 0)})</bdi></th><th>تحریری <bdi dir="ltr" className="rs-ltr">({formatResultNumber(components.paper || 0)})</bdi></th><th>مجموع <bdi dir="ltr" className="rs-ltr">({formatResultNumber(subjectMax)})</bdi></th></tr></thead>
             <tbody>{subjects.map((subject) => <tr key={subject.subject_id}><td><DocName>{subject.subject_name}</DocName></td><td>{num(subject.homework_score)}</td><td>{num(subject.performance_score)}</td><td>{num(subject.paper_score)}</td><td><b>{num(subject.total_score)}</b></td></tr>)}</tbody>
             <tfoot><tr>
               <td>مجموعه</td>
@@ -502,7 +503,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
       <div className="rs-card rs-comment"><b>امضای مدیر مکتب</b><span className="rs-signline">امضا</span></div>
       <div className="rs-card rs-comment rs-stamp"><b>تاپه</b><span className="rs-seal">محل مهر</span></div>
     </section>
-    <footer className="rs-foot"><span>اطلاعنامه پیشرفت تحصیلی · <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi></span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
+    <footer className="rs-foot"><span>اطلاعنامه پیشرفت تعلیمی · <bdi dir="ltr" className="rs-ltr">{toEnglishDigits(report.academic_term?.name)}</bdi></span><span dir="ltr">Wifaq Educational and Academic Network</span></footer>
     </div>
   </div>;
 }
@@ -534,7 +535,7 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
     <img className="sh-watermark" src="/wifaq-logo-clear.png" alt="" />
     <header className="sh-top">
       <img src="/wifaq-logo-clear.png" alt="Wifaq School" />
-      <div><b>شبکه تعلیمی و اکادمیک وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهارنیمه"} · سال تعلیمی {toEnglishDigits(report.academic_term?.name)}</p></div>
+      <div><b>شبکه تعلیمی و اکادمیک وفاق · مکتب وفاق</b><small>پیوند · علم · روح · زندگی</small><h1>شهادتنامه</h1><p>نتایج امتحان {isSalana ? "سالانه" : "چهار و نیم‌ماهه"} · سال تعلیمی {toEnglishDigits(report.academic_term?.name)}</p></div>
       {student.photo_url ? <img className="sh-photo" src={student.photo_url} alt="" /> : <span className="sh-photo">عکس<br />متعلم</span>}
     </header>
     <table className="sh-identity"><tbody>
@@ -543,7 +544,7 @@ function ShahadatnamaDoc({ student, report, activeClass, examType }) {
     </tbody></table>
     <table className="sh-marks">
       <thead><tr><th style={{ width: "8%" }}>شماره</th><th style={{ width: "26%" }}>مضامین</th>
-        {isSalana ? <><th>چهارنیمه <bdi dir="ltr" className="rs-ltr">(40)</bdi></th><th>سالانه <bdi dir="ltr" className="rs-ltr">(60)</bdi></th></> : <><th>کار خانگی <bdi dir="ltr" className="rs-ltr">({enInt(components.homework || 0)})</bdi></th><th>فعالیت صنفی <bdi dir="ltr" className="rs-ltr">({enInt(components.performance || 0)})</bdi></th><th>تحریری <bdi dir="ltr" className="rs-ltr">({enInt(components.paper || 0)})</bdi></th></>}
+        {isSalana ? <><th>چهار و نیم‌ماهه <bdi dir="ltr" className="rs-ltr">(40)</bdi></th><th>سالانه <bdi dir="ltr" className="rs-ltr">(60)</bdi></th></> : <><th>کار خانگی <bdi dir="ltr" className="rs-ltr">({enInt(components.homework || 0)})</bdi></th><th>فعالیت صنفی <bdi dir="ltr" className="rs-ltr">({enInt(components.performance || 0)})</bdi></th><th>تحریری <bdi dir="ltr" className="rs-ltr">({enInt(components.paper || 0)})</bdi></th></>}
         <th>مجموع <bdi dir="ltr" className="rs-ltr">({enInt(student.subjects[0]?.max_score ?? 0)})</bdi></th><th>درجه</th><th>نتیجه</th></tr></thead>
       <tbody>{student.subjects.map((subject, index) => <tr key={subject.subject_id}><td>{enInt(index + 1)}</td><td><DocName>{subject.subject_name}</DocName></td>
         {isSalana ? <><td>{enNum(subject.chaharnima_score)}</td><td>{enNum(subject.salana_score)}</td></> : <><td>{enNum(subject.homework_score)}</td><td>{enNum(subject.performance_score)}</td><td>{enNum(subject.paper_score)}</td></>}
@@ -577,6 +578,7 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState("");
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderBusy, setOrderBusy] = useState(false);
   const [documentType, setDocumentType] = useState("result-sheet");
@@ -734,30 +736,49 @@ export function ReportCardsPage({ examType = "chaharnima" }) {
 
   async function downloadPdf(studentId = null) {
     setDownloading(true);
+    setDownloadProgress("");
     setError("");
     const student = studentId ? students.find((row) => row.student_id === studentId) : null;
-    const params = student
-      ? { class_id: student.class?.id || classId, academic_term_id: termId, exam_type: examType, student_id: studentId }
-      : allClasses
-        ? { all_classes: 1, academic_term_id: termId, exam_type: examType }
-        : { class_id: classId, academic_term_id: termId, exam_type: examType };
-    const classBit = `${student?.class?.class_name || activeClass?.class_name || ""} ${student?.class?.section || activeClass?.section || ""}`.trim();
-    const fallback = student
-      ? `${classBit ? `${classBit} - ` : ""}${student.name || "student"}.pdf`.replace(/[\\/:*?"<>|]/g, " ")
-      : `${documentType}-${examType}-${allClasses ? "all-classes" : classBit || "class"}.pdf`.replace(/[\\/:*?"<>|]/g, " ");
     try {
+      if (!student && allClasses) {
+        const classes = [];
+        const seen = new Set();
+        students.forEach((row) => {
+          const id = row.class?.id;
+          if (!id || seen.has(id)) return;
+          seen.add(id);
+          const label = `${row.class?.class_name || ""} ${row.class?.section || ""}`.trim();
+          classes.push({ id, label: label || `class-${id}` });
+        });
+        await downloadAllClassReports({
+          classes,
+          academicTermId: termId,
+          examType,
+          documentType,
+          onProgress: setDownloadProgress,
+        });
+        return;
+      }
+      const params = student
+        ? { class_id: student.class?.id || classId, academic_term_id: termId, exam_type: examType, student_id: studentId }
+        : { class_id: classId, academic_term_id: termId, exam_type: examType };
+      const classBit = `${student?.class?.class_name || activeClass?.class_name || ""} ${student?.class?.section || activeClass?.section || ""}`.trim();
+      const fallback = student
+        ? `${classBit ? `${classBit} - ` : ""}${student.name || "student"}.pdf`.replace(/[\\/:*?"<>|]/g, " ")
+        : `${documentType}-${examType}-${classBit || "class"}.pdf`.replace(/[\\/:*?"<>|]/g, " ");
       await downloadExamReportPdf(params, documentType, fallback);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "PDF could not be downloaded.");
+      setError(requestError.response?.data?.message || requestError.message || "PDF could not be downloaded.");
     } finally {
       setDownloading(false);
+      setDownloadProgress("");
     }
   }
 
   return <Page>
     <Header title={exam.label.replace("Marks", "Report Card")} subtitle="Result sheets, certificates and shahadatnama · print or download as PDF" actions={<div className="no-print flex flex-wrap gap-2">
       <Btn tone="outline" onClick={() => printDocument()} disabled={!students.length || orderBusy}><FiPrinter aria-hidden /> Print all</Btn>
-      <Btn onClick={() => downloadPdf()} disabled={!students.length || downloading || orderBusy}><FiDownload aria-hidden /> {downloading ? "Downloading…" : "Download PDF"}</Btn>
+      <Btn onClick={() => downloadPdf()} disabled={!students.length || downloading || orderBusy}><FiDownload aria-hidden /> {downloading ? (downloadProgress || "Downloading…") : "Download PDF"}</Btn>
     </div>} />
     {error && <Banner kind="error" onClose={() => setError("")}>{error}</Banner>}
     <Card className="no-print mb-4 grid gap-3 sm:grid-cols-2">
@@ -908,7 +929,7 @@ const REPORT_STYLES = `
   .rs-marks td.full { color:#c0392b; font-weight:700; }
   .rs-marks td.sum { color:#1b7a43; font-weight:700; }
   .rs-marks td.sum.fail { color:#c0392b; }
-  .rs-marks thead th[rowspan] { vertical-align:bottom; }
+  .rs-marks thead th[rowspan] { vertical-align:middle; text-align:center; }
   .rs-marks td { padding:1.7mm 2mm; text-align:center; }
   .rs-marks.rs-fit th { padding:.7mm 1.2mm; font-size:6pt; }
   .rs-marks.rs-fit td { padding:.55mm 1.5mm; font-size:6.6pt; }
@@ -920,7 +941,7 @@ const REPORT_STYLES = `
   .rs-attend th { width:62%; text-align:right; font-weight:600; white-space:nowrap; background:#faf7f0; }
   .rs-attend td { width:38%; text-align:center; font-weight:700; color:#0f5f5b; direction:ltr; background:#fff; }
   .rs-marks thead th { text-align:center; }
-  .rs-marks thead th:first-child, .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:center; vertical-align:middle; font-weight:600; }
+  .rs-marks thead th:first-child, .rs-marks tbody td:first-child, .rs-marks tfoot td:first-child { text-align:center !important; vertical-align:middle; font-weight:600; }
   .rs-marks tbody tr:nth-child(even) td { background:#faf7f0; }
   .rs-marks tfoot td { background:#f4e9bf; font-weight:700; border-top:.4mm solid #d4a62d; }
   .rs-marks .grade { color:#0f6b64; font-weight:700; } .rs-marks .fail { color:#c9685e; font-weight:700; }

@@ -135,6 +135,173 @@ export const downloadExamReportPdf = async (params, documentType = "result-sheet
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1) {
+    c ^= bytes[i];
+    for (let bit = 0; bit < 8; bit += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (~c) >>> 0;
+}
+
+function buildZip(files) {
+  const encoder = new TextEncoder();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  files.forEach((file) => {
+    const name = encoder.encode(String(file.name || "sheet.pdf").replace(/\\/g, "/"));
+    const data = file.data;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length);
+    const view = new DataView(local.buffer);
+    view.setUint32(0, 0x04034b50, true);
+    view.setUint16(4, 20, true);
+    view.setUint32(14, crc, true);
+    view.setUint32(18, data.length, true);
+    view.setUint32(22, data.length, true);
+    view.setUint16(26, name.length, true);
+    local.set(name, 30);
+    parts.push(local, data);
+    const cen = new Uint8Array(46 + name.length);
+    const cenView = new DataView(cen.buffer);
+    cenView.setUint32(0, 0x02014b50, true);
+    cenView.setUint16(4, 20, true);
+    cenView.setUint16(6, 20, true);
+    cenView.setUint32(16, crc, true);
+    cenView.setUint32(20, data.length, true);
+    cenView.setUint32(24, data.length, true);
+    cenView.setUint16(28, name.length, true);
+    cenView.setUint32(42, offset, true);
+    cen.set(name, 46);
+    central.push(cen);
+    offset += local.length + data.length;
+  });
+  const centralStart = offset;
+  const centralSize = central.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, centralStart, true);
+  return new Blob([...parts, ...central, end], { type: "application/zip" });
+}
+
+async function unzipStored(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  const files = [];
+  let offset = 0;
+  while (offset + 30 <= bytes.length && view.getUint32(offset, true) === 0x04034b50) {
+    const flags = view.getUint16(offset + 6, true);
+    const method = view.getUint16(offset + 8, true);
+    let size = view.getUint32(offset + 18, true);
+    const nameLen = view.getUint16(offset + 26, true);
+    const extraLen = view.getUint16(offset + 28, true);
+    const nameStart = offset + 30;
+    const name = new TextDecoder().decode(bytes.subarray(nameStart, nameStart + nameLen));
+    const dataStart = nameStart + nameLen + extraLen;
+    if ((flags & 8) && size === 0) {
+      const next = bytes.subarray(dataStart).findIndex((_, index, list) => index + 3 < list.length && list[index] === 0x50 && list[index + 1] === 0x4b);
+      size = next >= 0 ? next : bytes.length - dataStart;
+    }
+    const compressed = bytes.subarray(dataStart, dataStart + size);
+    let data = compressed;
+    if (method === 8 && typeof DecompressionStream !== "undefined") {
+      data = new Uint8Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    } else if (method !== 0) {
+      throw new Error("This class file could not be unpacked.");
+    }
+    if (name && !name.endsWith("/")) files.push({ name: name.split("/").pop(), data });
+    offset = dataStart + size;
+  }
+  return files;
+}
+
+async function fetchReportFile(params) {
+  let response;
+  try {
+    response = await get(`${BASE}/exam-results/report-cards/pdf`, {
+      params,
+      responseType: "blob",
+      timeout: 180000,
+      cache: false,
+    });
+  } catch (error) {
+    const data = error.response?.data;
+    if (data && typeof data.text === "function") {
+      const text = await data.text();
+      let message = "PDF could not be downloaded.";
+      try { message = JSON.parse(text).message || message; } catch { /* keep the fallback */ }
+      const wrapped = new Error(message);
+      wrapped.response = { data: { message } };
+      throw wrapped;
+    }
+    throw error;
+  }
+  const buffer = await response.data.arrayBuffer();
+  const head = new Uint8Array(buffer.slice(0, 5));
+  const isZip = head[0] === 0x50 && head[1] === 0x4b;
+  const isPdf = head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46;
+  if (!isZip && !isPdf) {
+    const error = new Error("PDF could not be downloaded.");
+    error.response = { data: { message: error.message } };
+    throw error;
+  }
+  return { buffer, isZip };
+}
+
+/** One class at a time, then one zip with a folder for every class. */
+export async function downloadAllClassReports({ classes, academicTermId, examType, documentType = "result-sheet", onProgress }) {
+  const files = [];
+  const used = new Set();
+  for (let index = 0; index < classes.length; index += 1) {
+    const item = classes[index];
+    if (onProgress) onProgress(`${index + 1} / ${classes.length}`);
+    const { buffer, isZip } = await fetchReportFile({
+      class_id: item.id,
+      academic_term_id: academicTermId,
+      exam_type: examType,
+      document_type: documentType,
+      bundle: "class",
+    });
+    let folder = String(item.label || `class-${item.id}`).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() || `class-${item.id}`;
+    const base = folder;
+    let n = 2;
+    while (used.has(folder)) {
+      folder = `${base} (${n})`;
+      n += 1;
+    }
+    used.add(folder);
+    if (isZip) {
+      const inner = await unzipStored(buffer);
+      inner.forEach((file) => files.push({ name: `${folder}/${file.name}`, data: file.data }));
+    } else {
+      files.push({ name: `${folder}/${folder}.pdf`, data: new Uint8Array(buffer) });
+    }
+  }
+  if (!files.length) {
+    const error = new Error("PDF could not be downloaded.");
+    error.response = { data: { message: error.message } };
+    throw error;
+  }
+  const type = examType === "chaharnima" ? "chaharnima" : "salana";
+  saveBlob(buildZip(files), `${documentType}-${type}-all-classes.zip`);
+}
+
 // ── Promotion ───────────────────────────────────────────────────────────
 export const promotionBoard = (params) => get(`${BASE}/promotion/board`, { params });
 export const confirmPromotion = (data) => post(`${BASE}/promotion/confirm`, data);

@@ -477,7 +477,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
               ? (a.score === null || a.score === undefined ? "—" : <bdi dir="ltr" className="rs-ltr">{num(a.score)}/{formatResultNumber(a.max_score)} · {num(a.percentage)}%</bdi>)
               : a.key === "weekly"
                 ? (a.won || a.count > 0
-                  ? <><span className="rs-level lvl-3">برنده</span> <bdi dir="ltr" className="rs-ltr">{formatResultNumber(a.count)}</bdi></>
+                  ? <><span className="rs-level lvl-3">برتر</span> <bdi dir="ltr" className="rs-ltr">{formatResultNumber(a.count)}</bdi></>
                   : <span className={a.level ? `rs-level ${LEVEL_TONE[a.level]}` : "muted"}>{a.level || "—"}</span>)
                 : <span className={a.level ? `rs-level ${LEVEL_TONE[a.level]}` : "muted"}>{a.level || "—"}</span>}
             {a.key === "weekly" && a.winner_percentage !== null && a.winner_percentage !== undefined && (

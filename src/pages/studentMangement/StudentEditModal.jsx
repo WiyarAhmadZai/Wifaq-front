@@ -98,15 +98,16 @@ const StudentAvatar = ({ student, size = "md" }) => {
   );
 };
 
-export default function StudentEditModal({ studentId, onClose, onSaved }) {
-  const [loading, setLoading] = useState(true);
+export default function StudentEditModal({ studentId, seed = null, onClose, onSaved }) {
+  const seeded = seed && String(seed.id) === String(studentId) ? seed : null;
+  const [loading, setLoading] = useState(!seeded);
   const [loadError, setLoadError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState("student");
-  const [student, setStudent] = useState({});
-  const [family, setFamily] = useState(null);
-  const [familyId, setFamilyId] = useState(null);
+  const [student, setStudent] = useState(seeded || {});
+  const [family, setFamily] = useState(seeded?.family || null);
+  const [familyId, setFamilyId] = useState(seeded?.family?.id || seeded?.family_id || null);
   const [classes, setClasses] = useState([]);
   const [grades, setGrades] = useState([]);
   const [employeeParents, setEmployeeParents] = useState([]);
@@ -130,8 +131,11 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
   const onCloseRef = useRef(onClose);
   const onSavedRef = useRef(onSaved);
   // The records as they came from the server — the diff baseline for saving.
-  const initialStudent = useRef({});
-  const initialFamily = useRef({});
+  const initialStudent = useRef(seeded || {});
+  const initialFamily = useRef(seeded?.family || {});
+  const dirty = useRef(false);
+  const loadAbort = useRef(null);
+  const loadDone = useRef(Promise.resolve());
   useEffect(() => { onCloseRef.current = onClose; onSavedRef.current = onSaved; });
   const close = useCallback(() => onCloseRef.current?.(), []);
 
@@ -140,15 +144,21 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
   // refreshed in the background. Staff and routes wait until those tabs open.
   useEffect(() => {
     let alive = true;
-    setLoading(true);
+    loadAbort.current?.abort();
+    const controller = new AbortController();
+    loadAbort.current = controller;
+    if (!seeded) setLoading(true);
     setLoadError(null);
     setEmployeeParents([]);
     setRoutes([]);
     (async () => {
       try {
-        const sRes = await get(`/student-management/students/show/${studentId}`, { cache: false, params: { for: "edit" } });
+        const pending = get(`/student-management/students/show/${studentId}`, { cache: false, timeout: 60000, signal: controller.signal, params: { for: "edit" } });
+        loadDone.current = pending.then(() => {}, () => {});
+        const sRes = await pending;
         if (!alive) return;
         const data = sRes.data?.data || sRes.data || {};
+        if (dirty.current) return;
         if (!data.grade_id && data.school_class?.grade_id) {
           data.grade_id = data.school_class.grade_id;
         }
@@ -186,9 +196,10 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
           if (listClasses.length) setClasses(listClasses);
         } catch { /* the student's own class and grade are already shown */ }
       } catch (e) {
-        if (!alive) return;
-        // Keep the modal open and offer a retry — silently closing on a hiccup
-        // looked to the user like the page had reloaded itself.
+        if (!alive || e?.code === "ERR_CANCELED" || e?.name === "CanceledError") return;
+        // The roster row is already on screen. A slow full-record read must
+        // not replace that form with an error.
+        if (seeded) return;
         setLoadError(e.response?.data?.message || e.message || "Failed to load student data");
       } finally {
         if (alive) setLoading(false);
@@ -233,7 +244,7 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
       .catch(() => setVehicles([]));
   }, [tab, student.transport_route_id]);
 
-  const setS = (key, value) => setStudent((prev) => ({ ...prev, [key]: value }));
+  const setS = (key, value) => { dirty.current = true; setStudent((prev) => ({ ...prev, [key]: value })); };
 
   const handleProfileImageUpload = async (e) => {
     const file = e.target.files[0];
@@ -308,7 +319,7 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
     student.grade_id, student.school_class_id, student.special_status,
     student.employee_parent_staff_id, student.discount_percent, student.child_order_in_family,
   ]);
-  const setF = (key, value) => setFamily((prev) => ({ ...(prev || {}), [key]: value }));
+  const setF = (key, value) => { dirty.current = true; setFamily((prev) => ({ ...(prev || {}), [key]: value })); };
 
   /* ── Fee ↔ discount two-way binding ─────────────────────────────────────
    * The admin can drive the monthly fee from either end: type a discount
@@ -429,29 +440,29 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
   };
 
   const save = async () => {
+    loadAbort.current?.abort();
     setSaving(true);
     try {
+      await loadDone.current;
       const studentChanges = buildPayload(student, STUDENT_FIELDS, initialStudent.current);
       const familyChanges = familyId && family
         ? buildPayload(family, FAMILY_FIELDS, initialFamily.current)
         : {};
-
-      const res = await put(`/student-management/students/update/${studentId}`, studentChanges);
-      if (Object.keys(familyChanges).length > 0) {
-        await put(`/student-management/families/update/${familyId}`, familyChanges);
+      if (!Object.keys(studentChanges).length && !Object.keys(familyChanges).length) {
+        close();
+        return;
       }
-      // Adopt the saved record straight from the response (server-recalculated
-      // fees included) so the values on screen are the ones now in the
-      // database — and so are the ones shown the next time this opens.
-      const saved = res.data?.data;
-      if (saved) {
-        setStudent((prev) => ({ ...prev, ...saved }));
-        initialStudent.current = { ...initialStudent.current, ...saved };
-        if (saved.family) {
-          setFamily(saved.family);
-          initialFamily.current = saved.family;
-        } else if (family) {
-          initialFamily.current = { ...initialFamily.current, ...family };
+
+      if (Object.keys(familyChanges).length) {
+        await put(`/student-management/families/update/${familyId}`, familyChanges, { timeout: 90000 });
+        initialFamily.current = { ...initialFamily.current, ...family };
+      }
+      if (Object.keys(studentChanges).length) {
+        const res = await put(`/student-management/students/update/${studentId}`, studentChanges, { timeout: 90000 });
+        const saved = res.data?.data;
+        if (saved) {
+          setStudent((prev) => ({ ...prev, ...saved }));
+          initialStudent.current = { ...initialStudent.current, ...saved };
         }
       }
       Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Student updated", timer: 1800, showConfirmButton: false });
@@ -459,8 +470,14 @@ export default function StudentEditModal({ studentId, onClose, onSaved }) {
       close();
     } catch (e) {
       const errors = e.response?.data?.errors;
-      const first = errors ? Object.values(errors)[0]?.[0] : null;
-      Swal.fire("Error", first || e.response?.data?.message || "Failed to save changes", "error");
+      const first = errors && typeof errors === "object" ? Object.values(errors)[0]?.[0] : null;
+      const serverMessage = typeof e.response?.data?.message === "string" ? e.response.data.message : null;
+      const timedOut = e.code === "ECONNABORTED";
+      Swal.fire(
+        "Error",
+        first || serverMessage || (timedOut ? "The server took too long to save. Try once more." : null) || e.message || "Failed to save changes",
+        "error",
+      );
     } finally {
       setSaving(false);
     }

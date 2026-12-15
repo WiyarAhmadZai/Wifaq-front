@@ -359,11 +359,12 @@ function StarGlyph({ filled }) {
     <polygon points="8,1.2 10.1,5.8 15.2,6.2 11.3,9.5 12.5,14.4 8,11.8 3.5,14.4 4.7,9.5 0.8,6.2 5.9,5.8" fill={filled ? "#d4a62d" : "#e2dccb"} />
   </svg>;
 }
-function Stars({ score, positive }) {
+function Stars({ score, positive, count }) {
   const filled = score === null || score === undefined ? 0 : Math.max(0, Math.min(5, Math.round(Number(score) / 2)));
   return <span className="rs-stars" dir="ltr" aria-label={`${filled}/5`}>
     {[0, 1, 2, 3, 4].map((index) => <StarGlyph key={index} filled={index < filled} />)}
     {positive !== null && positive !== undefined && <small className="rs-pos">{formatResultNumber(positive)}%</small>}
+    {count > 0 && <small className="rs-pos">{formatResultNumber(count)}</small>}
   </span>;
 }
 
@@ -468,7 +469,7 @@ function ResultSheetDoc({ student, report, activeClass, examType }) {
 
     <section className="rs-row rs-thirds">
       <div className="rs-card"><h2 className="green">ارزیابی چهاربعدی</h2><dl className="rs-list">
-        {[["intellectual", "آموزشی"], ["character", "اخلاقی"], ["social", "اجتماعی"], ["practical", "عملی"]].map(([key, label]) => <div key={key}><dt className="green-text">{label}</dt><dd><Stars score={student.four_d?.[key]} positive={student.four_d_positive?.[key]} /></dd></div>)}
+        {[["intellectual", "آموزشی"], ["character", "اخلاقی"], ["social", "اجتماعی"], ["practical", "عملی"]].map(([key, label]) => <div key={key}><dt className="green-text">{label}</dt><dd><Stars score={student.four_d?.[key]} positive={student.four_d_positive?.[key]} count={student.four_d_count?.[key]} /></dd></div>)}
       </dl></div>
       <div className="rs-card"><h2 className="gold">فعالیت‌های ویژه مکتب</h2><dl className="rs-list">
         {(student.activities || []).map((a) => <div key={a.key}>

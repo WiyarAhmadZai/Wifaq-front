@@ -126,6 +126,11 @@ export default function CrudPage({
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  // Only the newest list request may paint or raise an error. A search fires
+  // a second request while the first is still out; when that first one then
+  // times out it was wiping the table and popping "Cannot connect to server".
+  const listRequest = useRef(0);
+  const listAbort = useRef(null);
   // Local mirror of the search box so typing stays responsive; debounced into
   // the URL below, and re-synced from it when Back changes the URL under us.
   const [searchQuery, setSearchQuery] = useState(urlSearch);
@@ -139,6 +144,10 @@ export default function CrudPage({
   const [savingStatus, setSavingStatus] = useState(false);
 
   const fetchItems = useCallback(async (page = 1, search = "") => {
+    const mine = ++listRequest.current;
+    listAbort.current?.abort();
+    const controller = new AbortController();
+    listAbort.current = controller;
     const params = new URLSearchParams();
     params.append("page", page);
     if (search) params.append("search", search);
@@ -165,11 +174,13 @@ export default function CrudPage({
     }
 
     try {
-      const response = await get(url);
+      const response = await get(url, { signal: controller.signal, timeout: 60000 });
+      if (mine !== listRequest.current) return;
       const data = response.data?.data || response.data || [];
       setItems(Array.isArray(data) ? data : []);
       if (response.data?.meta) setMeta(response.data.meta);
     } catch (error) {
+      if (mine !== listRequest.current || error?.code === "ERR_CANCELED" || error?.name === "CanceledError") return;
       console.error("Fetch error:", error);
       let errorMessage = "An unexpected error occurred";
       let errorTitle = "Error";
@@ -182,14 +193,14 @@ export default function CrudPage({
         else if (status === 404) { errorTitle = "Not Found (404)"; errorMessage = "Resource not found."; }
         else if (status === 422) { errorTitle = "Validation Error (422)"; errorMessage = data?.message || "Validation failed."; }
         else { errorTitle = `Error (${status})`; errorMessage = data?.message || `HTTP ${status} error`; }
-      } else if (error.request) { errorTitle = "Network Error"; errorMessage = "Cannot connect to server."; }
-      // If we already painted cached rows, keep them on-screen instead of
-      // wiping to an error state — the user still sees the last-known-good data.
+      } else if (error.code === "ECONNABORTED") { errorTitle = "Still loading"; errorMessage = "The server took too long. Try the search again."; }
+      else if (error.request) { errorTitle = "Network Error"; errorMessage = "Cannot connect to server."; }
+      // Keep whatever rows are already on screen. Clearing them made a slow
+      // search look like the whole register had disappeared.
       if (!cached) {
         Swal.fire({ title: errorTitle, text: errorMessage, icon: "error", confirmButtonColor: "#0d9488" });
-        setItems([]);
       }
-    } finally { setLoading(false); }
+    } finally { if (mine === listRequest.current) setLoading(false); }
   }, [apiEndpoint, JSON.stringify(baseParams), JSON.stringify(filterValues)]);
 
   // One fetch driven by the URL - covers the first paint, every search/filter/
@@ -279,10 +290,15 @@ export default function CrudPage({
     const result = await Swal.fire({ title: "Delete this record?", text: "This action cannot be undone.", icon: "warning", showCancelButton: true, confirmButtonColor: "#ef4444", cancelButtonColor: "#6b7280", confirmButtonText: "Delete" });
     if (result.isConfirmed) {
       try {
-        await del(`${deleteEndpoint ?? apiEndpoint}/${id}`);
+        await del(`${deleteEndpoint ?? apiEndpoint}/${id}`, { timeout: 60000 });
         Swal.fire({ icon: "success", title: "Deleted", timer: 1500, showConfirmButton: false });
         refresh();
-      } catch { Swal.fire("Error", "Failed to delete record.", "error"); }
+      } catch (error) {
+        const message = error?.response?.data?.message
+          || (error?.code === "ECONNABORTED" ? "The server took too long. Try again." : null)
+          || (error?.request ? "Cannot connect to server." : "Failed to delete record.");
+        Swal.fire("Error", message, "error");
+      }
     }
   };
 

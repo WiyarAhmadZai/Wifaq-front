@@ -83,10 +83,22 @@ function Section({ n, title, children }) {
 }
 
 function ReportBody({ report, included }) {
-  const show = (key) => !included || included[key];
-  let n = 0;
   const s = report.student;
   const obs = report.observations;
+  const lastName = String(s.last_name || "").replace(/^[—–\-ـ]+$/u, "").trim();
+  const show = (key) => !included || included[key];
+  let n = 0;
+  const facts = [
+    [(report.analysis?.subjects || 0) > 0, "Subjects with a mark", report.analysis?.subjects],
+    [(report.analysis?.passed || 0) > 0, "Subjects passed", report.analysis?.passed],
+    [!!report.analysis?.strongest, "Highest subject total", `${report.analysis?.strongest || ""} · ${report.analysis?.strongest_total ?? ""}`],
+    [!!report.analysis?.weakest, "Lowest subject total", `${report.analysis?.weakest || ""} · ${report.analysis?.weakest_total ?? ""}`],
+    [(report.analysis?.observations || 0) > 0, "Observations", `${report.analysis?.observations}${report.analysis?.concerns ? ` · ${report.analysis.concerns} of concern` : ""}`],
+    [(report.analysis?.memorized || 0) > 0, "Memorised items", report.analysis?.memorized],
+    [(report.analysis?.awards || 0) > 0, "Best of the Week", report.analysis?.awards],
+    [(report.analysis?.projects || 0) > 0, "Science projects", report.analysis?.projects],
+    [(report.analysis?.family_answers || 0) > 0, "Family answers", report.analysis?.family_answers],
+  ].filter(([on]) => on);
   return (
     <div className="text-[#052528] text-sm leading-relaxed">
       <div className="text-[11px] font-bold tracking-wide text-[#0D5C63]">WIFAQ EDUCATIONAL AND ACADEMIC NETWORK</div>
@@ -101,28 +113,21 @@ function ReportBody({ report, included }) {
         )}
         <div>
           <div className="text-lg font-bold text-[#0D5C63]">{s.name}</div>
-          <div>Father's name: {s.father_name || ""}</div>
-          <div>Last name: {s.last_name || ""}</div>
+          {s.father_name ? <div>Father's name: {s.father_name}</div> : null}
+          {lastName ? <div>Last name: {lastName}</div> : null}
           <div>Student code: {s.code || ""} · Class: {s.class || ""}</div>
           <div>Date of birth: {s.date_of_birth || ""}{s.grade ? ` · ${s.grade}` : ""}{s.term ? ` · ${s.term}` : ""}</div>
           <div>Format: {report.level_label || ""}</div>
         </div>
       </div>
 
-      {report.analysis && (
+      {facts.length > 0 && (
         <table className="w-full text-xs border border-[#D0E0E0] mb-6">
           <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr><th className="p-2 text-left">Item</th><th className="p-2 text-left">From the record</th></tr></thead>
           <tbody>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Format</td><td className="p-2">{report.level_label}</td></tr>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Subjects with a mark</td><td className="p-2">{report.analysis.subjects}</td></tr>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Subjects passed</td><td className="p-2">{report.analysis.passed}</td></tr>
-            {report.analysis.strongest && <tr className="border-t border-[#D0E0E0]"><td className="p-2">Highest subject total</td><td className="p-2">{report.analysis.strongest} · {report.analysis.strongest_total}</td></tr>}
-            {report.analysis.weakest && <tr className="border-t border-[#D0E0E0]"><td className="p-2">Lowest subject total</td><td className="p-2">{report.analysis.weakest} · {report.analysis.weakest_total}</td></tr>}
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Observations</td><td className="p-2">{report.analysis.observations}{report.analysis.concerns ? ` · ${report.analysis.concerns} of concern` : ""}</td></tr>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Memorised items</td><td className="p-2">{report.analysis.memorized}</td></tr>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Best of the Week</td><td className="p-2">{report.analysis.awards}</td></tr>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Science projects</td><td className="p-2">{report.analysis.projects}</td></tr>
-            <tr className="border-t border-[#D0E0E0]"><td className="p-2">Family answers</td><td className="p-2">{report.analysis.family_answers}</td></tr>
+            {facts.map(([, label, value]) => (
+              <tr key={label} className="border-t border-[#D0E0E0]"><td className="p-2">{label}</td><td className="p-2">{value}</td></tr>
+            ))}
           </tbody>
         </table>
       )}
@@ -130,20 +135,27 @@ function ReportBody({ report, included }) {
       {show("overview") && (
       <Section n={++n} title="Overview">
         <p>{report.summary}</p>
-        <p className="mt-2 text-[#5A7A7E]">Sections left unticked are not printed. A ticked section with no records still appears, so you can see that nothing was recorded there.</p>
       </Section>
       )}
 
       {show("profile") && (
       <Section n={++n} title="Profile and interview">
-        {Object.keys(report.profile.personal).length === 0 && Object.keys(report.profile.interview).length === 0 && (
+        {Object.keys(report.profile?.personal || {}).length === 0 && Object.keys(report.profile?.interview || {}).length === 0 && (report.profile?.sections || []).length === 0 && (
           <Empty>No profile answers have been recorded yet.</Empty>
         )}
-        {Object.entries(report.profile.personal).map(([label, text]) => (
+        {Object.entries(report.profile?.personal || {}).map(([label, text]) => (
           <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
         ))}
-        {Object.entries(report.profile.interview).map(([label, text]) => (
+        {Object.entries(report.profile?.interview || {}).map(([label, text]) => (
           <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
+        ))}
+        {(report.profile.sections || []).map((block) => (
+          <div key={block.title} className="mt-3">
+            <p className="font-semibold text-[#0D5C63] mb-1">{block.title}</p>
+            {Object.entries(block.rows || {}).map(([label, text]) => (
+              <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
+            ))}
+          </div>
         ))}
       </Section>
       )}
@@ -153,8 +165,8 @@ function ReportBody({ report, included }) {
         <table className="w-full text-xs border border-[#D0E0E0] mb-3">
           <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr><th className="p-2 text-left">Kind</th><th className="p-2 text-left">Number</th></tr></thead>
           <tbody>
-            {[["Positive", obs.positive], ["Routine", obs.routine], ["Concern", obs.concern], ["Urgent", obs.urgent]].map(([k, n]) => (
-              <tr key={k} className="border-t border-[#D0E0E0]"><td className="p-2">{k}</td><td className="p-2">{n}</td></tr>
+            {[["Positive", obs.positive], ["Routine", obs.routine], ["Concern", obs.concern], ["Urgent", obs.urgent]].filter(([, count]) => count > 0).map(([k, count]) => (
+              <tr key={k} className="border-t border-[#D0E0E0]"><td className="p-2">{k}</td><td className="p-2">{count}</td></tr>
             ))}
           </tbody>
         </table>
@@ -214,8 +226,9 @@ function ReportBody({ report, included }) {
 
       {show("exams") && (
       <Section n={++n} title="Exam scores">
+        {report.exams.rows.length === 0 ? null : (
+        <>
         <p className="mb-2">Term exams: midterm out of 40, final out of 60. A subject passes at a total of 40.</p>
-        {report.exams.rows.length === 0 ? <Empty>No term exam scores have been entered yet.</Empty> : (
           <table className="w-full text-xs border border-[#D0E0E0] mb-4">
             <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr>
               {["Subject", "Midterm", "Final", "Total", "Result", "Re-exam"].map((h) => <th key={h} className="p-2 text-left">{h}</th>)}
@@ -233,9 +246,11 @@ function ReportBody({ report, included }) {
               ))}
             </tbody>
           </table>
+        </>
         )}
+        {report.monthly.rows.length === 0 ? null : (
+        <>
         <p className="font-semibold mb-2">Monthly exams</p>
-        {report.monthly.rows.length === 0 ? <Empty>No monthly exam scores have been entered yet.</Empty> : (
           <table className="w-full text-xs border border-[#D0E0E0]">
             <thead className="bg-[#F4F8F8] text-[#0D5C63]"><tr>
               {["Date", "Exam", "Subject", "Score"].map((h) => <th key={h} className="p-2 text-left">{h}</th>)}
@@ -251,6 +266,7 @@ function ReportBody({ report, included }) {
               ))}
             </tbody>
           </table>
+        </>
         )}
       </Section>
       )}
@@ -294,10 +310,11 @@ function ReportBody({ report, included }) {
       </Section>
       )}
 
-      {show("family") && report.family?.rows && Object.keys(report.family.rows).length > 0 && (
+      {show("family") && (
       <Section n={++n} title="Family questionnaire">
         <p className="mb-2 text-[#5A7A7E]">پرسشنامه فامیل: the answers this family wrote for this student.</p>
-        {Object.entries(report.family.rows).map(([label, text]) => (
+        {Object.keys(report.family?.rows || {}).length === 0 && <Empty>No family answers have been recorded yet.</Empty>}
+        {Object.entries(report.family?.rows || {}).map(([label, text]) => (
           <p key={label} className="mb-2"><strong>{label}.</strong> {text}</p>
         ))}
       </Section>
@@ -358,7 +375,7 @@ export default function AnnualReports() {
   async function openStudent(id) {
     setOpening(true);
     try {
-      const res = await get(`/student-management/annual-reports/${id}`, { cache: false, timeout: 60000 });
+      const res = await get(`/student-management/annual-reports/${id}`, { cache: false, timeout: 180000 });
       setReport(res.data?.data || null);
     } catch (err) {
       const timedOut = err.code === "ECONNABORTED";

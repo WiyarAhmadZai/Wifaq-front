@@ -176,7 +176,7 @@ export default function EnrolledStudents() {
   const canEnrollCourse = hasPermission("course-students.enroll") || hasPermission("course-students.manage");
   const [courseTarget, setCourseTarget] = useState(null);
   const [transferStudent, setTransferStudent] = useState(null);
-  const [editStudentId, setEditStudentId] = useState(null);
+  const [editStudent, setEditStudent] = useState(null);
   // Which student's ID card is open. The modal fetches, draws and prints it.
   const [cardStudentId, setCardStudentId] = useState(null);
   // Which student's promotion (move to a higher grade) dialog is open.
@@ -184,7 +184,7 @@ export default function EnrolledStudents() {
   const [refreshKey, setRefreshKey] = useState(0);
   // Stable identities: the edit modal keys its data load off these props, so a
   // fresh arrow on every render would restart the load mid-edit.
-  const closeEditModal = useCallback(() => setEditStudentId(null), []);
+  const closeEditModal = useCallback(() => setEditStudent(null), []);
   const bumpRefreshKey = useCallback(() => setRefreshKey((k) => k + 1), []);
   const closeTransferModal = useCallback(() => setTransferStudent(null), []);
   const [grades, setGrades] = useState([]);
@@ -376,7 +376,7 @@ export default function EnrolledStudents() {
             {canUpdate && (
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setEditStudentId(item.id); }}
+                onClick={(e) => { e.stopPropagation(); setEditStudent(item); }}
                 title="Edit all student data"
                 className="p-1.5 text-teal-600 hover:bg-teal-50 rounded-lg transition-colors"
               >
@@ -412,9 +412,10 @@ export default function EnrolledStudents() {
         />
       )}
 
-      {editStudentId && (
+      {editStudent && (
         <StudentEditModal
-          studentId={editStudentId}
+          studentId={editStudent.id}
+          seed={editStudent}
           onClose={closeEditModal}
           onSaved={bumpRefreshKey}
         />

@@ -10,7 +10,7 @@ import apiCache, {
 // Create axios instance with base URL and timeout
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:7777/api',
-  timeout: 15000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',

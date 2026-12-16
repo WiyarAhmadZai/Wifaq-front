@@ -4123,6 +4123,8 @@ export default {
   "Register pre-fills": "راجستر پیش‌پر می‌شود",
   "Register Staff": "ثبت کارمند",
   "Register your first staff member": "اولین کارمند خود را ثبت کنید",
+  "Registered children": "فرزندان ثبت‌شده",
+  "No children are registered for this family yet.": "برای این فامیل هنوز فرزندی ثبت نشده است.",
   "Registration": "ثبت‌نام",
   "Registration Fee": "فیس ثبت‌نام",
   "Registration Summary": "خلاصه ثبت",

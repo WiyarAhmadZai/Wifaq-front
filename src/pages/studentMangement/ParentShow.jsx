@@ -139,7 +139,7 @@ export default function ParentShow() {
     const __cached = peekCache(`/student-management/families/show/${id}`);
     if (__cached) { setFamily(__cached?.data ?? __cached); setLoading(false); }
     try {
-      const response = await get(`/student-management/families/show/${id}`);
+      const response = await get(`/student-management/families/show/${id}`, { cache: false });
       // API returns { success: true, data: { family object } }
       const familyData = response.data?.data || response.data;
       setFamily(familyData);
@@ -281,6 +281,60 @@ export default function ParentShow() {
                   </span>
                 </div>
                 <p className="font-semibold text-gray-800">{family.email}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="mb-8">
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                  <Icons.User />
+                </div>
+                <h3 className="text-lg font-bold text-gray-800">Registered children</h3>
+              </div>
+              <span className="text-sm font-semibold text-teal-700 bg-teal-50 border border-teal-100 rounded-full px-3 py-1">
+                {(family.students || []).length}
+              </span>
+            </div>
+            {(family.students || []).length === 0 ? (
+              <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 text-sm text-gray-500 text-center">
+                No children are registered for this family yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-gray-100">
+                <table className="w-full min-w-[640px]">
+                  <thead>
+                    <tr className="bg-gray-50 border-b border-gray-100">
+                      <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">#</th>
+                      <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Name</th>
+                      <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Student ID</th>
+                      <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Class</th>
+                      <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {family.students.map((student, index) => (
+                      <tr
+                        key={student.id}
+                        onClick={() => navigate(`/student-management/students/show/${student.id}`)}
+                        className="hover:bg-teal-50/60 cursor-pointer"
+                      >
+                        <td className="px-4 py-3 text-xs font-medium text-teal-600">
+                          {String(index + 1).padStart(2, "0")}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-semibold text-gray-800" dir="auto">
+                          {`${student.first_name || ""} ${student.last_name || ""}`.trim() || "—"}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700">{student.student_id || "—"}</td>
+                        <td className="px-4 py-3 text-sm text-gray-700">
+                          {student.school_class?.class_name || student.grade?.name || "—"}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 capitalize">{student.status || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

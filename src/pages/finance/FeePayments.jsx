@@ -127,6 +127,7 @@ export default function FeePayments() {
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Invoice</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Date</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Amount</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">For</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Method</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Account</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Actions</th>
@@ -135,14 +136,14 @@ export default function FeePayments() {
             <tbody className="divide-y divide-gray-200">
               {loading && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-xs text-gray-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-xs text-gray-400">
                     Loading…
                   </td>
                 </tr>
               )}
               {!loading && payments.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-xs text-gray-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-xs text-gray-400">
                     No fee payments yet.
                   </td>
                 </tr>
@@ -162,6 +163,7 @@ export default function FeePayments() {
                       <td className="px-4 py-3 text-xs font-semibold text-gray-900">
                         {Number(payment.amount_paid).toLocaleString()} AFN
                       </td>
+                      <td className="px-4 py-3 text-xs capitalize">{payment.purpose || "—"}</td>
                       <td className="px-4 py-3 text-xs">{badge(payment.payment_method)}</td>
                       <td className="px-4 py-3 text-xs text-gray-600">{payment.account?.account_name || "—"}</td>
                       <td className="px-4 py-3 text-xs">

@@ -226,6 +226,8 @@ const RULES = [
   { prefix: "/finance/fee-payments", permission: "fee-payments.view" },
   { prefix: "/finance/payments", permission: "payments.view" },
   { prefix: "/finance/budgets", permission: "budgets.view" },
+  { prefix: "/finance/branch-budgets", permission: "branch-budgets.view" },
+  { prefix: "/finance/categories", permission: "finance-categories.view" },
   { prefix: "/finance/inbox", permission: "finance-inbox.view" },
   { prefix: "/finance/cashier", permission: "fee-payments.view" },
   // Board-pack reports — Balance Sheet, Monthly P&L + PDF download

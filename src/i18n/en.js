@@ -4122,6 +4122,8 @@ export default {
   "Register pre-fills": "Register pre-fills",
   "Register Staff": "Register Staff",
   "Register your first staff member": "Register your first staff member",
+  "Registered children": "Registered children",
+  "No children are registered for this family yet.": "No children are registered for this family yet.",
   "Registration": "Registration",
   "Registration Fee": "Registration Fee",
   "Registration Summary": "Registration Summary",

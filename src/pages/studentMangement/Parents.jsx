@@ -24,6 +24,11 @@ export default function Parents() {
       ]}
       listColumns={[
         { key: "family_id", label: "Family ID" },
+        {
+          key: "students_count",
+          label: "Registered children",
+          render: (val) => (val == null || val === "" ? "—" : String(val)),
+        },
         { key: "father_name", label: "Father's Name" },
         { key: "mother_name", label: "Mother's Name" },
         { key: "father_phone", label: "Father's Phone" },

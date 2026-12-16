@@ -27,6 +27,7 @@ export default function FeePaymentForm() {
     payment_date: new Date().toISOString().split("T")[0],
     amount_paid: "",
     payment_method: "cash",
+    purpose: "",
     account_id: "",
     reference_number: "",
     description: "",
@@ -76,6 +77,7 @@ export default function FeePaymentForm() {
               payment_date: p.payment_date?.split("T")?.[0] || formData.payment_date,
               amount_paid: p.amount_paid,
               payment_method: p.payment_method,
+              purpose: p.purpose || "",
               account_id: String(p.account_id || ""),
               reference_number: p.reference_number || "",
               description: p.description || "",
@@ -177,6 +179,7 @@ export default function FeePaymentForm() {
         payment_date: formData.payment_date,
         amount_paid: Number(formData.amount_paid),
         payment_method: formData.payment_method,
+        purpose: formData.purpose,
         account_id: Number(formData.account_id),
         reference_number: formData.reference_number || null,
         description: formData.description || null,
@@ -368,6 +371,23 @@ export default function FeePaymentForm() {
                       {a.account_name} ({a.account_type})
                     </option>
                   ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold text-teal-700 mb-0.5">Payment is for *</label>
+                <select
+                  name="purpose"
+                  value={formData.purpose}
+                  onChange={handleChange}
+                  required={!isView}
+                  disabled={isView}
+                  className="w-full px-2 py-1.5 border border-teal-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                >
+                  <option value="">Select</option>
+                  <option value="fee">Fee / فیس</option>
+                  <option value="book">Book / کتاب</option>
+                  <option value="uniform">Uniform / یونیفورم</option>
+                  <option value="transport">Transport / ټرانسپورټ</option>
                 </select>
               </div>
               <div>

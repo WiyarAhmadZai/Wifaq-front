@@ -1763,6 +1763,8 @@ export default function Layout() {
       // { label: "Vendor Invoices", path: "/finance/invoices", permission: "invoices.view" },
       // { label: "Vendor Payments", path: "/finance/payments", permission: "payments.view" },
       { label: "Budgets", path: "/finance/budgets", permission: "budgets.view" },
+      { label: "Finance categories", path: "/finance/categories", permission: "finance-categories.view" },
+      { label: "Branch allocations", path: "/finance/branch-budgets", permission: "branch-budgets.view" },
     ]},
     { label: "Setup", key: "finance-setup", children: [
       { label: "Chart of Accounts", path: "/finance/chart-of-accounts", permission: "chart-of-accounts.view" },

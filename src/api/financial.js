@@ -99,6 +99,26 @@ export const deletePayment = (id) => del(`${BASE}/payments/${id}`);
 export const clearPayment = (id) => post(`${BASE}/payments/${id}/clear`);
 
 // Budgets
+export const getFinanceCategories = () => get(`${BASE}/finance-categories`, { cache: false });
+export const getFinanceCategoryFormData = () => get(`${BASE}/finance-categories/form-data`, { cache: false });
+export const createFinanceCategory = (data) => post(`${BASE}/finance-categories`, data);
+export const updateFinanceCategory = (id, data) => put(`${BASE}/finance-categories/${id}`, data);
+export const deleteFinanceCategory = (id) => del(`${BASE}/finance-categories/${id}`);
+export const addSchoolLevelCategories = () => post(`${BASE}/finance-categories/school-levels`);
+export const addCourseCategories = () => post(`${BASE}/finance-categories/courses`);
+
+export const getBranchBudgets = () => get(`${BASE}/branch-budgets`, { cache: false });
+export const getBranchBudgetIntake = (year) => get(`${BASE}/branch-budgets/intake`, { params: { year }, cache: false });
+export const getBranchBudget = (id) => get(`${BASE}/branch-budgets/${id}`, { cache: false });
+export const getBranchBudgetFormData = () => get(`${BASE}/branch-budgets/form-data`, { cache: false });
+export const getBranchBudgetForecast = (params) => get(`${BASE}/branch-budgets/forecast`, { params, cache: false });
+export const createBranchBudget = (data) => post(`${BASE}/branch-budgets`, data);
+export const updateBranchBudget = (id, data) => put(`${BASE}/branch-budgets/${id}`, data);
+export const deleteBranchBudget = (id) => del(`${BASE}/branch-budgets/${id}`);
+export const addBranchBudgetIncome = (id, data) => post(`${BASE}/branch-budgets/${id}/income`, data);
+export const addBranchBudgetExpense = (id, data) => post(`${BASE}/branch-budgets/${id}/expense`, data);
+export const deleteBranchBudgetEntry = (id, entryId) => del(`${BASE}/branch-budgets/${id}/entries/${entryId}`);
+
 export const getBudgets = (params = {}) => get(`${BASE}/budgets`, { params });
 export const getBudget = (id) => get(`${BASE}/budgets/${id}`);
 export const createBudget = (data) => post(`${BASE}/budgets`, data);

@@ -360,6 +360,8 @@ export default function FinanceDashboard() {
                 { label: "Supplier invoices", path: "/finance/invoices" },
                 { label: "Payments", path: "/finance/payments" },
                 { label: "Budgets", path: "/finance/budgets" },
+                { label: "Finance categories", path: "/finance/categories" },
+                { label: "Branch allocations", path: "/finance/branch-budgets" },
                 { label: "Student fee invoices", path: "/finance/fee-invoices" },
                 { label: "Fee payments", path: "/finance/fee-payments" },
               ].map((m) => (

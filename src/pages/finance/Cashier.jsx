@@ -61,6 +61,7 @@ export default function Cashier() {
   const [paymentMeta, setPaymentMeta] = useState({
     account_id: "",
     payment_method: "cash",
+    purpose: "",
     payment_date: today,
     reference_number: "",
     description: "",
@@ -287,6 +288,10 @@ export default function Cashier() {
       Swal.fire("Pick a deposit account", "Select where the money lands.", "warning");
       return;
     }
+    if (!paymentMeta.purpose) {
+      Swal.fire("What is this payment for?", "Choose fee, book, uniform, or transport.", "warning");
+      return;
+    }
 
     const confirm = await Swal.fire({
       title: `Take ${fmtMoney(totalAllocated)} AFN?`,
@@ -307,6 +312,7 @@ export default function Cashier() {
           fee_invoice_id: inv.id,
           amount_paid: amt,
           payment_method: paymentMeta.payment_method,
+          purpose: paymentMeta.purpose,
           account_id: Number(paymentMeta.account_id),
           payment_date: paymentMeta.payment_date,
           reference_number: paymentMeta.reference_number || null,
@@ -507,6 +513,20 @@ export default function Cashier() {
                         Out of {fmtMoney(totalDue)} due across {outstandingInvoices.length} invoice{outstandingInvoices.length === 1 ? "" : "s"}.
                       </p>
                     </div>
+
+                    <Field label="Payment is for">
+                      <select
+                        value={paymentMeta.purpose}
+                        onChange={(e) => setPaymentMeta((p) => ({ ...p, purpose: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:ring-1 focus:ring-teal-500"
+                      >
+                        <option value="">— select —</option>
+                        <option value="fee">Fee / فیس</option>
+                        <option value="book">Book / کتاب</option>
+                        <option value="uniform">Uniform / یونیفورم</option>
+                        <option value="transport">Transport / ټرانسپورټ</option>
+                      </select>
+                    </Field>
 
                     <Field label="Method">
                       <select

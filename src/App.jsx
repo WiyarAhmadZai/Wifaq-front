@@ -343,6 +343,9 @@ const Payments = lazy(() => import("./pages/finance/Payments"));
 const PaymentForm = lazy(() => import("./pages/finance/PaymentForm"));
 const Budgets = lazy(() => import("./pages/finance/Budgets"));
 const BudgetForm = lazy(() => import("./pages/finance/BudgetForm"));
+const FinanceCategories = lazy(() => import("./pages/finance/FinanceCategories"));
+const BranchBudgets = lazy(() => import("./pages/finance/BranchBudgets"));
+const BranchBudgetForm = lazy(() => import("./pages/finance/BranchBudgetForm"));
 const FeeInvoices = lazy(() => import("./pages/finance/FeeInvoices"));
 const FeeInvoiceForm = lazy(() => import("./pages/finance/FeeInvoiceForm"));
 const FeeInvoiceShow = lazy(() => import("./pages/finance/FeeInvoiceShow"));
@@ -839,6 +842,10 @@ function App() {
             <Route path="finance/invoices/show/:id" element={<Suspense fallback={<PageLoader />}><InvoiceForm /></Suspense>} />
             <Route path="finance/payments" element={<Suspense fallback={<PageLoader />}><Payments /></Suspense>} />
             <Route path="finance/payments/create" element={<Suspense fallback={<PageLoader />}><PaymentForm /></Suspense>} />
+            <Route path="finance/categories" element={<Suspense fallback={<PageLoader />}><FinanceCategories /></Suspense>} />
+            <Route path="finance/branch-budgets" element={<Suspense fallback={<PageLoader />}><BranchBudgets /></Suspense>} />
+            <Route path="finance/branch-budgets/create" element={<Suspense fallback={<PageLoader />}><BranchBudgetForm /></Suspense>} />
+            <Route path="finance/branch-budgets/edit/:id" element={<Suspense fallback={<PageLoader />}><BranchBudgetForm /></Suspense>} />
             <Route path="finance/budgets" element={<Suspense fallback={<PageLoader />}><Budgets /></Suspense>} />
             <Route path="finance/budgets/create" element={<Suspense fallback={<PageLoader />}><BudgetForm /></Suspense>} />
             <Route path="finance/budgets/edit/:id" element={<Suspense fallback={<PageLoader />}><BudgetForm /></Suspense>} />

@@ -4123,6 +4123,8 @@ export default {
   "Register pre-fills": "راجستر مخکې ډکېږي",
   "Register Staff": "کارکوونکی ثبت کړئ",
   "Register your first staff member": "خپل لومړی کارکوونکی ثبت کړئ",
+  "Registered children": "ثبت شوي اولادونه",
+  "No children are registered for this family yet.": "د دې فامیل لپاره تر اوسه کوم اولاد نه دی ثبت شوی.",
   "Registration": "ثبت",
   "Registration Fee": "د ثبت فیس",
   "Registration Summary": "د ثبت لنډیز",

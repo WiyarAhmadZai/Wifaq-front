@@ -376,7 +376,7 @@ export default function AnnualReports() {
   const [opening, setOpening] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [zipping, setZipping] = useState(false);
+  const [zipping, setZipping] = useState(null);
   const [included, setIncluded] = useState(defaultSections);
 
   useEffect(() => {
@@ -469,30 +469,26 @@ export default function AnnualReports() {
     }
   }
 
-  async function downloadAll() {
+  async function downloadAll(format) {
     const sections = sectionsParam();
     if (!sections) return;
-    setZipping(true);
+    setZipping(format);
     try {
-      const params = { ids_only: 1 };
-      if (search.trim()) params.search = search.trim();
-      if (classId) params.class_id = classId;
-      const listed = await get("/student-management/annual-reports", { params, cache: false, timeout: 60000 });
-      if (listed.data?.truncated) {
-        Swal.fire("Choose one class", "This filter has more than 40 students. Pick a class, then download them together.", "warning");
-        return;
+      const payload = { format, sections };
+      if (search.trim()) payload.search = search.trim();
+      if (classId) payload.class_id = classId;
+      const res = await post("/student-management/annual-reports/zip", payload, { responseType: "blob", timeout: 1800000 });
+      if (res.data?.type && String(res.data.type).includes("json")) {
+        throw new Error("zip");
       }
-      const ids = listed.data?.data || [];
-      if (!ids.length) {
-        Swal.fire("No students", "Nothing matches this filter.", "info");
-        return;
-      }
-      const res = await post("/student-management/annual-reports/zip", { ids, sections }, { responseType: "blob", timeout: 180000 });
-      saveBlob(res, "annual-reports.zip");
-    } catch {
-      Swal.fire("Download failed", "The reports could not be packed. Try one class, or download one student.", "error");
+      saveBlob(res, `student-annual-reports-${format}.zip`);
+    } catch (err) {
+      const message = err.code === "ECONNABORTED"
+        ? "Preparing all reports took too long. Filter by class and try again."
+        : err.response?.data?.message || "The reports could not be packed. Please try again.";
+      Swal.fire("Download failed", message, "error");
     } finally {
-      setZipping(false);
+      setZipping(null);
     }
   }
 
@@ -522,15 +518,26 @@ export default function AnnualReports() {
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             {canDownload && (
-            <button
-              type="button"
-              onClick={downloadAll}
-              disabled={zipping || downloading}
-              className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60"
-              style={{ background: "#C9A227" }}
-            >
-              {zipping ? "Preparing the PDFs…" : "Download all PDFs"}
-            </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => downloadAll("pdf")}
+                  disabled={!!zipping || downloading}
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60"
+                  style={{ background: "#C9A227" }}
+                >
+                  {zipping === "pdf" ? "Preparing PDFs…" : "Download all PDFs"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadAll("html")}
+                  disabled={!!zipping || downloading}
+                  className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60"
+                  style={{ background: "#0D5C63" }}
+                >
+                  {zipping === "html" ? "Preparing HTML…" : "Download all HTML"}
+                </button>
+              </>
             )}
           </div>
 

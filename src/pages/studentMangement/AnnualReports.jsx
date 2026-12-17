@@ -8,15 +8,15 @@ import PrintSheet from "../../components/PrintSheet";
  * Annual report under Students.
  *
  * The list only loads names. Opening one student loads that child's report.
- * Download is a PDF file. Print uses the same pages on screen.
+ * Downloads are available as PDF or HTML. Print uses the same pages on screen.
  */
 
-function saveBlob(res, fallbackName) {
+function saveBlob(res, fallbackName, contentType) {
   const cd = res.headers?.["content-disposition"] || "";
   const star = /filename\*=UTF-8''([^;]+)/i.exec(cd);
   const m = /filename="?([^";]+)"?/i.exec(cd);
   const named = star ? decodeURIComponent(star[1]) : (m ? m[1] : fallbackName);
-  const url = URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+  const url = URL.createObjectURL(new Blob([res.data], { type: contentType || res.data?.type || "application/octet-stream" }));
   const a = document.createElement("a");
   a.href = url;
   a.download = named;
@@ -55,7 +55,7 @@ function chosenSections(included) {
 function SectionPicker({ included, onChange }) {
   return (
     <div className="mb-4 p-3 bg-white border border-[#D0E0E0] rounded-2xl">
-      <div className="text-xs font-bold text-[#0D5C63] mb-2">Include in the PDF</div>
+      <div className="text-xs font-bold text-[#0D5C63] mb-2">Include in the download</div>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         {SECTION_OPTIONS.map(([key, label]) => (
           <label key={key} className="flex items-center gap-1.5 text-xs text-[#052528]">
@@ -68,7 +68,7 @@ function SectionPicker({ included, onChange }) {
           </label>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-[#5A7A7E]">Unchecked sections stay out of the preview, the print, and the PDF. The name, father's name and photo stay.</p>
+      <p className="mt-2 text-[11px] text-[#5A7A7E]">Unchecked sections stay out of the preview, print, and download. The name, father's name and photo stay.</p>
     </div>
   );
 }
@@ -413,7 +413,7 @@ export default function AnnualReports() {
   function sectionsParam() {
     const keys = chosenSections(included);
     if (!keys.length) {
-      Swal.fire("Choose a section", "Tick at least one part to include in the PDF.", "warning");
+      Swal.fire("Choose a section", "Tick at least one part to include in the download.", "warning");
       return null;
     }
     return keys.join(",");
@@ -428,14 +428,42 @@ export default function AnnualReports() {
         params: { sections },
         responseType: "blob",
         cache: false,
-        timeout: 0,
+        timeout: 120000,
       });
       if (res.data?.type && String(res.data.type).includes("json")) {
         throw new Error("pdf");
       }
       saveBlob(res, `${studentName || "student"} - کلنی راپور.pdf`);
-    } catch {
-      Swal.fire("Download failed", "The PDF could not be created.", "error");
+    } catch (err) {
+      const message = err.code === "ECONNABORTED"
+        ? "PDF generation took too long. Try downloading the HTML version instead."
+        : err.response?.data?.message || "The PDF could not be created.";
+      Swal.fire("Download failed", message, "error");
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  async function downloadHtml(studentId, studentName) {
+    const sections = sectionsParam();
+    if (!sections) return;
+    setDownloading(true);
+    try {
+      const res = await get(`/student-management/annual-reports/${studentId}/html`, {
+        params: { sections },
+        responseType: "blob",
+        cache: false,
+        timeout: 60000,
+      });
+      if (res.data?.type && String(res.data.type).includes("json")) {
+        throw new Error("html");
+      }
+      saveBlob(res, `${studentName || "student"} - کلنی راپور.html`, "text/html;charset=utf-8");
+    } catch (err) {
+      const message = err.code === "ECONNABORTED"
+        ? "The HTML report took too long. Please try again."
+        : err.response?.data?.message || "The HTML report could not be created.";
+      Swal.fire("Download failed", message, "error");
     } finally {
       setDownloading(false);
     }
@@ -459,7 +487,7 @@ export default function AnnualReports() {
         Swal.fire("No students", "Nothing matches this filter.", "info");
         return;
       }
-      const res = await post("/student-management/annual-reports/zip", { ids, sections }, { responseType: "blob", timeout: 0 });
+      const res = await post("/student-management/annual-reports/zip", { ids, sections }, { responseType: "blob", timeout: 180000 });
       saveBlob(res, "annual-reports.zip");
     } catch {
       Swal.fire("Download failed", "The reports could not be packed. Try one class, or download one student.", "error");
@@ -527,15 +555,22 @@ export default function AnnualReports() {
                       <td className="p-3 font-semibold">{row.first_name || row.name}</td>
                       <td className="p-3">{row.father_name || ""}</td>
                       <td className="p-3">{row.last_name || ""}</td>
-                      <td className="p-3 text-right whitespace-nowrap">
-                        <button onClick={() => openStudent(row.id)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#0D5C63" }}>
-                          Open report
-                        </button>
-                        {canDownload && (
-                        <button onClick={() => downloadPdf(row.id, row.name)} disabled={downloading || zipping} className="ms-2 px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
-                          Download PDF
-                        </button>
-                        )}
+                      <td className="p-3">
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <button onClick={() => openStudent(row.id)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style={{ background: "#0D5C63" }}>
+                            Open report
+                          </button>
+                          {canDownload && (
+                            <>
+                              <button onClick={() => downloadPdf(row.id, row.name)} disabled={downloading || zipping} className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
+                                Download PDF
+                              </button>
+                              <button onClick={() => downloadHtml(row.id, row.name)} disabled={downloading || zipping} className="px-3 py-1.5 rounded-lg text-xs font-bold text-[#0D5C63] border border-[#0D5C63] disabled:opacity-50">
+                                Download HTML
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -562,9 +597,14 @@ export default function AnnualReports() {
             <button onClick={() => setReport(null)} className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#D0E0E0]">Back to list</button>
             <button onClick={() => setPrinting(true)} className="px-3 py-2 rounded-xl text-xs font-bold text-white" style={{ background: "#0D5C63" }}>Print</button>
             {canDownload && (
-            <button onClick={() => downloadPdf(report.student.id, report.student.name)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
-              {downloading ? "Downloading…" : "Download PDF"}
-            </button>
+              <>
+                <button onClick={() => downloadPdf(report.student.id, report.student.name)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#C9A227" }}>
+                  {downloading ? "Downloading…" : "Download PDF"}
+                </button>
+                <button onClick={() => downloadHtml(report.student.id, report.student.name)} disabled={downloading} className="px-3 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-60" style={{ background: "#0D5C63" }}>
+                  {downloading ? "Downloading…" : "Download HTML"}
+                </button>
+              </>
             )}
           </div>
           <SectionPicker included={included} onChange={setIncluded} />

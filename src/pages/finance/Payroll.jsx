@@ -699,7 +699,7 @@ export default function Payroll() {
       <div className="px-4 py-4 max-w-5xl mx-auto">
         <button onClick={() => { setView("builder"); setActiveRun(null); }}
           className="text-xs text-teal-600 hover:text-teal-800 mb-3">← Back to payroll</button>
-        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-teal-100 border-l-4 border-l-teal-600 rounded-xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <div>
             <h2 className="text-base font-bold text-gray-800">Payroll — {MONTHS[activeRun.period_month-1]} {activeRun.period_year}</h2>
             <p className="text-xs text-gray-500">
@@ -788,9 +788,9 @@ export default function Payroll() {
         {/* overflow-x-auto, not overflow-hidden: with Pay / Edit / Remove in
             the action column this table is wider than the card on a narrow
             window, and clipping it would cut the buttons off. */}
-        <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+        <div className="bg-white border border-teal-100 rounded-xl overflow-x-auto shadow-sm">
           <table className="w-full min-w-[760px] text-[11px]">
-            <thead className="bg-gray-50 text-gray-500 uppercase text-[9px]">
+          <thead className="bg-slate-900 text-slate-200 uppercase text-[9px]">
               <tr>
                 <th className="text-left px-3 py-2">Staff</th>
                 <th className="text-right px-3 py-2">Gross</th>
@@ -947,18 +947,19 @@ export default function Payroll() {
   // ───────────────────────── Builder view
   return (
     <div className="px-4 py-4 max-w-6xl mx-auto">
-      <div className="mb-4">
-        <h2 className="text-base font-bold text-gray-800">Payroll</h2>
-        <p className="text-xs text-gray-500">
+      <header className="mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance · payroll</p>
+        <h2 className="mt-1 text-base font-bold text-white">Payroll</h2>
+        <p className="text-xs text-teal-50">
           Generate monthly salaries for all active staff. Salary comes from each staff member's active contract.
           An outstanding advance nets off this month's pay — by default as much as the salary can cover, but the
-          <strong className="text-amber-700"> Advance</strong> box on each row lets you recover less and hand over the
+          <strong className="text-amber-200"> Advance</strong> box on each row lets you recover less and hand over the
           difference in cash. Whatever isn't recovered stays on the staff member's ledger for next month.
         </p>
-      </div>
+      </header>
 
       {/* Builder */}
-      <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4">
+      <div className="bg-white border border-teal-100 border-t-4 border-t-teal-600 rounded-xl p-4 mb-4 shadow-sm">
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Year</label>
@@ -997,7 +998,7 @@ export default function Payroll() {
             </label>
           )}
           <button onClick={runPreview} disabled={loading}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-semibold disabled:opacity-50">
+            className="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 text-sm font-semibold shadow-sm disabled:opacity-50">
             {loading ? "Loading…" : "Preview"}
           </button>
           {preview && totals && canCommit && (
@@ -1061,9 +1062,9 @@ export default function Payroll() {
       )}
 
       {preview && (
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mb-4">
+        <div className="bg-white border border-teal-100 rounded-xl overflow-hidden mb-4 shadow-sm">
           <table className="w-full text-[11px]">
-            <thead className="bg-gray-50 text-gray-500 uppercase text-[9px]">
+            <thead className="bg-slate-900 text-slate-200 uppercase text-[9px]">
               <tr>
                 <th className="text-left px-3 py-2">Staff</th>
                 <th className="text-left px-3 py-2">Dept</th>

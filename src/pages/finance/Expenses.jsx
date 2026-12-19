@@ -94,15 +94,18 @@ export default function Expenses() {
   }
 
   return (
-    <div className="px-4 py-4 max-w-6xl">
-      <h2 className="text-base font-bold text-gray-800 mb-1">Expenses</h2>
-      <p className="text-xs text-gray-500 mb-4">Pay an expense from the budget account for the selected branch or unit.</p>
+    <div className="mx-auto max-w-6xl px-4 py-4">
+      <header className="mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance · outflow</p>
+        <h2 className="mt-1 text-base font-bold text-white">Expenses</h2>
+        <p className="mt-1 text-xs text-teal-50">Pay an expense from the budget account for the selected branch or unit.</p>
+      </header>
 
-      <form onSubmit={submit} className="mb-5 bg-white border border-gray-200 rounded-xl p-4">
+      <form onSubmit={submit} className="mb-5 rounded-xl border border-teal-100 border-t-4 border-t-teal-600 bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Budget / account</label>
-            <select required value={form.branch_budget_id} onChange={(e) => set("branch_budget_id", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+            <label className="mb-1 block text-xs font-medium text-slate-600">Budget / account</label>
+            <select required value={form.branch_budget_id} onChange={(e) => set("branch_budget_id", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
               <option value="">Select budget</option>
               {budgets.map((budget) => (
                 <option key={budget.id} value={budget.id}>
@@ -112,15 +115,15 @@ export default function Expenses() {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Expense type</label>
-            <select required value={form.expense_category} onChange={(e) => set("expense_category", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+            <label className="mb-1 block text-xs font-medium text-rose-700">Expense type</label>
+            <select required value={form.expense_category} onChange={(e) => set("expense_category", e.target.value)} className="w-full rounded-lg border border-rose-200 px-3 py-2 text-sm focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-100">
               <option value="">Select expense</option>
               {categories.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Payment account</label>
-            <select required value={form.account_id} onChange={(e) => set("account_id", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+            <label className="mb-1 block text-xs font-medium text-slate-600">Payment account</label>
+            <select required value={form.account_id} onChange={(e) => set("account_id", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
               <option value="">Select account</option>
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>{account.label} - {money(account.balance)}</option>
@@ -128,32 +131,32 @@ export default function Expenses() {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Amount</label>
-            <input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => set("amount", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-rose-700">Amount</label>
+            <input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(e) => set("amount", e.target.value)} className="w-full rounded-lg border border-rose-200 px-3 py-2 text-sm focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-100" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Payment date</label>
-            <input required type="date" value={form.entry_date} onChange={(e) => set("entry_date", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-slate-600">Payment date</label>
+            <input required type="date" value={form.entry_date} onChange={(e) => set("entry_date", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Receipt / reference</label>
-            <input value={form.payment_reference} onChange={(e) => set("payment_reference", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="Receipt number" />
+            <label className="mb-1 block text-xs font-medium text-slate-600">Receipt / reference</label>
+            <input value={form.payment_reference} onChange={(e) => set("payment_reference", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Receipt number" />
           </div>
           <div className="md:col-span-2 xl:col-span-3">
-            <label className="block text-xs text-gray-500 mb-1">Description</label>
-            <input value={form.description} onChange={(e) => set("description", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="What was purchased or paid" />
+            <label className="mb-1 block text-xs font-medium text-slate-600">Description</label>
+            <input value={form.description} onChange={(e) => set("description", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="What was purchased or paid" />
           </div>
         </div>
         <div className="mt-3 flex justify-end">
-          <button disabled={saving} className="px-4 py-2 bg-teal-600 text-white rounded-lg text-xs disabled:opacity-50">
+          <button disabled={saving} className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50">
             {saving ? "Posting…" : "Record and pay expense"}
           </button>
         </div>
       </form>
 
-      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-teal-100 bg-white shadow-sm">
         <table className="w-full text-xs">
-          <thead className="bg-gray-50 text-gray-500">
+          <thead className="bg-slate-900 text-slate-200">
             <tr>
               <th className="p-3 text-left">Budget</th>
               <th className="p-3 text-left">Date</th>
@@ -167,15 +170,15 @@ export default function Expenses() {
           <tbody>
             {rows.flatMap((row) =>
               (row.entries || []).filter((entry) => entry.kind === "expense").map((entry) => (
-                <tr key={`${row.id}-${entry.id}`} className="border-t border-gray-100">
+                <tr key={`${row.id}-${entry.id}`} className="border-t border-slate-100 transition-colors hover:bg-rose-50/40">
                   <td className="p-3 font-semibold">{row.category_name || row.branch_name}</td>
                   <td className="p-3">{entry.entry_date}</td>
                   <td className="p-3">{categories.find((item) => item.key === entry.expense_category)?.label || entry.expense_category || "Other"}</td>
-                  <td className="p-3 text-right text-red-600 font-semibold">{money(entry.amount)}</td>
+                  <td className="p-3 text-right font-semibold text-rose-700">{money(entry.amount)}</td>
                   <td className="p-3">{entry.description}</td>
                   <td className="p-3">{entry.payment_reference}</td>
                   <td className="p-3 text-right">
-                    <button type="button" onClick={() => removeEntry(row, entry)} className="text-red-500">Remove</button>
+                    <button type="button" onClick={() => removeEntry(row, entry)} className="rounded-md bg-rose-50 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-100">Remove</button>
                   </td>
                 </tr>
               ))

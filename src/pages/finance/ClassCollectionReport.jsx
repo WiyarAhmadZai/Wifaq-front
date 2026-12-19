@@ -161,15 +161,16 @@ export default function ClassCollectionReport() {
   return (
     <div className="px-4 py-5 max-w-[1400px] mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
+      <header className="mb-5 flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Class Collection Report</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance reports · student fees</p>
+          <h1 className="mt-1 text-xl font-bold text-white">Class Collection Report</h1>
+          <p className="mt-0.5 text-xs text-teal-50">
             For each class, who has paid for the selected month and who hasn't.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-semibold text-gray-600 uppercase">Period</label>
+          <label className="text-[10px] font-semibold text-teal-50 uppercase">Period</label>
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
@@ -183,7 +184,7 @@ export default function ClassCollectionReport() {
             ))}
           </select>
         </div>
-      </div>
+      </header>
 
       {/* School-wide stats */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
@@ -195,9 +196,9 @@ export default function ClassCollectionReport() {
       </div>
 
       {/* Class table */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
+      <div className="bg-white border border-teal-100 rounded-xl shadow-sm">
         <div className="px-3 py-2 border-b border-gray-100 flex items-center gap-2">
-          <h2 className="text-xs font-semibold text-gray-700 uppercase tracking-wider">By class</h2>
+          <h2 className="text-xs font-semibold text-teal-900 uppercase tracking-wider">By class</h2>
           <div className="ml-auto relative w-56 max-w-full">
             <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
@@ -214,7 +215,7 @@ export default function ClassCollectionReport() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px]">
             <thead>
-              <tr className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider bg-gray-50/60">
+              <tr className="text-left text-[10px] font-semibold text-teal-50 uppercase tracking-wider bg-slate-900">
                 <th className="w-8 px-2 py-2.5"></th>
                 <th className="px-3 py-2.5">Class</th>
                 <th className="px-3 py-2.5 text-right">Students</th>

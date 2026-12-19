@@ -102,13 +102,16 @@ export default function BranchBudgetForm() {
   ];
 
   return (
-    <div className="px-4 py-4 max-w-2xl">
-      <h2 className="text-base font-bold text-gray-800 mb-1">{id ? "Edit allocation" : "Allocate a budget"}</h2>
-      <p className="text-xs text-gray-500 mb-4">Pick the school level, course, or unit first. Forecast income and forecast expense start from last year and stay editable.</p>
-      <form onSubmit={submit} className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+    <div className="mx-auto max-w-3xl px-4 py-4">
+      <header className="mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance · budget</p>
+        <h2 className="mt-1 text-base font-bold text-white">{id ? "Edit allocation" : "Allocate a budget"}</h2>
+        <p className="mt-1 text-xs text-teal-50">Pick the school level, course, or unit first. Forecast income and forecast expense start from last year and stay editable.</p>
+      </header>
+      <form onSubmit={submit} className="space-y-3 rounded-xl border border-teal-100 border-t-4 border-t-teal-600 bg-white p-4 shadow-sm">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Category</label>
-          <select required value={form.finance_category_id} onChange={(e) => { set("finance_category_id", e.target.value); if (!id) pullForecast(e.target.value, form.year); }} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm">
+          <label className="mb-1 block text-xs font-medium text-slate-600">Category</label>
+          <select required value={form.finance_category_id} onChange={(e) => { set("finance_category_id", e.target.value); if (!id) pullForecast(e.target.value, form.year); }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
             <option value="">Select a category</option>
             {groups.map(([kind, label]) => {
               const items = categories.filter((category) => category.kind === kind);
@@ -125,35 +128,35 @@ export default function BranchBudgetForm() {
           )}
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Name</label>
-          <input required value={form.name} onChange={(e) => set("name", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" placeholder="Annual allocation" />
+          <label className="mb-1 block text-xs font-medium text-slate-600">Name</label>
+          <input required value={form.name} onChange={(e) => set("name", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" placeholder="Annual allocation" />
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Year</label>
-            <input required type="number" value={form.year} onChange={(e) => { set("year", e.target.value); if (!id) pullForecast(form.finance_category_id, e.target.value); }} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-slate-600">Year</label>
+            <input required type="number" value={form.year} onChange={(e) => { set("year", e.target.value); if (!id) pullForecast(form.finance_category_id, e.target.value); }} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">From</label>
-            <input required type="date" value={form.start_date} onChange={(e) => set("start_date", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-slate-600">From</label>
+            <input required type="date" value={form.start_date} onChange={(e) => set("start_date", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">To</label>
-            <input required type="date" value={form.end_date} onChange={(e) => set("end_date", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-slate-600">To</label>
+            <input required type="date" value={form.end_date} onChange={(e) => set("end_date", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" />
           </div>
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Allocated budget</label>
-          <input required type="number" min="0" step="0.01" value={form.allocated_amount} onChange={(e) => set("allocated_amount", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+          <label className="mb-1 block text-xs font-medium text-slate-600">Allocated budget</label>
+          <input required type="number" min="0" step="0.01" value={form.allocated_amount} onChange={(e) => set("allocated_amount", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Forecast income</label>
-            <input required type="number" min="0" step="0.01" value={form.forecast_income} onChange={(e) => set("forecast_income", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-emerald-700">Forecast income</label>
+            <input required type="number" min="0" step="0.01" value={form.forecast_income} onChange={(e) => set("forecast_income", e.target.value)} className="w-full rounded-lg border border-emerald-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Forecast expense</label>
-            <input required type="number" min="0" step="0.01" value={form.forecast_expense} onChange={(e) => set("forecast_expense", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+            <label className="mb-1 block text-xs font-medium text-rose-700">Forecast expense</label>
+            <input required type="number" min="0" step="0.01" value={form.forecast_expense} onChange={(e) => set("forecast_expense", e.target.value)} className="w-full rounded-lg border border-rose-200 px-3 py-2 text-sm focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-100" />
           </div>
         </div>
         {hint && <p className="text-[11px] text-teal-700">{hint}</p>}
@@ -161,12 +164,12 @@ export default function BranchBudgetForm() {
           <button type="button" onClick={() => pullForecast(form.finance_category_id, form.year)} className="text-xs text-teal-700 underline">Replace the forecast with last year's actuals</button>
         )}
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Notes</label>
-          <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm" />
+          <label className="mb-1 block text-xs font-medium text-slate-600">Notes</label>
+          <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100" />
         </div>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => navigate("/finance/branch-budgets")} className="px-4 py-1.5 bg-gray-200 text-gray-700 rounded-lg text-xs">Cancel</button>
-          <button disabled={saving} className="px-4 py-1.5 bg-teal-600 text-white rounded-lg text-xs disabled:opacity-50">{saving ? "Saving…" : "Save allocation"}</button>
+          <button type="button" onClick={() => navigate("/finance/branch-budgets")} className="rounded-lg bg-slate-100 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200">Cancel</button>
+          <button disabled={saving} className="rounded-lg bg-teal-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50">{saving ? "Saving…" : "Save allocation"}</button>
         </div>
       </form>
     </div>

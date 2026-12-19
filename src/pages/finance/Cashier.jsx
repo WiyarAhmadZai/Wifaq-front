@@ -355,26 +355,27 @@ export default function Cashier() {
 
   return (
     <div className="px-4 py-4 max-w-6xl mx-auto">
-      <div className="mb-4 flex items-center justify-between">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm">
         <div>
-          <h1 className="text-lg font-bold text-gray-900">Cashier</h1>
-          <p className="text-xs text-gray-500">Settle a student's outstanding bill in one transaction.</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance · student receipts</p>
+          <h1 className="text-lg font-bold text-white">Cashier</h1>
+          <p className="text-xs text-teal-50">Settle a student's outstanding bill in one transaction.</p>
         </div>
         <button
           onClick={() => navigate("/finance/fee-payments")}
-          className="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-lg hover:border-teal-300 hover:text-teal-700 text-xs font-medium"
+          className="rounded-lg border border-white/30 bg-white px-3 py-1.5 text-xs font-bold text-teal-900 shadow-sm hover:bg-teal-50"
         >
           Payment history →
         </button>
-      </div>
+      </header>
 
       {receipt ? (
         <ReceiptPanel receipt={receipt} onNew={handleNewTransaction} />
       ) : (
         <>
           {/* Student picker */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 shadow-sm">
-            <label className="block text-[10px] font-semibold text-gray-600 uppercase mb-1">Student</label>
+          <div className="bg-white rounded-xl border border-teal-100 border-t-4 border-t-teal-600 p-4 mb-4 shadow-sm">
+            <label className="block text-[10px] font-semibold text-teal-800 uppercase mb-1">Student</label>
             {!selectedStudentId ? (
               <>
                 <input
@@ -503,8 +504,8 @@ export default function Cashier() {
               {/* Payment summary */}
               {outstandingInvoices.length > 0 && (
                 <div className="lg:col-span-1">
-                  <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm sticky top-4">
-                    <h2 className="text-xs font-semibold text-gray-700 uppercase tracking-wider mb-3">Take payment</h2>
+                  <div className="bg-white rounded-xl border border-teal-100 border-t-4 border-t-teal-600 p-4 shadow-sm sticky top-4">
+                    <h2 className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-3">Take payment</h2>
 
                     <div className="bg-teal-50 border border-teal-100 rounded-lg p-3 mb-3">
                       <p className="text-[10px] uppercase text-teal-700 font-semibold">Receiving now</p>

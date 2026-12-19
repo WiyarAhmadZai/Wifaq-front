@@ -7,7 +7,7 @@ import {
   getPayslip, setPayslipAdvance,
   reversePayslipPayment, reverseRunPayments, changePayrollRunPeriod,
 } from "../../api/payroll";
-import { getAccounts } from "../../api/financial";
+import { getAccounts, getBranches } from "../../api/financial";
 import { peekCache } from "../../api/axios";
 import Swal from "sweetalert2";
 import { useAuth } from "../../admin/context/AuthContext";
@@ -120,6 +120,8 @@ export default function Payroll() {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [attendanceEnabled, setAttendanceEnabled] = useState(true);
+  const [branchId, setBranchId] = useState("");
+  const [branches, setBranches] = useState([]);
 
   const [preview, setPreview] = useState(null);
   // Preview filters — "blocked" is the one people reach for: it lists exactly
@@ -155,6 +157,9 @@ export default function Payroll() {
 
   useEffect(() => {
     fetchRuns();
+    getBranches()
+      .then((r) => setBranches(r.data?.data || r.data || []))
+      .catch(() => setBranches([]));
     // Every account that holds money — cash boxes included, not just a
     // dedicated "Payroll Bank". Asking for chart code 1112 by name meant any
     // install without that exact code showed an empty picker and the
@@ -197,6 +202,7 @@ export default function Payroll() {
         period_year: year,
         period_month: month,
         attendance_enabled: attendanceEnabled,
+        branch_id: branchId ? Number(branchId) : undefined,
       });
       setPreview(r.data?.data || null);
       setEdits({});
@@ -247,6 +253,7 @@ export default function Payroll() {
       const payload = {
         period_year: year, period_month: month, per_staff,
         attendance_enabled: attendanceEnabled,
+        ...(branchId ? { branch_id: Number(branchId) } : {}),
         ...(overrideReason ? { budget_override_reason: overrideReason } : {}),
       };
       const r = await commitPayroll(payload);
@@ -963,6 +970,14 @@ export default function Payroll() {
             <select value={month} onChange={(e) => setMonth(+e.target.value)}
               className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500">
               {MONTHS.map((m, i) => <option key={m} value={i+1}>{m}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Branch</label>
+            <select value={branchId} onChange={(e) => { setBranchId(e.target.value); setPreview(null); setEdits({}); }}
+              className="min-w-40 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500">
+              <option value="">All branches</option>
+              {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
             </select>
           </div>
           {canManage && (

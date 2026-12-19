@@ -12,6 +12,7 @@ export const getChartAccountBalance = (id) => get(`${BASE}/chart-of-accounts/${i
 
 // Accounts (Bank/Cash/Digital)
 export const getAccounts = (params = {}) => get(`${BASE}/accounts`, { params });
+export const getBranches = () => get('/branches/list', { cache: false });
 export const getAccount = (id) => get(`${BASE}/accounts/${id}`);
 export const createAccount = (data) => post(`${BASE}/accounts`, data);
 export const updateAccount = (id, data) => put(`${BASE}/accounts/${id}`, data);
@@ -58,6 +59,10 @@ export const getBalanceSheet = (asOf) =>
   get(`${BASE}/reports/balance-sheet`, { params: asOf ? { as_of: asOf } : {} });
 export const getProfitLoss = (from, to) =>
   get(`${BASE}/reports/profit-loss`, { params: { from, to } });
+export const getBranchPeriodReport = (params = {}) =>
+  get(`${BASE}/reports/branches`, { params, cache: false });
+export const getStudentFeeReport = (params = {}) =>
+  get(`${BASE}/reports/student-fees`, { params, cache: false });
 export const getMonthlyReport = (year, month) =>
   get(`${BASE}/reports/monthly`, { params: { year, month } });
 /**
@@ -109,6 +114,7 @@ export const addCourseCategories = () => post(`${BASE}/finance-categories/course
 
 export const getBranchBudgets = () => get(`${BASE}/branch-budgets`, { cache: false });
 export const getBranchBudgetIntake = (year) => get(`${BASE}/branch-budgets/intake`, { params: { year }, cache: false });
+export const getExpenseFormData = () => get(`${BASE}/branch-budgets/expense-form-data`, { cache: false });
 export const getBranchBudget = (id) => get(`${BASE}/branch-budgets/${id}`, { cache: false });
 export const getBranchBudgetFormData = () => get(`${BASE}/branch-budgets/form-data`, { cache: false });
 export const getBranchBudgetForecast = (params) => get(`${BASE}/branch-budgets/forecast`, { params, cache: false });

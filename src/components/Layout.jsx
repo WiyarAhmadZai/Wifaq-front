@@ -1750,6 +1750,8 @@ export default function Layout() {
       // the finance manager owes the owner each month.
       { label: "Balance Sheet", path: "/finance/balance-sheet", permission: "finance-reports.view" },
       { label: "Monthly Report", path: "/finance/monthly-report", permission: "finance-reports.view" },
+      { label: "Branch & Period Report", path: "/finance/reports/branches", permission: "finance-reports.view" },
+      { label: "Student Fees & Uniform", path: "/finance/reports/student-fees", permission: "finance-reports.view" },
       { label: "Class Collection", path: "/finance/reports/class-collection", permission: "fee-invoices.view" },
       { label: "Leadership Report", path: "/finance/reports/leadership", permission: "finance.view" },
     ]},
@@ -1765,6 +1767,7 @@ export default function Layout() {
       { label: "Budgets", path: "/finance/budgets", permission: "budgets.view" },
       { label: "Finance categories", path: "/finance/categories", permission: "finance-categories.view" },
       { label: "Branch allocations", path: "/finance/branch-budgets", permission: "branch-budgets.view" },
+      { label: "Expenses", path: "/finance/expenses", permission: "branch-budgets.add-expense" },
     ]},
     { label: "Setup", key: "finance-setup", children: [
       { label: "Chart of Accounts", path: "/finance/chart-of-accounts", permission: "chart-of-accounts.view" },

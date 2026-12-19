@@ -345,6 +345,7 @@ const Budgets = lazy(() => import("./pages/finance/Budgets"));
 const BudgetForm = lazy(() => import("./pages/finance/BudgetForm"));
 const FinanceCategories = lazy(() => import("./pages/finance/FinanceCategories"));
 const BranchBudgets = lazy(() => import("./pages/finance/BranchBudgets"));
+const Expenses = lazy(() => import("./pages/finance/Expenses"));
 const BranchBudgetForm = lazy(() => import("./pages/finance/BranchBudgetForm"));
 const FeeInvoices = lazy(() => import("./pages/finance/FeeInvoices"));
 const FeeInvoiceForm = lazy(() => import("./pages/finance/FeeInvoiceForm"));
@@ -355,6 +356,8 @@ const Cashier = lazy(() => import("./pages/finance/Cashier"));
 const StudentPayments = lazy(() => import("./pages/finance/StudentPayments"));
 const ClassCollectionReport = lazy(() => import("./pages/finance/ClassCollectionReport"));
 const LeadershipReport = lazy(() => import("./pages/finance/LeadershipReport"));
+const BranchFinanceReport = lazy(() => import("./pages/finance/BranchFinanceReport"));
+const StudentFeesReport = lazy(() => import("./pages/finance/StudentFeesReport"));
 const FinanceInbox = lazy(() => import("./pages/finance/FinanceInbox"));
 const FeeExtensions = lazy(() => import("./pages/finance/FeeExtensions"));
 const Parties = lazy(() => import("./pages/finance/Parties"));
@@ -846,6 +849,7 @@ function App() {
             <Route path="finance/branch-budgets" element={<Suspense fallback={<PageLoader />}><BranchBudgets /></Suspense>} />
             <Route path="finance/branch-budgets/create" element={<Suspense fallback={<PageLoader />}><BranchBudgetForm /></Suspense>} />
             <Route path="finance/branch-budgets/edit/:id" element={<Suspense fallback={<PageLoader />}><BranchBudgetForm /></Suspense>} />
+            <Route path="finance/expenses" element={<Suspense fallback={<PageLoader />}><Expenses /></Suspense>} />
             <Route path="finance/budgets" element={<Suspense fallback={<PageLoader />}><Budgets /></Suspense>} />
             <Route path="finance/budgets/create" element={<Suspense fallback={<PageLoader />}><BudgetForm /></Suspense>} />
             <Route path="finance/budgets/edit/:id" element={<Suspense fallback={<PageLoader />}><BudgetForm /></Suspense>} />
@@ -855,6 +859,8 @@ function App() {
             <Route path="finance/students/:studentId/payments" element={<Suspense fallback={<PageLoader />}><StudentPayments /></Suspense>} />
             <Route path="finance/reports/class-collection" element={<Suspense fallback={<PageLoader />}><ClassCollectionReport /></Suspense>} />
             <Route path="finance/reports/leadership" element={<Suspense fallback={<PageLoader />}><LeadershipReport /></Suspense>} />
+            <Route path="finance/reports/branches" element={<Suspense fallback={<PageLoader />}><BranchFinanceReport /></Suspense>} />
+            <Route path="finance/reports/student-fees" element={<Suspense fallback={<PageLoader />}><StudentFeesReport /></Suspense>} />
             {/* Old paths now redirect to the single Cashier flow. */}
             <Route path="finance/fee-payments/create" element={<Navigate to="/finance/cashier" replace />} />
             <Route path="finance/student-statements" element={<Navigate to="/finance/cashier" replace />} />

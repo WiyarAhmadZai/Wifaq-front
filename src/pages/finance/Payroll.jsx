@@ -171,7 +171,7 @@ export default function Payroll() {
         // Offer the dedicated payroll account first when one exists; it is a
         // preference now, not a requirement.
         setAccounts([...rows].sort((a, b) =>
-          (b.chart_account?.code === "1112") - (a.chart_account?.code === "1112")));
+          Number(/school|budget/i.test(b.account_name || "")) - Number(/school|budget/i.test(a.account_name || ""))));
         setAccountsError(null);
       })
       .catch((e) => {
@@ -1617,7 +1617,8 @@ function AccountPickerModal({ picker, accounts, paying, run, onConfirm, onClose 
   const isBulk = picker.kind === "all";
   const slips = isBulk ? picker.payslips : [picker.slip];
   const total = slips.reduce((s, p) => s + Number(p.net_pay || 0), 0);
-  const [selected, setSelected] = useState(null);
+  const preferred = accounts.find((account) => /school|budget/i.test(account.account_name || ""));
+  const [selected, setSelected] = useState(preferred?.id || null);
   // At least one account that can actually cover the payment.
   const anyFunded = accounts.some((a) => Number(a.current_balance) >= total);
 

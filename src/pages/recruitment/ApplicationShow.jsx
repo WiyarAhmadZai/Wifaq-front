@@ -330,6 +330,8 @@ export default function ApplicationShow() {
     salary_amount: "",
     salary_currency: "AFN",
     start_date: "",
+    probation_months: "",
+    review_every_months: "",
     daily_hours: "",
     additional_terms: "",
     job_responsibilities: "",
@@ -736,6 +738,8 @@ export default function ApplicationShow() {
           salary_amount: offer.salary_amount || "",
           salary_currency: offer.salary_currency || "AFN",
           start_date: offer.start_date?.split("T")[0] || "",
+          probation_months: offer.probation_months || "",
+          review_every_months: offer.review_every_months || "",
           daily_hours: offer.daily_hours || "",
           additional_terms: offer.additional_terms || "",
           job_responsibilities: offer.job_responsibilities || "",
@@ -759,6 +763,8 @@ export default function ApplicationShow() {
       // STEP 1: Create the offer first (without sending email yet if there's a file)
       const createResponse = await post(`/recruitment/applications/${id}/offer`, {
         ...offerData,
+        probation_months: offerData.probation_months || null,
+        review_every_months: offerData.review_every_months || null,
         send_email: false, // Always false initially - we'll send after file upload
       });
 
@@ -818,6 +824,8 @@ export default function ApplicationShow() {
     try {
       const response = await put(`/recruitment/applications/${id}/offer`, {
         ...offerData,
+        probation_months: offerData.probation_months || null,
+        review_every_months: offerData.review_every_months || null,
         send_email: false, 
       });
 
@@ -1892,6 +1900,14 @@ export default function ApplicationShow() {
                             <p className="text-xs text-teal-600 mb-1">Daily Hours</p>
                             <p className="text-sm font-medium text-gray-800">{existingOffer.daily_hours ? `${existingOffer.daily_hours} hours/day` : "—"}</p>
                           </div>
+                          <div>
+                            <p className="text-xs text-teal-600 mb-1">Probation period</p>
+                            <p className="text-sm font-medium text-gray-800">{existingOffer.probation_months ? `${existingOffer.probation_months} months, review on ${formatDate(existingOffer.probation_end_date)}` : "No probation"}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-teal-600 mb-1">Contract and salary review</p>
+                            <p className="text-sm font-medium text-gray-800">{existingOffer.review_every_months === 12 ? "Once a year" : existingOffer.review_every_months === 6 ? "Every 6 months" : "No scheduled review"}</p>
+                          </div>
                         </div>
 
                         {/* Job Responsibilities */}
@@ -2092,6 +2108,35 @@ export default function ApplicationShow() {
                             value={offerData.start_date}
                             onChange={(e) => setOfferData({ ...offerData, start_date: e.target.value })}
                             className="w-full p-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-gray-500 mb-1.5 block">Probation period</label>
+                          <select
+                            value={offerData.probation_months}
+                            onChange={(e) => setOfferData({ ...offerData, probation_months: e.target.value })}
+                            className="w-full p-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                          >
+                            <option value="">No probation</option>
+                            <option value="1">1 month</option>
+                            <option value="3">3 months</option>
+                            <option value="6">6 months</option>
+                          </select>
+                          <p className="text-[11px] text-gray-400 mt-1">HR is reminded on the day this period ends.</p>
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-gray-500 mb-1.5 block">Contract and salary review</label>
+                          <select
+                            value={offerData.review_every_months}
+                            onChange={(e) => setOfferData({ ...offerData, review_every_months: e.target.value })}
+                            className="w-full p-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                          >
+                            <option value="">No scheduled review</option>
+                            <option value="6">Every 6 months</option>
+                            <option value="12">Once a year</option>
+                          </select>
+                          <p className="text-[11px] text-gray-400 mt-1">HR is reminded on each review date.</p>
                         </div>
 
                         {/* Daily Hours */}
@@ -2364,6 +2409,14 @@ export default function ApplicationShow() {
                         <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                           <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Daily Hours</p>
                           <p className="text-sm font-bold text-gray-800">{existingOffer.daily_hours ? `${existingOffer.daily_hours} hrs/day` : "—"}</p>
+                        </div>
+                        <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                          <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Probation period</p>
+                          <p className="text-sm font-bold text-gray-800">{existingOffer.probation_months ? `${existingOffer.probation_months} months, review on ${formatDate(existingOffer.probation_end_date)}` : "No probation"}</p>
+                        </div>
+                        <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                          <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Contract and salary review</p>
+                          <p className="text-sm font-bold text-gray-800">{existingOffer.review_every_months === 12 ? "Once a year" : existingOffer.review_every_months === 6 ? "Every 6 months" : "No scheduled review"}</p>
                         </div>
                         <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                           <p className="text-xs text-gray-500 uppercase font-semibold mb-1">Department</p>

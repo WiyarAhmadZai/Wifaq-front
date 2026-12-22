@@ -226,6 +226,7 @@ const RULES = [
   { prefix: "/finance/fee-payments", permission: "fee-payments.view" },
   { prefix: "/finance/payments", permission: "payments.view" },
   { prefix: "/finance/budgets", permission: "budgets.view" },
+  { prefix: "/finance/expenses", permission: "branch-budgets.add-expense" },
   { prefix: "/finance/branch-budgets", permission: "branch-budgets.view" },
   { prefix: "/finance/categories", permission: "finance-categories.view" },
   { prefix: "/finance/inbox", permission: "finance-inbox.view" },

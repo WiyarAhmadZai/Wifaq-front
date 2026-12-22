@@ -310,6 +310,9 @@ export default function ContractsShow() {
               {data.has_probation && data.probation_end_date && (
                 <InfoCard icon={Icons.Calendar} label="Probation End" value={data.probation_end_date} />
               )}
+              {data.next_review_date && (
+                <InfoCard icon={Icons.Calendar} label="Next review" value={data.next_review_date} />
+              )}
               <InfoCard icon={Icons.Currency} label="Salary" value={`${data.salary_currency || 'AFN'} ${parseFloat(data.salary).toLocaleString()}`} />
             </div>
           </div>

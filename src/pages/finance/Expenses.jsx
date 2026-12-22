@@ -13,6 +13,35 @@ const money = (n) => Number(n || 0).toLocaleString("en-US", {
   maximumFractionDigits: 2,
 });
 
+function BookCompare({ rows }) {
+  const bookIncome = rows.reduce((sum, row) => sum + (row.entries || [])
+    .filter((entry) => entry.kind === "income" && /book/i.test(entry.description || ""))
+    .reduce((inner, entry) => inner + Number(entry.amount || 0), 0), 0);
+  const bookExpense = rows.reduce((sum, row) => sum + (row.entries || [])
+    .filter((entry) => entry.kind === "expense" && (entry.expense_category === "books" || entry.expense_category === "printing"))
+    .reduce((inner, entry) => inner + Number(entry.amount || 0), 0), 0);
+  const net = bookIncome - bookExpense;
+
+  return (
+    <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
+        <div className="text-[10px] uppercase tracking-wide text-emerald-700">Book income</div>
+        <div className="text-sm font-semibold text-emerald-900">{money(bookIncome)}</div>
+      </div>
+      <div className="rounded-xl border border-rose-100 bg-rose-50 px-3 py-2">
+        <div className="text-[10px] uppercase tracking-wide text-rose-700">Book expense</div>
+        <div className="text-sm font-semibold text-rose-900">{money(bookExpense)}</div>
+      </div>
+      <div className="rounded-xl border border-slate-200 bg-white px-3 py-2">
+        <div className="text-[10px] uppercase tracking-wide text-slate-500">Book result</div>
+        <div className={`text-sm font-semibold ${net >= 0 ? "text-emerald-800" : "text-rose-800"}`}>
+          {net >= 0 ? "Profit" : "Loss"} {money(Math.abs(net))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Expenses() {
   const [budgets, setBudgets] = useState([]);
   const [accounts, setAccounts] = useState([]);
@@ -45,6 +74,20 @@ export default function Expenses() {
 
   function set(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function chooseBudget(value) {
+    const budget = budgets.find((item) => String(item.id) === String(value));
+    const matching = accounts.find((account) => (
+      budget?.branch_id
+        ? String(account.branch_id) === String(budget.branch_id)
+        : String(account.label || "").toLowerCase().includes("school")
+    ));
+    setForm((current) => ({
+      ...current,
+      branch_budget_id: value,
+      account_id: matching ? String(matching.id) : current.account_id,
+    }));
   }
 
   async function submit(event) {
@@ -101,11 +144,13 @@ export default function Expenses() {
         <p className="mt-1 text-xs text-teal-50">Pay an expense from the budget account for the selected branch or unit.</p>
       </header>
 
+      <BookCompare rows={rows} />
+
       <form onSubmit={submit} className="mb-5 rounded-xl border border-teal-100 border-t-4 border-t-teal-600 bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">Budget / account</label>
-            <select required value={form.branch_budget_id} onChange={(e) => set("branch_budget_id", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
+            <select required value={form.branch_budget_id} onChange={(e) => chooseBudget(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
               <option value="">Select budget</option>
               {budgets.map((budget) => (
                 <option key={budget.id} value={budget.id}>

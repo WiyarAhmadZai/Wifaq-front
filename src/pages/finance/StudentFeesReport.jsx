@@ -137,6 +137,7 @@ export default function StudentFeesReport() {
         <Stat label="Outstanding on this year's invoices" value={summary.outstanding} tone="amber" />
         <Stat label={`Uniform billed in ${year}`} value={summary.uniform_billed} tone="teal" />
         <Stat label={`Uniform receipts recorded in ${year}`} value={summary.uniform_received} tone="green" />
+        <Stat label={`Book receipts recorded in ${year}`} value={summary.book_received} tone="teal" />
         <Stat label="Paid against this year's invoices" value={summary.paid_against_year_invoices} />
         <Stat label={`Transport received · ${report?.transport_period?.label || "Year to date"}`} value={summary.transport_received} tone="teal" />
       </section>

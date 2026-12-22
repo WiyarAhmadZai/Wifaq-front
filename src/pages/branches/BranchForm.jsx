@@ -49,6 +49,7 @@ export default function BranchForm() {
     phone: "",
     manager: "",
     status: true,
+    is_school: true,
     established_year: "",
     address: "",
   });
@@ -72,6 +73,7 @@ export default function BranchForm() {
         phone: cd.phone || "",
         manager: cd.manager || "",
         status: cd.status === true || cd.status === 1 || cd.status === "1" || cd.status === "true",
+        is_school: cd.is_school !== false && cd.is_school !== 0 && cd.is_school !== "0",
         established_year: cd.established_year || "",
         address: cd.address || "",
       });
@@ -91,6 +93,7 @@ export default function BranchForm() {
           phone: branchData.phone || "",
           manager: branchData.manager || "",
           status: normalizedStatus,
+          is_school: branchData.is_school !== false && branchData.is_school !== 0 && branchData.is_school !== "0",
           established_year: branchData.established_year || "",
           address: branchData.address || "",
         });
@@ -261,6 +264,23 @@ export default function BranchForm() {
                 min="1900"
                 max={new Date().getFullYear()}
               />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                This is a school
+              </label>
+              <div className="flex items-center mt-3">
+                <input
+                  type="checkbox"
+                  name="is_school"
+                  checked={formData.is_school}
+                  onChange={handleInputChange}
+                  className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                />
+                <label className="ml-2 text-sm text-gray-700">
+                  Staff salaries for every school come out of the shared School budget account.
+                </label>
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

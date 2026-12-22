@@ -36,6 +36,8 @@ const MODULE_LABELS = {
   "course-students": "Course students",
   "course-fees": "Course fees",
   "annual-reports": "Student Annual Report",
+  "branch-budgets": "Branch budgets",
+  "finance-categories": "Finance categories",
 };
 
 const SPECIAL_ACTIVITY_MODULES = [

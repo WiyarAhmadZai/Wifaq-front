@@ -10,6 +10,7 @@ import {
   addBranchBudgetExpense,
   deleteBranchBudgetEntry,
   getBranchBudget,
+  getExpenseFormData,
 } from "../../api/financial";
 
 const money = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -44,14 +45,36 @@ function EntryDialog({ kind, onClose, onSave }) {
   const [amount, setAmount] = useState("");
   const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [description, setDescription] = useState("");
+  const [expenseCategory, setExpenseCategory] = useState("");
+  const [accountId, setAccountId] = useState("");
+  const [categories, setCategories] = useState([]);
+  const [accounts, setAccounts] = useState([]);
   const [saving, setSaving] = useState(false);
   const title = kind === "income" ? "Add actual income" : "Add actual expense";
+
+  useEffect(() => {
+    if (kind !== "expense") return;
+    getExpenseFormData()
+      .then((res) => {
+        setCategories(res.data?.data?.categories || []);
+        setAccounts(res.data?.data?.accounts || []);
+      })
+      .catch(() => {
+        setCategories([]);
+        setAccounts([]);
+      });
+  }, [kind]);
 
   async function submit(e) {
     e.preventDefault();
     setSaving(true);
     try {
-      await onSave({ amount: Number(amount), entry_date: entryDate, description });
+      const body = { amount: Number(amount), entry_date: entryDate, description };
+      if (kind === "expense") {
+        body.expense_category = expenseCategory;
+        body.account_id = Number(accountId);
+      }
+      await onSave(body);
       onClose();
     } catch (error) {
       Swal.fire("Could not save", error.response?.data?.message || "Try again.", "error");
@@ -64,6 +87,20 @@ function EntryDialog({ kind, onClose, onSave }) {
     <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" onClick={onClose}>
       <form onClick={(e) => e.stopPropagation()} onSubmit={submit} className="bg-white border-t-4 border-teal-600 rounded-2xl w-full max-w-md p-5 shadow-xl">
         <h3 className="text-sm font-bold text-slate-900 mb-3">{title}</h3>
+        {kind === "expense" && (
+          <>
+            <label className="block text-xs text-gray-500 mb-1">Expense type</label>
+            <select required value={expenseCategory} onChange={(e) => setExpenseCategory(e.target.value)} className="w-full mb-3 px-3 py-2 border border-gray-200 rounded-lg text-sm">
+              <option value="">Select expense</option>
+              {categories.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
+            </select>
+            <label className="block text-xs text-gray-500 mb-1">Payment account</label>
+            <select required value={accountId} onChange={(e) => setAccountId(e.target.value)} className="w-full mb-3 px-3 py-2 border border-gray-200 rounded-lg text-sm">
+              <option value="">Select account</option>
+              {accounts.map((account) => <option key={account.id} value={account.id}>{account.label} - {money(account.balance)}</option>)}
+            </select>
+          </>
+        )}
         <label className="block text-xs text-gray-500 mb-1">Amount</label>
         <input required type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full mb-3 px-3 py-2 border border-gray-200 rounded-lg text-sm" />
         <label className="block text-xs text-gray-500 mb-1">Date</label>

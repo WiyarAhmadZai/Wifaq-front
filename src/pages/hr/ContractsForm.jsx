@@ -17,6 +17,7 @@ export default function ContractsForm() {
     end_date: "",
     has_probation: false,
     probation_end_date: "",
+    review_every_months: "",
     salary: "",
     salary_currency: "AFN",
     allowances: {},
@@ -110,6 +111,7 @@ export default function ContractsForm() {
         end_date: formatDateForInput(data.end_date),
         has_probation: data.has_probation || false,
         probation_end_date: formatDateForInput(data.probation_end_date),
+        review_every_months: data.review_every_months || "",
         salary: data.salary || "",
         salary_currency: data.salary_currency || "AFN",
         allowances: data.allowances || {},
@@ -138,6 +140,7 @@ export default function ContractsForm() {
         end_date: formatDateForInput(data.end_date),
         has_probation: data.has_probation || false,
         probation_end_date: formatDateForInput(data.probation_end_date),
+        review_every_months: data.review_every_months || "",
         salary: data.salary || "",
         salary_currency: data.salary_currency || "AFN",
         allowances: data.allowances || {},
@@ -172,6 +175,9 @@ export default function ContractsForm() {
       staff_id: staff.id,
       contract_type: staff.contract_type || prev.contract_type,
       start_date: staff.start_date || prev.start_date,
+      has_probation: Boolean(staff.probation_months),
+      probation_end_date: staff.probation_end_date || prev.probation_end_date,
+      review_every_months: staff.review_every_months || "",
       salary: staff.offered_salary || prev.salary,
       salary_currency: staff.salary_currency || prev.salary_currency || "AFN",
     }));
@@ -186,7 +192,7 @@ export default function ContractsForm() {
     e.preventDefault();
     setSaving(true);
     try {
-      const submitData = { ...formData };
+      const submitData = { ...formData, review_every_months: formData.review_every_months || null };
       if (!submitData.end_date) delete submitData.end_date;
       if (!submitData.expected_time) delete submitData.expected_time;
 
@@ -372,9 +378,23 @@ export default function ContractsForm() {
                 <label className="block text-xs font-medium text-gray-700 mb-1">Probation End Date</label>
                 <DateField name="probation_end_date" value={formData.probation_end_date} onChange={handleChange}
                   className="w-full sm:w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-xs" />
-                <p className="text-[10px] text-gray-400 mt-1">Default: 1 month from start date. You can adjust.</p>
+                <p className="text-[10px] text-gray-400 mt-1">HR is reminded on this date to review the contract. You can adjust the date.</p>
               </div>
             )}
+            <div className="mt-3">
+              <label className="block text-xs font-medium text-gray-700 mb-1">Contract and salary review</label>
+              <select
+                name="review_every_months"
+                value={formData.review_every_months}
+                onChange={handleChange}
+                className="w-full sm:w-64 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-xs"
+              >
+                <option value="">No scheduled review</option>
+                <option value="6">Every 6 months</option>
+                <option value="12">Once a year</option>
+              </select>
+              <p className="text-[10px] text-gray-400 mt-1">HR is reminded on each review date, counted from the start date.</p>
+            </div>
           </div>
 
           {/* Salary + Currency */}

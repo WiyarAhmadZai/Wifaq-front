@@ -174,24 +174,25 @@ export default function FinanceDashboard() {
       {(() => {
         const activeBudgets = (data.budgets || []).filter((b) => b.status === "active");
         if (activeBudgets.length === 0) return null;
-        const ab = activeBudgets[0];
-        const abBudgeted = parseFloat(ab.total_budgeted || 0);
-        const abSpent = parseFloat(ab.total_spent || 0);
-        const abPct = abBudgeted > 0 ? Math.round((abSpent / abBudgeted) * 100) : 0;
         return (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-gray-800 truncate">Current active budget: {ab.name}</p>
-                <p className="text-[10px] text-gray-500">{fmtDate(ab.start_date)} → {fmtDate(ab.end_date)} · {abSpent.toLocaleString()} / {abBudgeted.toLocaleString()} AFN used</p>
-              </div>
-            </div>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${abPct > 90 ? "bg-red-100 text-red-700 border-red-200" : abPct > 70 ? "bg-amber-100 text-amber-700 border-amber-200" : "bg-emerald-100 text-emerald-700 border-emerald-200"}`}>
-              {abPct}%
-            </span>
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+            <p className="text-xs font-semibold text-gray-800">Active budgets: {activeBudgets.length}</p>
+            {activeBudgets.map((ab) => {
+              const abBudgeted = parseFloat(ab.total_budgeted || 0);
+              const abSpent = parseFloat(ab.total_spent || 0);
+              const abPct = abBudgeted > 0 ? Math.round((abSpent / abBudgeted) * 100) : 0;
+              return (
+                <div key={ab.id || ab.name} className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-gray-800 truncate">{ab.name}</p>
+                    <p className="text-[10px] text-gray-500">{fmtDate(ab.start_date)} → {fmtDate(ab.end_date)} · {abSpent.toLocaleString()} / {abBudgeted.toLocaleString()} AFN used</p>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${abPct > 90 ? "bg-red-100 text-red-700 border-red-200" : abPct > 70 ? "bg-amber-100 text-amber-700 border-amber-200" : "bg-emerald-100 text-emerald-700 border-emerald-200"}`}>
+                    {abPct}%
+                  </span>
+                </div>
+              );
+            })}
           </div>
         );
       })()}

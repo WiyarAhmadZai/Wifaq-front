@@ -70,7 +70,7 @@ export default function Budgets() {
   const handleApprove = async (id) => {
     const r = await Swal.fire({
       title: "Approve budget?",
-      text: "This will make it the active budget for this period. Ensure no overlapping active budget exists.",
+      text: "This budget will become active. Other section budgets can stay active at the same time.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Approve",
@@ -143,7 +143,7 @@ export default function Budgets() {
                       budget.status === "closed" ? "bg-gray-100 text-gray-600 border-gray-300" :
                       "bg-amber-50 text-amber-700 border-amber-200"
                     }`}>
-                      {budget.status === "active" ? "Active (current)" : budget.status}
+                      {budget.status === "active" ? "Active" : budget.status}
                     </span>
                     {budget.status === "draft" && (
                       <>

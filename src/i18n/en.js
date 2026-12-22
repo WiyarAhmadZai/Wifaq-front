@@ -5129,6 +5129,8 @@ export default {
   "This will enforce budget rules and lock the entry as posted.": "This will enforce budget rules and lock the entry as posted.",
   "This will fail if any role or user has it. Detach it first.": "This will fail if any role or user has it. Detach it first.",
   "This will make it the active budget for this period. Ensure no overlapping active budget exists.": "This will make it the active budget for this period. Ensure no overlapping active budget exists.",
+  "This budget will become active. Other section budgets can stay active at the same time.": "This budget will become active. Other section budgets can stay active at the same time.",
+  "Active budgets": "Active budgets",
   "This will remove it from all classes in this grade.": "This will remove it from all classes in this grade.",
   "This will remove the subject from this time slot": "This will remove the subject from this time slot",
   "This will remove the teacher record.": "This will remove the teacher record.",

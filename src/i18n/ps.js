@@ -5130,6 +5130,8 @@ export default {
   "This will enforce budget rules and lock the entry as posted.": "دا به د بودیجې قواعد پلي کړي او ثبت د ثبت شوي په توګه وتړي.",
   "This will fail if any role or user has it. Detach it first.": "که کوم رول یا کاروونکی یې ولري، دا به ناکام شي. لومړی یې جلا کړئ.",
   "This will make it the active budget for this period. Ensure no overlapping active budget exists.": "دا به یې د دې دورې فعاله بودیجه کړي. ډاډ ترلاسه کړئ چې بله ټکر لرونکې فعاله بودیجه نشته.",
+  "This budget will become active. Other section budgets can stay active at the same time.": "دا بودیجه به فعاله شي. د نورو برخو بودیجې هم په همدې وخت کې فعالې پاتې کېدای شي.",
+  "Active budgets": "فعالې بودیجې",
   "This will remove it from all classes in this grade.": "دا به یې په دې درجه کې له ټولو ټولګیو لرې کړي.",
   "This will remove the subject from this time slot": "دا به مضمون له دې وخت څخه لرې کړي",
   "This will remove the teacher record.": "دا به د ښوونکي ریکارډ لرې کړي.",

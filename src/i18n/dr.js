@@ -5130,6 +5130,8 @@ export default {
   "This will enforce budget rules and lock the entry as posted.": "این قواعد بودجه را تطبیق می‌کند و ثبت را به‌عنوان ثبت شده قفل می‌کند.",
   "This will fail if any role or user has it. Detach it first.": "اگر نقش یا کاربری آن را داشته باشد ناکام می‌شود. اول آن را جدا کنید.",
   "This will make it the active budget for this period. Ensure no overlapping active budget exists.": "این آن را بودجه فعال این دوره می‌سازد. مطمئن شوید بودجه فعال متداخل دیگری وجود ندارد.",
+  "This budget will become active. Other section budgets can stay active at the same time.": "این بودجه فعال می‌شود. بودجه بخش‌های دیگر هم می‌تواند همزمان فعال بماند.",
+  "Active budgets": "بودجه‌های فعال",
   "This will remove it from all classes in this grade.": "این آن را از همه صنوف این درجه برمی‌دارد.",
   "This will remove the subject from this time slot": "این مضمون را از این وقت برمی‌دارد",
   "This will remove the teacher record.": "این ریکارد معلم را برمی‌دارد.",

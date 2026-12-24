@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../admin/context/AuthContext";
-import { listCourses, listCoursePayments, listCourseStudents, collectCourseFee, updateCourseFee, deleteCourseFee } from "../../api/courses";
+import CrudPage from "../../components/CrudPage";
+import { listCourses, listCourseStudents, collectCourseFee, updateCourseFee } from "../../api/courses";
 
 function day(value) {
   return String(value || "").slice(0, 10);
@@ -12,20 +13,22 @@ export default function CourseFees() {
   const canChange = isSuperAdmin || canCollect;
   const [courses, setCourses] = useState([]);
   const [courseId, setCourseId] = useState("");
-  const [payments, setPayments] = useState([]);
   const [students, setStudents] = useState([]);
   const [form, setForm] = useState({ course_student_id: "", amount: "", paid_on: "", note: "" });
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
+  const [listKey, setListKey] = useState(0);
 
-  const load = () => listCoursePayments({ course_id: courseId || undefined })
-    .then((r) => setPayments(r.data?.data || []))
-    .catch((e) => setError(e.response?.data?.message || "Could not load payments."));
   const loadStudents = () => listCourseStudents({ course_id: courseId || undefined })
     .then((r) => setStudents(r.data?.data || []))
     .catch(() => {});
+  const refreshList = () => {
+    setListKey((key) => key + 1);
+    loadStudents();
+  };
+
   useEffect(() => { listCourses().then((r) => setCourses(r.data?.data || [])).catch(() => {}); }, []);
-  useEffect(() => { load(); loadStudents(); }, [courseId]);
+  useEffect(() => { loadStudents(); }, [courseId]);
 
   async function collect(event) {
     event.preventDefault();
@@ -33,8 +36,7 @@ export default function CourseFees() {
     try {
       await collectCourseFee(form);
       setForm({ course_student_id: "", amount: "", paid_on: "", note: "" });
-      load();
-      loadStudents();
+      refreshList();
     } catch (e) {
       setError(e.response?.data?.message || "Could not record the fee.");
     }
@@ -50,23 +52,9 @@ export default function CourseFees() {
         note: editing.note,
       });
       setEditing(null);
-      load();
-      loadStudents();
+      refreshList();
     } catch (e) {
       setError(e.response?.data?.message || "Could not update the fee.");
-    }
-  }
-
-  async function remove(row) {
-    if (!window.confirm("Remove this payment? The amount will leave the course account.")) return;
-    setError("");
-    try {
-      await deleteCourseFee(row.id);
-      if (editing?.id === row.id) setEditing(null);
-      load();
-      loadStudents();
-    } catch (e) {
-      setError(e.response?.data?.message || "Could not remove the fee.");
     }
   }
 
@@ -106,27 +94,29 @@ export default function CourseFees() {
         </div>
       </form>
     )}
-    <div className="overflow-x-auto rounded-xl border bg-white">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 text-left text-[10px] uppercase text-gray-500"><tr><th className="px-3 py-2">Date</th><th>Student</th><th>Course</th><th>Amount</th><th>Note</th>{canChange && <th className="px-3 py-2 text-right">Actions</th>}</tr></thead>
-        <tbody>{payments.map((row) => <tr key={row.id} className="border-t">
-          <td className="px-3 py-2">{day(row.paid_on)}</td>
-          <td>{row.course_student?.first_name} {row.course_student?.last_name}</td>
-          <td>{row.course_student?.course?.name}</td>
-          <td>{Number(row.amount).toLocaleString()}</td>
-          <td className="text-xs text-gray-500">{row.note}</td>
-          {canChange && <td className="px-3 py-2 text-right whitespace-nowrap">
-            <button type="button" onClick={() => setEditing({
-              id: row.id,
-              student: `${row.course_student?.first_name || ""} ${row.course_student?.last_name || ""}`.trim(),
-              amount: String(row.amount),
-              paid_on: day(row.paid_on),
-              note: row.note || "",
-            })} className="mr-2 rounded-lg border border-teal-700 px-2 py-1 text-xs font-bold text-teal-800">Edit</button>
-            <button type="button" onClick={() => remove(row)} className="rounded-lg border border-red-700 px-2 py-1 text-xs font-bold text-red-700">Delete</button>
-          </td>}
-        </tr>)}</tbody>
-      </table>
-    </div>
+    <CrudPage
+      key={`${courseId}-${listKey}`}
+      title="Course fee payments"
+      apiEndpoint="/courses/payments"
+      deleteEndpoint={canChange ? "/courses/payments" : null}
+      baseParams={{ course_id: courseId || undefined }}
+      onChanged={loadStudents}
+      listColumns={[
+        { key: "paid_on", label: "Date", render: (value) => day(value) },
+        { key: "student", label: "Student", render: (_value, row) => `${row.course_student?.first_name || ""} ${row.course_student?.last_name || ""}`.trim() },
+        { key: "course", label: "Course", render: (_value, row) => row.course_student?.course?.name || "" },
+        { key: "amount", label: "Amount", render: (value) => Number(value || 0).toLocaleString() },
+        { key: "note", label: "Note" },
+      ]}
+      rowActions={canChange ? (row) => (
+        <button type="button" onClick={() => setEditing({
+          id: row.id,
+          student: `${row.course_student?.first_name || ""} ${row.course_student?.last_name || ""}`.trim(),
+          amount: String(row.amount),
+          paid_on: day(row.paid_on),
+          note: row.note || "",
+        })} className="mr-1 text-xs font-semibold text-teal-800">Edit</button>
+      ) : null}
+    />
   </div>;
 }

@@ -44,6 +44,7 @@ export default function CrudPage({
    * the list — call it after a mutation so the row updates immediately.
    */
   rowActions = null,
+  onChanged = null,
   /**
    * Columns for Excel / Print, when the export should carry MORE than the table
    * shows. Same shape as `listColumns`. Defaults to `listColumns`, so every
@@ -179,6 +180,7 @@ export default function CrudPage({
       const data = response.data?.data || response.data || [];
       setItems(Array.isArray(data) ? data : []);
       if (response.data?.meta) setMeta(response.data.meta);
+      else if (Array.isArray(data)) setMeta({ current_page: 1, last_page: 1, per_page: data.length || 15, total: data.length });
     } catch (error) {
       if (mine !== listRequest.current || error?.code === "ERR_CANCELED" || error?.name === "CanceledError") return;
       console.error("Fetch error:", error);
@@ -293,6 +295,7 @@ export default function CrudPage({
         await del(`${deleteEndpoint ?? apiEndpoint}/${id}`, { timeout: 60000 });
         Swal.fire({ icon: "success", title: "Deleted", timer: 1500, showConfirmButton: false });
         refresh();
+        onChanged?.();
       } catch (error) {
         const message = error?.response?.data?.message
           || (error?.code === "ECONNABORTED" ? "The server took too long. Try again." : null)

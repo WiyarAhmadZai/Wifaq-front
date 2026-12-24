@@ -35,6 +35,7 @@ const WITHDRAW_TYPES = ["Expense", "Equity"];
 // the seeded chart is a real bookable category.
 const isPickableLeaf = (row) => row.is_active !== false && (row.level ?? 1) >= 3;
 
+const lockedFeeAccount = (acc) => acc.system_key === "course_fees" || acc.system_key === "school_fees" || /^course_\d+$/.test(acc.system_key || "");
 const today = () => new Date().toISOString().slice(0, 10);
 const fmt = (n) => Number(n || 0).toLocaleString();
 
@@ -182,7 +183,7 @@ export default function Accounts() {
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19V5m-7 7l7-7 7 7" /></svg>
                     Deposit
                   </button>
-                  <button onClick={() => setModal({ kind: "withdraw", account: acc })} disabled={acc.system_key === "course_fees" || acc.system_key === "school_fees"} title={acc.system_key === "course_fees" || acc.system_key === "school_fees" ? "Transfer to Finance before spending" : "Withdraw"}
+                  <button onClick={() => setModal({ kind: "withdraw", account: acc })} disabled={lockedFeeAccount(acc)} title={lockedFeeAccount(acc) ? "Transfer to Finance before spending" : "Withdraw"}
                     className="py-1.5 text-[10px] font-semibold text-red-700 bg-red-50 rounded-lg hover:bg-red-100 flex items-center justify-center gap-1">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14m-7-7l7 7 7-7" /></svg>
                     Withdraw

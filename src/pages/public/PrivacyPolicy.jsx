@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const UPDATED = "14 December 2026";
+const UPDATED = "23 December 2026";
 
 const SECTIONS = [
   ["accounts", "Accounts"],
@@ -19,7 +19,7 @@ const SECTIONS = [
 export default function PrivacyPolicy() {
   useEffect(() => {
     const previous = document.title;
-    document.title = "Privacy Policy — Wifaq Chat";
+    document.title = "Privacy Policy — SwapAp";
     return () => {
       document.title = previous;
     };
@@ -32,7 +32,7 @@ export default function PrivacyPolicy() {
           <p className="text-sm font-semibold text-teal-700">Wifaq School</p>
           <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Privacy Policy</h1>
           <p className="mt-3 text-base text-slate-600 leading-relaxed">
-            This policy describes the Wifaq Chat mobile app (<span className="whitespace-nowrap">com.wifaq.chat</span>).
+            This policy describes the SwapAp mobile app (<span className="whitespace-nowrap">com.wifaqschool.swapap</span>).
             The app is for people who already have a Wifaq School account. It uses the same school chat service as the school system at{" "}
             <a className="text-teal-800 underline underline-offset-2 hover:text-teal-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-sm" href="https://newsms.wifaqschool.com">newsms.wifaqschool.com</a>.
           </p>

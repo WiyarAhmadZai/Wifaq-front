@@ -1,4 +1,5 @@
 import { get, post } from '../api/axios';
+import { getEcho } from './echo';
 
 /**
  * The postbox for call signalling (see CallController on the server).
@@ -13,6 +14,8 @@ import { get, post } from '../api/axios';
 
 /** This browser tab — signals after "answer" are addressed to one tab. */
 export const CALL_TAB = Math.random().toString(36).slice(2, 12);
+let sender = null;
+export function setCallSender(user) { sender = user || null; }
 
 let cursor = null;            // newest signal id seen; null until the first poll
 const handled = new Set();     // ids already handed on
@@ -49,7 +52,39 @@ export function pollSignals() {
  * Send one signal. `toUserId`/`toTab` address one browser; leaving them out
  * sends to everyone else in the conversation (ring, join, leave).
  */
+const joinedCalls = new Set();
+
+/** Join the call channel so offer, answer, and ICE can travel on the website socket. */
+export function joinCallChannel(conversationId, onSignal) {
+  const echo = getEcho();
+  if (!echo || !conversationId) return () => {};
+  const name = `chat.call.${conversationId}`;
+  const channel = echo.private(name);
+  joinedCalls.add(conversationId);
+  const handler = (payload) => onSignal?.(payload);
+  channel.listenForWhisper('signal', handler);
+  return () => {
+    try { channel.stopListeningForWhisper('signal', handler); } catch { /* already left */ }
+  };
+}
+
 export function sendSignal({ conversationId, callId, type, toUserId = null, toTab = null, payload = null }) {
+  const signal = {
+    type,
+    call_id: callId,
+    conversation_id: conversationId,
+    from: { id: sender?.id, name: sender?.name, tab: CALL_TAB },
+    to_user_id: toUserId,
+    to_tab: toTab,
+    payload,
+  };
+  try {
+    const echo = getEcho();
+    if (echo && conversationId) {
+      if (!joinedCalls.has(conversationId)) echo.private(`chat.call.${conversationId}`);
+      echo.private(`chat.call.${conversationId}`).whisper('signal', signal);
+    }
+  } catch { /* the HTTP signal below is the fallback */ }
   return post('/chat/calls/signal', {
     conversation_id: conversationId,
     call_id: callId,

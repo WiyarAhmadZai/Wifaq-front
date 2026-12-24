@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getBudget, createBudget as post, updateBudget as put, getChartOfAccounts } from "../../api/financial";
+import { getBudget, createBudget as post, updateBudget as put, getChartOfAccounts, getBudgetFormData } from "../../api/financial";
 import Swal from "sweetalert2";
 
 import { DateField } from "../../components/hr/HrUI";
@@ -12,9 +12,12 @@ export default function BudgetForm() {
   const isEdit = Boolean(id);
   const [saving, setSaving] = useState(false);
   const [accounts, setAccounts] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [budgetStatus, setBudgetStatus] = useState("draft");
   const [form, setForm] = useState({
     name: "",
+    belongs_to: "",
     budget_type: "annual",
     year: new Date().getFullYear(),
     start_date: `${new Date().getFullYear()}-01-01`,
@@ -23,6 +26,15 @@ export default function BudgetForm() {
   const [items, setItems] = useState([{ ...emptyItem }]);
 
   useEffect(() => {
+    getBudgetFormData().then((r) => {
+      const data = r.data?.data || {};
+      setBranches(Array.isArray(data.branches) ? data.branches : []);
+      setCourses(Array.isArray(data.courses) ? data.courses : []);
+    }).catch(() => {
+      setBranches([]);
+      setCourses([]);
+    });
+
     getChartOfAccounts({}).then((r) => {
       const list = r.data?.data?.data || r.data?.data || [];
       setAccounts(list.filter((a) => a.type === "Expense" && a.is_active));
@@ -38,6 +50,7 @@ export default function BudgetForm() {
             setBudgetStatus(d.status || "draft");
             setForm({
               name: d.name || "",
+              belongs_to: d.course_id ? `course:${d.course_id}` : d.branch_id ? `branch:${d.branch_id}` : "",
               budget_type: d.budget_type || "annual",
               year: d.year || new Date().getFullYear(),
               start_date: d.start_date || `${new Date().getFullYear()}-01-01`,
@@ -68,8 +81,19 @@ export default function BudgetForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
+    const [kind, rawId] = String(form.belongs_to || "").split(":");
+    if (kind !== "branch" && kind !== "course") {
+      setSaving(false);
+      Swal.fire("Required", "Select the branch, school, or course this budget belongs to.", "error");
+      return;
+    }
     const payload = {
-      ...form,
+      name: form.name,
+      budget_type: form.budget_type,
+      start_date: form.start_date,
+      end_date: form.end_date,
+      branch_id: kind === "branch" ? Number(rawId) : null,
+      course_id: kind === "course" ? Number(rawId) : null,
       year: Number(form.year),
       items: items.map((it) => ({
         chart_account_id: Number(it.chart_account_id),
@@ -119,6 +143,29 @@ export default function BudgetForm() {
                 <input type="text" name="name" value={form.name} onChange={handleFormChange} required disabled={isReadOnly}
                   className="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 disabled:bg-gray-50 disabled:text-gray-500"
                   placeholder="e.g. Annual Budget 2026" />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Branch, school, or course <span className="text-red-500">*</span></label>
+                <select name="belongs_to" value={form.belongs_to} onChange={handleFormChange} required disabled={isReadOnly}
+                  className="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 disabled:bg-gray-50 disabled:text-gray-500">
+                  <option value="">Select branch, school, or course</option>
+                  {branches.length > 0 && (
+                    <optgroup label="Branches and schools">
+                      {branches.map((branch) => (
+                        <option key={`branch-${branch.id}`} value={`branch:${branch.id}`}>
+                          {branch.name}{branch.is_school === false ? "" : " (school)"}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {courses.length > 0 && (
+                    <optgroup label="Courses">
+                      {courses.map((course) => (
+                        <option key={`course-${course.id}`} value={`course:${course.id}`}>{course.name}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Budget Type</label>

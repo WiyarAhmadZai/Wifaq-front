@@ -332,7 +332,8 @@ export default function Cashier() {
       method: paymentMeta.payment_method,
       paymentDate: paymentMeta.payment_date,
       reference: paymentMeta.reference_number,
-      account: accounts.find((a) => String(a.id) === String(paymentMeta.account_id)),
+      account: results.find((r) => r.ok && r.payment?.account)?.payment?.account
+        || accounts.find((a) => String(a.id) === String(paymentMeta.account_id)),
       results,
     });
 

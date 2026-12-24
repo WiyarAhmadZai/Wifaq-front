@@ -231,6 +231,11 @@ export function ChatProvider({ children }) {
       window.dispatchEvent(new CustomEvent('wen:call-incoming', { detail: payload }));
     });
 
+    // Offer, answer, ICE, join, and hang-up travel on the same user socket.
+    channel.listen('.call.signal', (payload) => {
+      window.dispatchEvent(new CustomEvent('wen:call-signal', { detail: payload }));
+    });
+
     return () => {
       try { echo.leave(`chat.user.${myId}`); } catch { /* ignore */ }
     };

@@ -78,15 +78,10 @@ export default function Expenses() {
 
   function chooseBudget(value) {
     const budget = budgets.find((item) => String(item.id) === String(value));
-    const matching = accounts.find((account) => (
-      budget?.branch_id
-        ? String(account.branch_id) === String(budget.branch_id)
-        : String(account.label || "").toLowerCase().includes("school")
-    ));
     setForm((current) => ({
       ...current,
       branch_budget_id: value,
-      account_id: matching ? String(matching.id) : current.account_id,
+      account_id: budget?.account_id ? String(budget.account_id) : "",
     }));
   }
 
@@ -141,7 +136,7 @@ export default function Expenses() {
       <header className="mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm">
         <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance · outflow</p>
         <h2 className="mt-1 text-base font-bold text-white">Expenses</h2>
-        <p className="mt-1 text-xs text-teal-50">Pay an expense from the budget account for the selected branch or unit.</p>
+        <p className="mt-1 text-xs text-teal-50">Pay an expense from the account linked to the selected budget. A course expense leaves that course account.</p>
       </header>
 
       <BookCompare rows={rows} />
@@ -167,13 +162,14 @@ export default function Expenses() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Payment account</label>
-            <select required value={form.account_id} onChange={(e) => set("account_id", e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
-              <option value="">Select account</option>
-              {accounts.map((account) => (
+            <label className="mb-1 block text-xs font-medium text-slate-600">Budget account</label>
+            <select required value={form.account_id} onChange={(e) => set("account_id", e.target.value)} disabled={Boolean(form.branch_budget_id)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-gray-50">
+              <option value="">Select budget account</option>
+              {accounts.filter((account) => !form.account_id || String(account.id) === String(form.account_id)).map((account) => (
                 <option key={account.id} value={account.id}>{account.label} - {money(account.balance)}</option>
               ))}
             </select>
+            {accounts.length === 0 && <p className="mt-1 text-[11px] text-amber-700">No budget account yet. Save a budget allocation first.</p>}
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-rose-700">Amount</label>

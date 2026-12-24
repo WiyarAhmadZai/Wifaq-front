@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwapAp Privacy Policy</title>
+  <style>
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f8fafc; color: #1e293b; line-height: 1.65; }
+    header, main { max-width: 760px; margin: 0 auto; padding: 28px 20px; }
+    header { background: #fff; border-bottom: 1px solid #e2e8f0; max-width: none; }
+    header .inner, main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 8px 0 12px; font-size: 2rem; color: #0f172a; }
+    h2 { margin: 28px 0 8px; font-size: 1.25rem; color: #0f172a; }
+    p, li { font-size: 1.02rem; }
+    a { color: #115e59; }
+    .brand { color: #0f766e; font-weight: 700; font-family: Arial, sans-serif; }
+    .muted { color: #64748b; font-size: 0.95rem; }
+    ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <p class="brand">Wifaq School</p>
+      <h1>SwapAp Privacy Policy</h1>
+      <p>This policy describes the SwapAp mobile app (<strong>com.wifaqschool.swapap</strong>), also called SwapAp: Conscious Communication. SwapAp is for people who already have a Wifaq School account. It uses the same school chat service as <a href="https://newsms.wifaqschool.com">newsms.wifaqschool.com</a>.</p>
+      <p class="muted">Last updated 23 December 2026</p>
+    </div>
+  </header>
+  <main>
+    <h2>Accounts</h2>
+    <p>SwapAp does not create accounts and does not offer public registration. The school creates the account and gives the person the email address and password used to sign in. Sign-in uses that email and password only. SwapAp does not ask for a one-time code or a second factor.</p>
+    <p>Signing in sends the email and password to the school server at <strong>https://backend.wifaqschool.com</strong> over HTTPS. The server returns a sign-in token and account details.</p>
+
+    <h2>Data SwapAp collects</h2>
+    <p>While a person is signed in, SwapAp and the school chat service collect and store:</p>
+    <ul>
+      <li>name</li>
+      <li>email address</li>
+      <li>user ID</li>
+      <li>role, and a profile photo when the school account has one</li>
+      <li>chat messages</li>
+      <li>photos</li>
+      <li>videos</li>
+      <li>files</li>
+      <li>voice messages</li>
+      <li>device and notification identifiers, including the Expo push token, phone platform, and the notification sound chosen in the app</li>
+      <li>whether the person appears online, and when a message was delivered or read</li>
+    </ul>
+    <p>SwapAp does not read the phone address book, does not use an advertising identifier, and does not read GPS location.</p>
+
+    <h2>Messages, photos, videos, files, and voice messages</h2>
+    <p>Text messages are stored on the school server and shown to the other people in that direct chat or group. Photos, videos, files, and voice messages that a person chooses to send are uploaded and stored on the school server with the file name, type, and size. A voice message is recorded with the microphone after permission is allowed, then uploaded as an audio file.</p>
+    <p>Chat messages are not end-to-end encrypted. They are stored on the school server so the people in the conversation, and the school system, can read them.</p>
+
+    <h2>Audio and video calls</h2>
+    <p>Audio and video calls use WebRTC. The sound and picture are sent between the devices on the call. The school chat server does not record or store the call audio or video.</p>
+    <p>The short messages that set up a call — the ring, the answer, and the network details needed to connect — pass through the school server. Those signals are kept for at most two minutes and then deleted.</p>
+    <p>To find a network path, SwapAp uses Google’s public STUN servers. The other person on the call, and that STUN service, can see network address information needed to connect the call.</p>
+
+    <h2>Notifications</h2>
+    <p>If notifications are allowed, SwapAp obtains an Expo push token and sends that token to the school server. When a message or call alert is sent, the school server sends Expo’s push service the sender’s name, a short excerpt of the message when there is one, and the conversation identifiers needed to deliver the alert.</p>
+
+    <h2>No ads and no selling of data</h2>
+    <p>SwapAp does not show advertisements and does not sell personal information.</p>
+    <p>Information is shared only as the features above require:</p>
+    <ul>
+      <li>the school server at backend.wifaqschool.com, which stores the account, chat, files, presence, and push token</li>
+      <li>the other people in a conversation, who can read its messages and open its files</li>
+      <li>school staff who administer the school system</li>
+      <li>Expo’s push service, when notifications are allowed</li>
+      <li>Google’s STUN service, during a voice or video call</li>
+      <li>the school’s email sending, when a sender turns on Email for a message</li>
+    </ul>
+
+    <h2>Security</h2>
+    <p>SwapAp talks to the school API over HTTPS. A remembered sign-in is kept in the phone’s secure storage. Chat messages and files are stored on the school server so the chat can work. They are not stored as end-to-end encrypted content.</p>
+
+    <h2>How long data is kept</h2>
+    <p>SwapAp does not set an automatic expiry for accounts, messages, photos, videos, files, or voice messages. They remain in the school system while that account and conversation exist. A message a person deletes stays marked deleted rather than being wiped immediately. Call setup signals are removed after two minutes. The phone’s notification token is removed when the person signs out.</p>
+
+    <h2>Account and data deletion</h2>
+    <p>A person can ask the school to close the SwapAp / school account and delete related data. The request page is <a href="https://newsms.wifaqschool.com/swapap/delete-account">https://newsms.wifaqschool.com/swapap/delete-account</a>. The person can also email <a href="mailto:info@wifaqschool.com">info@wifaqschool.com</a> with the full name and the email address on the account.</p>
+    <p>Sending the request does not delete the account immediately. An administrator checks that the request comes from the account holder, then closes the account or rejects the request. The school reviews the request by hand. There is no automatic deletion timer. After the administrator verifies the request, the account is closed: the person can no longer sign in, open sessions end, and push notification tokens are removed.</p>
+    <p>Closing the account does not wipe chat history already stored in a conversation, because the other people in that conversation still have the history. School records linked to the person are also kept so the school can continue to operate. Voice and video calls are not recorded.</p>
+
+    <h2>Contact</h2>
+    <p>Wifaq School is responsible for SwapAp and the school system it connects to.</p>
+    <p>Wifaq School<br>
+      <a href="mailto:info@wifaqschool.com">info@wifaqschool.com</a><br>
+      <a href="https://wifaqschool.com">wifaqschool.com</a></p>
+  </main>
+</body>
+</html>

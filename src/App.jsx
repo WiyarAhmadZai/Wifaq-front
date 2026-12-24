@@ -464,10 +464,12 @@ function App() {
             <Route path="/fee-extension/:token" element={<Suspense fallback={<PageLoader />}><PublicFeeExtension /></Suspense>} />
             <Route path="/student-registration/:token" element={<Suspense fallback={<PageLoader />}><PublicStudentRegistration /></Suspense>} />
 
-            {/* Public privacy policy for the Wifaq Chat mobile app. No login. */}
+            {/* Public privacy policy for the SwapAp mobile app. No login. */}
             <Route path="/privacy-policy" element={<Suspense fallback={<PageLoader />}><PrivacyPolicy /></Suspense>} />
-            {/* Public account-deletion request for Wifaq Chat. No login. */}
+            <Route path="/swapap/privacy-policy" element={<Suspense fallback={<PageLoader />}><PrivacyPolicy /></Suspense>} />
+            {/* Public account-deletion request for SwapAp. No login. */}
             <Route path="/delete-account" element={<Suspense fallback={<PageLoader />}><DeleteAccount /></Suspense>} />
+            <Route path="/swapap/delete-account" element={<Suspense fallback={<PageLoader />}><DeleteAccount /></Suspense>} />
 
             {/* One post on its own page — the link Share copies. Outside the
                 app shell: a public post opens for anyone, signed in or not. */}

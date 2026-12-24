@@ -14,7 +14,7 @@ export default function DeleteAccount() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = "Delete account — Wifaq Chat";
+    document.title = "Delete account — SwapAp";
     return () => {
       document.title = previous;
     };
@@ -46,10 +46,11 @@ export default function DeleteAccount() {
       <header className="bg-white border-b border-slate-200">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
           <p className="text-sm font-semibold text-teal-700">Wifaq School</p>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Delete your Wifaq Chat account</h1>
+          <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Delete your SwapAp account</h1>
           <p className="mt-3 text-base text-slate-600 leading-relaxed">
-            Wifaq Chat accounts are created and managed by Wifaq administrators. The app does not delete an account by itself.
+            SwapAp accounts are created and managed by Wifaq administrators. The app does not delete an account by itself.
             You can ask the school to close yours. An administrator checks the request and decides it by hand.
+            There is no automatic deletion timer. After the administrator verifies the request, the account is closed.
           </p>
         </div>
       </header>

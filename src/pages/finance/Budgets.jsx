@@ -135,7 +135,11 @@ export default function Budgets() {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h3 className="text-sm font-bold text-gray-800">{budget.name}</h3>
-                    <p className="text-[10px] text-gray-400">Year {budget.year}</p>
+                    <p className="text-[10px] text-gray-400">
+                      Year {budget.year}
+                      {budget.course?.name ? ` · ${budget.course.name}` : budget.branch?.name ? ` · ${budget.branch.name}` : ""}
+                      {budget.account?.account_name ? ` · ${budget.account.account_name}` : ""}
+                    </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${

@@ -52,6 +52,11 @@ export default function BranchBudgetForm() {
       if (id) {
         const res = await getBranchBudget(id);
         const row = res.data?.data || {};
+        if (row.finance_category_id) {
+          setCategories((current) => current.some((category) => String(category.id) === String(row.finance_category_id))
+            ? current
+            : [...current, { id: row.finance_category_id, kind: row.category_kind || "school", label: row.category_name || "Saved category" }]);
+        }
         setForm({
           finance_category_id: String(row.finance_category_id || ""),
           name: row.name || "",
@@ -96,7 +101,7 @@ export default function BranchBudgetForm() {
   }
 
   const groups = [
-    ["school", "Schools"],
+    ["school", "Branches"],
     ["course", "Courses"],
     ["unit", "Units"],
   ];
@@ -106,7 +111,7 @@ export default function BranchBudgetForm() {
       <header className="mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-4 text-white shadow-sm">
         <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100">Finance · budget</p>
         <h2 className="mt-1 text-base font-bold text-white">{id ? "Edit allocation" : "Allocate a budget"}</h2>
-        <p className="mt-1 text-xs text-teal-50">Pick the school level, course, or unit first. Forecast income and forecast expense start from last year and stay editable.</p>
+        <p className="mt-1 text-xs text-teal-50">Pick the branch, course, or unit first. Forecast income and forecast expense start from last year and stay editable.</p>
       </header>
       <form onSubmit={submit} className="space-y-3 rounded-xl border border-teal-100 border-t-4 border-t-teal-600 bg-white p-4 shadow-sm">
         <div>
@@ -124,7 +129,7 @@ export default function BranchBudgetForm() {
             })}
           </select>
           {categories.length === 0 && (
-            <p className="text-[11px] text-amber-700 mt-1">No category yet. <Link to="/finance/categories" className="underline">Add school levels, courses, or units first.</Link></p>
+            <p className="text-[11px] text-amber-700 mt-1">No category yet. <Link to="/finance/categories" className="underline">Add a branch, course, or unit first.</Link></p>
           )}
         </div>
         <div>

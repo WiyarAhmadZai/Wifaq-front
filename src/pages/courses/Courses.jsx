@@ -49,6 +49,31 @@ export default function Courses() {
     setClassForm({ ...emptyClass });
   }
 
+  function editCourse(course) {
+    setError("");
+    setOpen(null);
+    setForm({
+      ...empty,
+      ...course,
+      start_date: course.start_date || "",
+      end_date: course.end_date || "",
+      description: course.description || "",
+      status: course.status || "active",
+    });
+  }
+
+  async function removeCourse(course) {
+    if (!window.confirm(`Delete ${course.name}?`)) return;
+    setError("");
+    try {
+      await deleteCourse(course.id);
+      if (open?.id === course.id) setOpen(null);
+      load();
+    } catch (e) {
+      setError(e.response?.data?.message || "Could not delete the course.");
+    }
+  }
+
   async function saveClass(event) {
     event.preventDefault();
     setError("");
@@ -84,27 +109,34 @@ export default function Courses() {
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <div>
         <h1 className="text-xl font-bold text-gray-800">Courses</h1>
-        <p className="text-xs text-gray-500">A course has a name and a code. Each class has its own fee and subjects. Course fees stay separate from school fees.</p>
+        <p className="text-xs text-gray-500">A course has a name and a code. Each class has its own fee and subjects. Saving a course also opens its own finance account.</p>
       </div>
       {can("courses.create") && <button type="button" onClick={() => setForm({ ...empty })} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white">New course</button>}
     </div>
     {error && !open && !form && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      {rows.map((course) => <button key={course.id} type="button" onClick={() => openCourse(course.id)} className="rounded-xl border border-gray-200 bg-white p-4 text-left hover:border-teal-600">
-        <div className="flex items-start justify-between gap-2">
-          <b className="text-gray-800">{course.name}</b>
-          <span className="text-[10px] font-semibold uppercase text-teal-700">{course.status}</span>
-        </div>
-        <p className="mt-1 text-xs font-semibold text-teal-800">{course.code}</p>
-        <p className="mt-2 text-xs text-gray-500">{course.start_date || "—"} → {course.end_date || "—"}{course.duration_days ? ` · ${course.duration_days} days` : ""}</p>
-        <p className="mt-2 text-sm font-semibold text-gray-700">{course.students_count} students · {course.classes_count} classes</p>
-      </button>)}
+      {rows.map((course) => <div key={course.id} className="rounded-xl border border-gray-200 bg-white p-4 hover:border-teal-600">
+        <button type="button" onClick={() => openCourse(course.id)} className="w-full text-left">
+          <div className="flex items-start justify-between gap-2">
+            <b className="text-gray-800">{course.name}</b>
+            <span className="text-[10px] font-semibold uppercase text-teal-700">{course.status}</span>
+          </div>
+          <p className="mt-1 text-xs font-semibold text-teal-800">{course.code}</p>
+          <p className="mt-2 text-xs text-gray-500">{course.start_date || "—"} → {course.end_date || "—"}{course.duration_days ? ` · ${course.duration_days} days` : ""}</p>
+          <p className="mt-2 text-sm font-semibold text-gray-700">{course.students_count} students · {course.classes_count} classes</p>
+          {course.account_name && <p className="mt-1 text-xs text-gray-500">Account: {course.account_name}{course.account_balance == null ? "" : ` · ${Number(course.account_balance).toLocaleString()} AFN`}</p>}
+        </button>
+        {(can("courses.update") || can("courses.delete")) && <div className="mt-3 flex justify-end gap-2">
+          {can("courses.update") && <button type="button" onClick={() => editCourse(course)} className="rounded-lg border px-2 py-1 text-xs font-semibold text-teal-800">Edit</button>}
+          {can("courses.delete") && <button type="button" onClick={() => removeCourse(course)} className="rounded-lg border border-red-200 px-2 py-1 text-xs font-semibold text-red-600">Delete</button>}
+        </div>}
+      </div>)}
     </div>
 
     {form && <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <form onSubmit={saveCourse} className="w-full max-w-lg rounded-xl bg-white p-4">
         <h2 className="font-bold text-gray-800">{form.id ? "Edit course" : "New course"}</h2>
-        <p className="mb-3 mt-1 text-xs text-gray-500">The course itself has no fee. After you save it, assign classes and set each class fee there.</p>
+        <p className="mb-3 mt-1 text-xs text-gray-500">The course itself has no fee. Saving it opens a finance account for that course. Then assign classes and set each class fee.</p>
         {error && <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {[["name", "Name"], ["code", "Code"], ["start_date", "Start"], ["end_date", "End"]].map(([key, label]) =>
@@ -132,8 +164,8 @@ export default function Courses() {
           <button type="button" onClick={() => setOpen(null)} className="text-gray-400">✕</button>
         </div>
         <div className="mb-3 flex flex-wrap gap-2">
-          {can("courses.update") && <button type="button" onClick={() => { setForm({ ...empty, ...open }); setOpen(null); }} className="rounded-lg border px-2 py-1 text-xs">Edit course</button>}
-          {can("courses.delete") && <button type="button" onClick={async () => { if (window.confirm("Delete this course?")) { await deleteCourse(open.id); setOpen(null); load(); } }} className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600">Delete</button>}
+          {can("courses.update") && <button type="button" onClick={() => editCourse(open)} className="rounded-lg border px-2 py-1 text-xs">Edit course</button>}
+          {can("courses.delete") && <button type="button" onClick={() => removeCourse(open)} className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600">Delete</button>}
           {can("course-students.view") && <button type="button" onClick={() => navigate(`/courses/students?course=${open.id}`)} className="rounded-lg bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-800">Students</button>}
         </div>
         <h3 className="mb-1 text-sm font-bold text-gray-700">Classes</h3>

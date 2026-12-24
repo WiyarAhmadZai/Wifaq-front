@@ -41,12 +41,12 @@ function summarise(rows) {
   });
 }
 
-function EntryDialog({ kind, onClose, onSave }) {
+function EntryDialog({ kind, budget, onClose, onSave }) {
   const [amount, setAmount] = useState("");
   const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [description, setDescription] = useState("");
   const [expenseCategory, setExpenseCategory] = useState("");
-  const [accountId, setAccountId] = useState("");
+  const [accountId, setAccountId] = useState(budget?.account_id ? String(budget.account_id) : "");
   const [categories, setCategories] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -57,7 +57,12 @@ function EntryDialog({ kind, onClose, onSave }) {
     getExpenseFormData()
       .then((res) => {
         setCategories(res.data?.data?.categories || []);
-        setAccounts(res.data?.data?.accounts || []);
+        const list = res.data?.data?.accounts || [];
+        const linked = budget?.account_id
+          ? list.filter((account) => String(account.id) === String(budget.account_id))
+          : list;
+        setAccounts(linked.length ? linked : list);
+        if (budget?.account_id) setAccountId(String(budget.account_id));
       })
       .catch(() => {
         setCategories([]);
@@ -95,10 +100,11 @@ function EntryDialog({ kind, onClose, onSave }) {
               {categories.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
             </select>
             <label className="block text-xs text-gray-500 mb-1">Payment account</label>
-            <select required value={accountId} onChange={(e) => setAccountId(e.target.value)} className="w-full mb-3 px-3 py-2 border border-gray-200 rounded-lg text-sm">
+            <select required value={accountId} onChange={(e) => setAccountId(e.target.value)} disabled={Boolean(budget?.account_id)} className="w-full mb-3 px-3 py-2 border border-gray-200 rounded-lg text-sm disabled:bg-gray-50">
               <option value="">Select account</option>
               {accounts.map((account) => <option key={account.id} value={account.id}>{account.label} - {money(account.balance)}</option>)}
             </select>
+            {budget?.account_name && <p className="mb-3 text-[11px] text-gray-500">Paid from {budget.account_name}.</p>}
           </>
         )}
         <label className="block text-xs text-gray-500 mb-1">Amount</label>
@@ -320,7 +326,7 @@ export default function BranchBudgets() {
                   <tr className="border-t border-slate-100 transition-colors hover:bg-teal-50/40">
                     <td className="p-3">
                       <div className="font-semibold text-slate-900">{row.category_name || row.branch_name}</div>
-                      <div className="text-gray-400">{row.name}</div>
+                      <div className="text-gray-400">{row.name}{row.account_name ? ` · ${row.account_name}` : ""}</div>
                     </td>
                     <td className="p-3">{row.year}</td>
                     <td className="p-3 font-semibold text-slate-900">{money(row.allocated_amount)}</td>
@@ -332,7 +338,7 @@ export default function BranchBudgets() {
                     <td className="p-3 whitespace-nowrap text-right">
                       <button onClick={() => expand(row.id)} className="px-2 py-1 mr-1 rounded border border-teal-200 text-teal-800 hover:bg-teal-50">Records</button>
                       {can("add-income") && <button onClick={() => setDialog({ id: row.id, kind: "income" })} className="px-2 py-1 mr-1 rounded bg-emerald-50 text-emerald-700">Add income</button>}
-                      {can("add-expense") && <button onClick={() => setDialog({ id: row.id, kind: "expense" })} className="px-2 py-1 mr-1 rounded bg-red-50 text-red-600">Add expense</button>}
+                      {can("add-expense") && <button onClick={() => setDialog({ id: row.id, kind: "expense", budget: row })} className="px-2 py-1 mr-1 rounded bg-red-50 text-red-600">Add expense</button>}
                       {can("update") && <button onClick={() => navigate(`/finance/branch-budgets/edit/${row.id}`)} className="px-2 py-1 mr-1 rounded border border-teal-200 text-teal-700">Edit</button>}
                       {can("delete") && <button onClick={() => removeRow(row.id)} className="px-2 py-1 rounded border border-red-200 text-red-500">Remove</button>}
                     </td>
@@ -370,7 +376,7 @@ export default function BranchBudgets() {
         </div>
       )}
 
-      {dialog && <EntryDialog kind={dialog.kind} onClose={() => setDialog(null)} onSave={saveEntry} />}
+      {dialog && <EntryDialog kind={dialog.kind} budget={dialog.budget} onClose={() => setDialog(null)} onSave={saveEntry} />}
     </div>
   );
 }

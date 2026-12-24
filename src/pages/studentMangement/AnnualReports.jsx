@@ -3,6 +3,7 @@ import { get, post } from "../../api/axios";
 import { useAuth } from "../../admin/context/AuthContext";
 import Swal from "sweetalert2";
 import PrintSheet from "../../components/PrintSheet";
+import RecordArchive from "./RecordArchive";
 
 /**
  * Annual report under Students.
@@ -378,6 +379,7 @@ export default function AnnualReports() {
   const [downloading, setDownloading] = useState(false);
   const [zipping, setZipping] = useState(null);
   const [included, setIncluded] = useState(defaultSections);
+  const [tab, setTab] = useState("report");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -499,7 +501,18 @@ export default function AnnualReports() {
         <p className="text-sm text-[#5A7A7E]">One fixed report for each student, from the records already in the system. The list stays light. The full report loads when you open a name.</p>
       </div>
 
-      {!report && (
+      <div className="flex flex-wrap gap-2 mb-4">
+        <button type="button" onClick={() => setTab("report")} className={`px-3 py-2 rounded-xl text-xs font-bold ${tab === "report" ? "text-white" : "text-[#0D5C63] border border-[#D0E0E0]"}`} style={tab === "report" ? { background: "#0D5C63" } : undefined}>
+          Generated report
+        </button>
+        <button type="button" onClick={() => { setTab("archive"); setReport(null); }} className={`px-3 py-2 rounded-xl text-xs font-bold ${tab === "archive" ? "text-white" : "text-[#0D5C63] border border-[#D0E0E0]"}`} style={tab === "archive" ? { background: "#0D5C63" } : undefined}>
+          Reports and records
+        </button>
+      </div>
+
+      {tab === "archive" && <RecordArchive />}
+
+      {tab === "report" && !report && (
         <>
           <SectionPicker included={included} onChange={setIncluded} />
           <div className="flex flex-wrap gap-2 mb-4">
@@ -598,7 +611,7 @@ export default function AnnualReports() {
         </>
       )}
 
-      {report && (
+      {tab === "report" && report && (
         <div>
           <div className="flex flex-wrap gap-2 mb-4">
             <button onClick={() => setReport(null)} className="px-3 py-2 rounded-xl text-xs font-semibold border border-[#D0E0E0]">Back to list</button>

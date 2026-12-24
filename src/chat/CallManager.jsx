@@ -4,7 +4,7 @@ import {
   FiVolume1, FiVolume2, FiUsers,
 } from 'react-icons/fi';
 import { isRealtimeLive } from './echo';
-import { CALL_TAB, pollSignals, sendSignal } from './callSignals';
+import { CALL_TAB, joinCallChannel, pollSignals, sendSignal, setCallSender } from './callSignals';
 import { enableCallPush, askOnFirstClick } from './push';
 import { useChat } from './ChatContext';
 import chatApi from './chatApi';
@@ -232,6 +232,7 @@ export default function CallManager() {
   // Answer / Decline pressed on the OS call notification before (or while)
   // this page learns about the ring: kept by call id, acted on when it rings.
   const pendingRef = useRef({ answer: null, decline: null });
+  const seenSignals = useRef(new Set());
   const acceptRef = useRef(null);
   const declineRef = useRef(null);
   // The chat list, for a ring's group name — read from handlers, so kept in a ref.
@@ -430,6 +431,16 @@ export default function CallManager() {
   }, [finish]);
 
   const onSignal = useCallback(async (s) => {
+    if (!s?.type) return;
+    if (s.to_user_id && Number(s.to_user_id) !== Number(myId)) return;
+    if (s.to_tab && s.to_tab !== CALL_TAB) return;
+    const contentKey = `k:${s.call_id}:${s.type}:${s.from?.id || ''}:${s.from?.tab || ''}:${JSON.stringify(s.payload || null)}`;
+    const idKey = s.id != null ? `id:${s.id}` : null;
+    if (seenSignals.current.has(contentKey) || (idKey && seenSignals.current.has(idKey))) return;
+    seenSignals.current.add(contentKey);
+    if (idKey) seenSignals.current.add(idKey);
+    if (seenSignals.current.size > 400) seenSignals.current.clear();
+    if (s.from?.id === myId && s.from?.tab === CALL_TAB) return;
     const c = callRef.current;
     if (s.type === 'invite') {
       if (c && c.id === s.call_id) return;
@@ -445,7 +456,7 @@ export default function CallManager() {
     if (!c || s.call_id !== c.id) return;
 
     // The same person answered or declined in another tab.
-    if (s.from.id === myId) {
+    if (s.from?.id === myId) {
       if (s.from.tab !== CALL_TAB && c.status === 'incoming' && (s.type === 'join' || s.type === 'decline')) {
         finish(s.type === 'join' ? 'Answered on another device' : 'Declined', { log: false });
       }
@@ -654,6 +665,13 @@ export default function CallManager() {
       window.removeEventListener('wen:call-incoming', onRing);
     };
   }, [startCall, onSignal]);
+
+  useEffect(() => { setCallSender(me); }, [me]);
+
+  useEffect(() => {
+    if (!call?.conversationId || call.status === 'ended') return undefined;
+    return joinCallChannel(call.conversationId, (payload) => onSignal(payload));
+  }, [call?.conversationId, call?.status, onSignal]);
 
   /* The OS call notification's buttons (public/sw.js). Answer from a closed
    * system opens /?answer_call=<id>; from an open tab the worker posts a

@@ -125,6 +125,7 @@ export const addBranchBudgetIncome = (id, data) => post(`${BASE}/branch-budgets/
 export const addBranchBudgetExpense = (id, data) => post(`${BASE}/branch-budgets/${id}/expense`, data);
 export const deleteBranchBudgetEntry = (id, entryId) => del(`${BASE}/branch-budgets/${id}/entries/${entryId}`);
 
+export const getBudgetFormData = () => get(`${BASE}/budgets/form-data`, { cache: false });
 export const getBudgets = (params = {}) => get(`${BASE}/budgets`, { params });
 export const getBudget = (id) => get(`${BASE}/budgets/${id}`);
 export const createBudget = (data) => post(`${BASE}/budgets`, data);

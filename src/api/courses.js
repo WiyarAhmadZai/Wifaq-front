@@ -16,3 +16,5 @@ export const deleteCourseStudent = (id) => del(`/courses/students/${id}`);
 export const promoteCourseStudent = (id, data) => post(`/courses/students/${id}/promote`, data);
 export const listCoursePayments = (params) => get("/courses/payments", { params });
 export const collectCourseFee = (data) => post("/courses/payments", data);
+export const updateCourseFee = (id, data) => put(`/courses/payments/${id}`, data);
+export const deleteCourseFee = (id) => del(`/courses/payments/${id}`);
